@@ -20229,7 +20229,7 @@ function buildTheologyHtml(db, vk, filterSrc, qText) {
       var cands = (pageKey && db.p && db.p[pageKey]) ? db.p[pageKey] : [];
       var artId = opts.artId ? parseInt(opts.artId, 10) : 0;
       if (!artId && cands.length > 0) artId = cands[0][0];
-      renderPerspicaciaFromDb(db, {
+      window.__PERSP_DB_REF = db; window.__PERSP_RENDER_FN = renderPerspicaciaFromDb; window.__PERSP_CUR_ART = artId; renderPerspicaciaFromDb(db, {
         artId: artId,
         pageKey: pageKey,
         parrHint: opts.parrHint || '',
@@ -22599,7 +22599,7 @@ function closeBubble() {
     }
 
     activeMode = 'ps';
-    activePsState = { id: psId, num: info.num };
+    window.__PS_RENDER_FN = renderPsBubble; window.__PS_CUR_ID = psId; activePsState = { id: psId, num: info.num };
     activeParsed = null;
     activePerspState = null;
     activeStrongState = null;
@@ -24880,6 +24880,644 @@ document.addEventListener('click', function(ev) {
       window.location.href = appUrl;
     }
   }, true);
+})();
+</script>
+<style id="orquestador-ui-styles">
+/* Tarea 1: Aislar scroll en sidebar, contenido principal y burbujas */
+#sidebar, .sidebar, #vb-body, .vb-body, #verse-bubble {
+  overscroll-behavior: contain !important;
+}
+/* Tarea 4: X ligeramente mas grande y en negrita en toda la app */
+#vb-close, .vb-close, .close-btn, button[aria-label*="Cerrar"], button[title*="Cerrar"] {
+  font-size: 17.5px !important;
+  font-weight: 800 !important;
+  line-height: 1 !important;
+}
+/* Tarea 9: Texto biblico un poco mas grande */
+.bible-verse, .verse-line, .v-line, .verse-text, .v-text, [data-verse], .chapter-content p, .chapter-verses p, #main-content .verse {
+  font-size: 16.5px !important;
+  line-height: 1.68 !important;
+}
+/* Tarea 5: Barra de Parte 1 / Parte 2 dentro de la burbuja de Puntos Sobresalientes */
+.ps-bubble-parts-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 10px 0;
+  padding: 6px 8px;
+  background: #f1f5f9;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+}
+.ps-bubble-part-btn {
+  background: #ffffff;
+  color: #143f85;
+  border: 1px solid #93c5fd;
+  border-radius: 6px;
+  padding: 4px 10px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.ps-bubble-part-btn.activo {
+  background: #143f85;
+  color: #ffffff;
+  border-color: #143f85;
+}
+/* Tarea 6: Botones bajo demanda en Teologia Catolica y Reformada */
+.teo-catref-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 8px 0 12px 0;
+}
+.teo-catref-btn {
+  background: #1e3a8a;
+  color: #ffffff;
+  border: 1.5px solid #1e40af;
+  border-radius: 8px;
+  padding: 8px 14px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.teo-catref-btn.activo {
+  background: #0f172a;
+  border-color: #f59e0b;
+}
+.teo-catref-panel {
+  display: none;
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  padding: 12px 14px;
+  margin-bottom: 12px;
+}
+</style>
+<script id="orquestador-ui-controller">
+(function() {
+  var ultimoTerminoPersp = "";
+  var ultimoParrPersp = "";
+
+  function normTxt(s) {
+    return (s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9\s]/g, " ").replace(/\s+/g, " ").trim();
+  }
+
+  /* Tarea 1: Evitar propagacion de scroll desde sidebar o burbuja al contenido derecho */
+  document.addEventListener("wheel", function(ev) {
+    var el = ev.target;
+    while (el && el !== document.body && el !== document.documentElement) {
+      var st = window.getComputedStyle(el);
+      var oy = st.overflowY;
+      if ((oy === "auto" || oy === "scroll") && el.scrollHeight > el.clientHeight + 1) {
+        var dy = ev.deltaY;
+        var enTopeSup = dy < 0 && el.scrollTop <= 0;
+        var enTopeInf = dy > 0 && (el.scrollTop + el.clientHeight >= el.scrollHeight - 1);
+        if (enTopeSup || enTopeInf) {
+          ev.preventDefault();
+        }
+        return;
+      }
+      el = el.parentElement;
+    }
+  }, { passive: false });
+
+  /* Tarea 2: Enfoque preciso de entrada dentro de hojas multi-articulo de Perspicacia */
+  document.addEventListener("click", function(ev) {
+    var link = ev.target && ev.target.closest ? ev.target.closest("a[data-it-id], button[data-it-id], a.jw-persp-char, a.jw-persp") : null;
+    if (!link) return;
+    var rawTitle = link.getAttribute("data-it-title") || link.getAttribute("data-title") || link.getAttribute("title") || link.textContent || "";
+    rawTitle = rawTitle.replace(/\(.*?\)/g, "").trim();
+    ultimoTerminoPersp = rawTitle;
+    ultimoParrPersp = link.getAttribute("data-it-parr") || "";
+    setTimeout(enfocarEntradaPerspicacia, 100);
+    setTimeout(enfocarEntradaPerspicacia, 320);
+    setTimeout(enfocarEntradaPerspicacia, 650);
+  }, true);
+
+  function enfocarEntradaPerspicacia() {
+    if (!ultimoTerminoPersp) return;
+    var vb = document.getElementById("vb-body") || document.querySelector(".vb-body");
+    if (!vb) return;
+    var obj = normTxt(ultimoTerminoPersp);
+    if (!obj || obj.length < 2) return;
+    var nodos = vb.querySelectorAll("h1, h2, h3, h4, .it-entry-head, .it-head, p > strong:first-child, p > b:first-child");
+    var exacto = null;
+    var parcial = null;
+    for (var i = 0; i < nodos.length; i++) {
+      var el = nodos[i];
+      var cand = normTxt(el.textContent);
+      if (!cand) continue;
+      if (cand === obj) { exacto = el; break; }
+      if (!parcial && cand.indexOf(obj) === 0 && cand.length <= obj.length + 22) {
+        parcial = el;
+      }
+    }
+    var destino = exacto || parcial;
+    if (destino) {
+      var rectCont = vb.getBoundingClientRect();
+      var rectDest = destino.getBoundingClientRect();
+      vb.scrollTop += (rectDest.top - rectCont.top) - 12;
+    }
+  }
+
+  /* Tarea 3: Reordenar columnas del Registro Tabular de Capitulos (Resena tematica = Col 2 en negrita) */
+  function ajustarTablasCapitulos(root) {
+    var tablas = (root || document).querySelectorAll("table.bible-table, table");
+    for (var t = 0; t < tablas.length; t++) {
+      var tbl = tablas[t];
+      if (tbl.getAttribute("data-cols-swapped") === "1") continue;
+      var ths = tbl.querySelectorAll("thead th, tr:first-child th");
+      if (ths.length < 3) continue;
+      var h1 = normTxt(ths[1].textContent);
+      var h2 = normTxt(ths[2].textContent);
+      if (h1.indexOf("texto clave") !== -1 && h2.indexOf("resena") !== -1) {
+        var filas = tbl.querySelectorAll("tr");
+        for (var r = 0; r < filas.length; r++) {
+          var c = filas[r].children;
+          if (c.length < 3) continue;
+          var colTexto = c[1];
+          var colResena = c[2];
+          filas[r].insertBefore(colResena, colTexto);
+          if (r > 0) {
+            colResena.style.fontWeight = "700";
+            colTexto.style.fontWeight = "400";
+            var bs = colTexto.querySelectorAll("strong, b");
+            for (var k = 0; k < bs.length; k++) bs[k].style.fontWeight = "400";
+          }
+        }
+        tbl.setAttribute("data-cols-swapped", "1");
+      }
+    }
+  }
+
+  /* Tarea 4: Ocultar Cerrar todo (sin romper el ancla del boton bocina) y reforzar X */
+  function ajustarBotonesCerrar(root) {
+    var btns = (root || document).querySelectorAll("button, a");
+    for (var i = 0; i < btns.length; i++) {
+      var b = btns[i];
+      var tx = (b.textContent || "").trim();
+      if (/^cerrar\s*todo$/i.test(tx)) {
+        b.style.display = "none";
+      } else if (tx === "×" || tx === "✕" || tx === "X" || tx === "✖") {
+        b.style.fontSize = "17.5px";
+        b.style.fontWeight = "800";
+      }
+    }
+  }
+
+  /* Tarea 5 y 8: Selector Parte 1 / Parte 2 en burbuja PS + boton Lectura rapida en seccion 1 */
+  function mejorarBurbujaPuntosSobresalientes() {
+    var vb = document.getElementById("vb-body") || document.querySelector(".vb-body");
+    if (!vb) return;
+    var pillsSrc = vb.querySelector(".ps-part-pills");
+    if (pillsSrc && !vb.querySelector(".ps-bubble-parts-bar")) {
+      var enlaces = pillsSrc.querySelectorAll("a[href^=\"#ps-\"]");
+      if (enlaces.length >= 2) {
+        var bar = document.createElement("div");
+        bar.className = "ps-bubble-parts-bar";
+        for (var i = 0; i < enlaces.length; i++) {
+          (function(aEl, idx) {
+            var btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "ps-bubble-part-btn" + (idx === 0 ? " activo" : "");
+            btn.textContent = aEl.textContent.trim();
+            btn.onclick = function(ev) {
+              ev.preventDefault();
+              ev.stopPropagation();
+              var tid = aEl.getAttribute("href").slice(1);
+              var secReal = document.getElementById(tid);
+              if (secReal) {
+                vb.innerHTML = secReal.innerHTML;
+                vb.scrollTop = 0;
+                mejorarBurbujaPuntosSobresalientes();
+                var allBtns = vb.querySelectorAll(".ps-bubble-part-btn");
+                for (var j = 0; j < allBtns.length; j++) {
+                  allBtns[j].classList.toggle("activo", allBtns[j].textContent === btn.textContent);
+                }
+              }
+            };
+            bar.appendChild(btn);
+          })(enlaces[i], i);
+        }
+        pillsSrc.style.display = "none";
+        vb.insertBefore(bar, vb.firstChild);
+      }
+    }
+
+    /* Tarea 8: Asegurar boton Lectura rapida en la primera seccion de Puntos Sobresalientes */
+    var secHeaders = vb.querySelectorAll("h3.ps-sec-head");
+    if (secHeaders.length > 0) {
+      var h1 = secHeaders[0];
+      var tieneZap = h1.querySelector(".rsvp-zap-btn") || (h1.previousElementSibling && h1.previousElementSibling.classList && h1.previousElementSibling.classList.contains("rsvp-trigger-bar"));
+      if (!tieneZap) {
+        var otrosZap = vb.querySelector(".rsvp-zap-btn");
+        var zapBtn = document.createElement("button");
+        zapBtn.type = "button";
+        zapBtn.className = "rsvp-zap-btn is-inline";
+        zapBtn.title = "Lectura rapida de esta seccion";
+        zapBtn.textContent = "⚡ Lectura rápida";
+        zapBtn.onclick = function(ev) {
+          ev.preventDefault();
+          ev.stopPropagation();
+          var trozo = [];
+          var cur = h1.nextElementSibling;
+          while (cur && !cur.classList.contains("ps-sec-head")) {
+            trozo.push(cur.innerText || "");
+            cur = cur.nextElementSibling;
+          }
+          var textoSec = (h1.innerText + ". " + trozo.join(" ")).replace(/\s+/g, " ").trim();
+          if (typeof window.startRsvpReader === "function") {
+            window.startRsvpReader(textoSec, h1.textContent.trim());
+          } else if (otrosZap) {
+            otrosZap.click();
+          }
+        };
+        h1.appendChild(zapBtn);
+      }
+    }
+  }
+
+  /* Tarea 6: Teologia Catolica y Reformada en 2 botones desplegables bajo demanda */
+  function ajustarTeologiaCatolicaReformada(root) {
+    var tablas = (root || document).querySelectorAll("table.teo-grid");
+    for (var i = 0; i < tablas.length; i++) {
+      var tbl = tablas[i];
+      if (tbl.getAttribute("data-catref-done") === "1") continue;
+      var ths = tbl.querySelectorAll("thead th");
+      if (ths.length < 2) continue;
+      var t0 = normTxt(ths[0].textContent);
+      var t1 = normTxt(ths[1].textContent);
+      if (t0.indexOf("catecismo") === -1 || t1.indexOf("westminster") === -1) continue;
+      tbl.setAttribute("data-catref-done", "1");
+
+      var filas = tbl.querySelectorAll("tbody tr");
+      var htmlCat = "";
+      var htmlWes = "";
+      for (var r = 0; r < filas.length; r++) {
+        var tds = filas[r].querySelectorAll("td");
+        if (tds[0]) htmlCat += "<div style=\"margin-bottom:12px;\">" + tds[0].innerHTML + "</div>";
+        if (tds[1]) htmlWes += "<div style=\"margin-bottom:12px;\">" + tds[1].innerHTML + "</div>";
+      }
+
+      var bar = document.createElement("div");
+      bar.className = "teo-catref-bar";
+      var btnCat = document.createElement("button");
+      btnCat.type = "button";
+      btnCat.className = "teo-catref-btn";
+      btnCat.textContent = "Catecismo de la Iglesia";
+      var btnWes = document.createElement("button");
+      btnWes.type = "button";
+      btnWes.className = "teo-catref-btn";
+      btnWes.textContent = "Confesión de Fe de Westminster";
+
+      var pnlCat = document.createElement("div");
+      pnlCat.className = "teo-catref-panel";
+      pnlCat.innerHTML = htmlCat;
+      var pnlWes = document.createElement("div");
+      pnlWes.className = "teo-catref-panel";
+      pnlWes.innerHTML = htmlWes;
+
+      btnCat.onclick = function() {
+        var abierto = pnlCat.style.display === "block";
+        pnlCat.style.display = abierto ? "none" : "block";
+        pnlWes.style.display = "none";
+        btnCat.classList.toggle("activo", !abierto);
+        btnWes.classList.remove("activo");
+      };
+      btnWes.onclick = function() {
+        var abierto = pnlWes.style.display === "block";
+        pnlWes.style.display = abierto ? "none" : "block";
+        pnlCat.style.display = "none";
+        btnWes.classList.toggle("activo", !abierto);
+        btnCat.classList.remove("activo");
+      };
+
+      bar.appendChild(btnCat);
+      bar.appendChild(btnWes);
+      tbl.style.display = "none";
+      tbl.parentNode.insertBefore(bar, tbl);
+      tbl.parentNode.insertBefore(pnlCat, tbl);
+      tbl.parentNode.insertBefore(pnlWes, tbl);
+    }
+  }
+
+  function ejecutarTodo() {
+    ajustarTablasCapitulos(document);
+    ajustarBotonesCerrar(document);
+    mejorarBurbujaPuntosSobresalientes();
+    ajustarTeologiaCatolicaReformada(document);
+  }
+
+  var timerMut = null;
+  var obs = new MutationObserver(function() {
+    clearTimeout(timerMut);
+    timerMut = setTimeout(ejecutarTodo, 60);
+  });
+  obs.observe(document.body, { childList: true, subtree: true });
+  ejecutarTodo();
+})();
+</script>
+<style id="patch4-styles">
+/* Solo dentro de la burbuja de Puntos Sobresalientes: ocultar los botones internos de seccion y dejar solo el primero de arriba */
+#verse-bubble.mode-ps #vb-body h3 .rsvp-zap-btn,
+#verse-bubble.mode-ps #vb-body h4 .rsvp-zap-btn,
+#verse-bubble.mode-ps #vb-body .ps-sec-head .rsvp-zap-btn,
+#verse-bubble.mode-ps #vb-body .ps-inicio-rsvp-bar + .rsvp-trigger-bar {
+  display: none !important;
+}
+.persp-nav-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 10px 0;
+  padding: 6px 8px;
+  background: #f1f5f9;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+}
+.persp-nav-btn {
+  background: #143f85;
+  color: #ffffff;
+  border: none;
+  border-radius: 6px;
+  padding: 5px 10px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.persp-nav-btn:hover { background: #1e40af; }
+.ps-parts-bubble-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 10px 0;
+  padding: 6px 8px;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  border-radius: 8px;
+}
+.ps-part-tab-btn {
+  background: #ffffff;
+  color: #143f85;
+  border: 1px solid #93c5fd;
+  border-radius: 6px;
+  padding: 4px 10px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.ps-part-tab-btn.activo {
+  background: #143f85;
+  color: #ffffff;
+  border-color: #143f85;
+}
+.teo-cr-btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 10px 0 12px 0;
+}
+.teo-cr-btn {
+  background: #1e3a8a;
+  color: #ffffff;
+  border: 1.5px solid #1e40af;
+  border-radius: 8px;
+  padding: 9px 15px;
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.teo-cr-btn.activo {
+  background: #0f172a;
+  border-color: #f59e0b;
+}
+.teo-cr-box {
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  padding: 14px 16px;
+  margin-bottom: 14px;
+}
+</style>
+<script id="patch4-controller">
+(function() {
+  function norm(s) {
+    return (s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
+  }
+
+  function extraerTextoCompletoPS(contenedor) {
+    var clone = contenedor.cloneNode(true);
+    var quitar = clone.querySelectorAll(".ps-ribbon, .ps-part-pills, .ps-parts-bubble-bar, .rsvp-trigger-bar, .rsvp-zap-btn, .persp-nav-bar, a.ps-back-book, a.ps-back-book-sm, .back-toc-wrap");
+    for (var i = 0; i < quitar.length; i++) quitar[i].remove();
+    return (clone.textContent || "").replace(/\s+/g, " ").trim();
+  }
+
+  /* Delegacion global: cualquier clic en el primer boton de lectura rapida dentro de la burbuja PS abre el lector RSVP */
+  document.addEventListener("click", function(ev) {
+    var btn = ev.target && ev.target.closest ? ev.target.closest("#verse-bubble.mode-ps #vb-body .rsvp-zap-btn") : null;
+    if (!btn) return;
+    ev.preventDefault();
+    ev.stopPropagation();
+    var vbBody = document.getElementById("vb-body");
+    var vbTitle = document.getElementById("vb-title");
+    if (!vbBody) return;
+    var titulo = vbTitle ? vbTitle.textContent.trim() : "Puntos Sobresalientes";
+    var textoCompleto = extraerTextoCompletoPS(vbBody);
+    if (typeof window.openRsvpReader === "function") {
+      window.openRsvpReader(titulo, textoCompleto);
+    }
+  }, true);
+
+  /* Perspicacia: botones Anterior / Siguiente en la burbuja */
+  function actualizarBarraPerspicacia() {
+    var bubble = document.getElementById("verse-bubble");
+    var vbBody = document.getElementById("vb-body");
+    if (!bubble || !vbBody || !bubble.classList.contains("open") || !bubble.classList.contains("mode-persp")) return;
+    if (vbBody.querySelector(".persp-nav-bar")) return;
+    if (!window.__PERSP_DB_REF || typeof window.__PERSP_RENDER_FN !== "function") return;
+
+    var curId = parseInt(window.__PERSP_CUR_ART || 0, 10);
+    if (!curId) return;
+
+    var bar = document.createElement("div");
+    bar.className = "persp-nav-bar";
+
+    var btnPrev = document.createElement("button");
+    btnPrev.type = "button";
+    btnPrev.className = "persp-nav-btn";
+    btnPrev.textContent = "◀ Artículo anterior";
+    btnPrev.onclick = function(ev) {
+      ev.preventDefault(); ev.stopPropagation();
+      var nuevo = Math.max(1, curId - 1);
+      window.__PERSP_CUR_ART = nuevo;
+      window.__PERSP_RENDER_FN(window.__PERSP_DB_REF, { artId: nuevo, pageKey: "", parrHint: "", pageCandidates: [], showFull: false, isChar: false }, null);
+    };
+
+    var lbl = document.createElement("span");
+    lbl.style.cssText = "font-size:11.5px;font-weight:700;color:#475569;";
+    lbl.textContent = "Entrada #" + curId;
+
+    var btnNext = document.createElement("button");
+    btnNext.type = "button";
+    btnNext.className = "persp-nav-btn";
+    btnNext.textContent = "Artículo siguiente ▶";
+    btnNext.onclick = function(ev) {
+      ev.preventDefault(); ev.stopPropagation();
+      var nuevo = curId + 1;
+      window.__PERSP_CUR_ART = nuevo;
+      window.__PERSP_RENDER_FN(window.__PERSP_DB_REF, { artId: nuevo, pageKey: "", parrHint: "", pageCandidates: [], showFull: false, isChar: false }, null);
+    };
+
+    bar.appendChild(btnPrev);
+    bar.appendChild(lbl);
+    bar.appendChild(btnNext);
+    vbBody.insertBefore(bar, vbBody.firstChild);
+  }
+
+  /* Puntos Sobresalientes en burbuja: selector Parte 1 / Parte 2 y asegurar que exista el primer boton arriba */
+  function actualizarBurbujaPS() {
+    var bubble = document.getElementById("verse-bubble");
+    var vbBody = document.getElementById("vb-body");
+    if (!bubble || !vbBody || !bubble.classList.contains("open") || !bubble.classList.contains("mode-ps")) return;
+    var curId = String(window.__PS_CUR_ID || "");
+    if (!curId) return;
+
+    var baseId = curId.replace(/-p[0-9]+$/, "");
+    var artOriginal = document.getElementById(baseId);
+    if (artOriginal) {
+      var pillsOriginal = artOriginal.querySelector(".ps-part-pills");
+      if (pillsOriginal && !vbBody.querySelector(".ps-parts-bubble-bar")) {
+        var enlaces = pillsOriginal.querySelectorAll("a[href^=\"#ps-\"]");
+        if (enlaces.length >= 2) {
+          var bar = document.createElement("div");
+          bar.className = "ps-parts-bubble-bar";
+          for (var i = 0; i < enlaces.length; i++) {
+            (function(aEl) {
+              var hrefId = aEl.getAttribute("href").slice(1);
+              var b = document.createElement("button");
+              b.type = "button";
+              b.className = "ps-part-tab-btn" + (hrefId === curId ? " activo" : "");
+              b.textContent = aEl.textContent.trim();
+              b.onclick = function(ev) {
+                ev.preventDefault(); ev.stopPropagation();
+                if (typeof window.__PS_RENDER_FN === "function") {
+                  window.__PS_RENDER_FN(hrefId, true, 0);
+                }
+              };
+              bar.appendChild(b);
+            })(enlaces[i]);
+          }
+          vbBody.insertBefore(bar, vbBody.firstChild);
+        }
+      }
+    }
+
+    if (!vbBody.querySelector(".rsvp-trigger-bar")) {
+      var rBar = document.createElement("div");
+      rBar.className = "rsvp-trigger-bar ps-inicio-rsvp-bar";
+      rBar.style.margin = "4px 0 10px 0";
+      var rBtn = document.createElement("button");
+      rBtn.type = "button";
+      rBtn.className = "rsvp-zap-btn";
+      rBtn.textContent = "⚡ Lectura rápida";
+      rBar.appendChild(rBtn);
+      var refNode = vbBody.querySelector(".ps-parts-bubble-bar");
+      if (refNode && refNode.nextSibling) {
+        vbBody.insertBefore(rBar, refNode.nextSibling);
+      } else {
+        vbBody.insertBefore(rBar, vbBody.firstChild);
+      }
+    }
+  }
+
+  /* Teologia Catolica y Reformada: botones desplegables bajo demanda */
+  function repararTeologiaCatolicaReformada() {
+    var tablas = document.querySelectorAll("table.teo-grid");
+    for (var i = 0; i < tablas.length; i++) {
+      var tbl = tablas[i];
+      if (tbl.getAttribute("data-cr-v2") === "1") continue;
+      var ths = tbl.querySelectorAll("thead th");
+      if (ths.length < 2) continue;
+      var h0 = norm(ths[0].textContent);
+      var h1 = norm(ths[1].textContent);
+      if (h0.indexOf("catecismo") === -1 || h1.indexOf("westminster") === -1) continue;
+      tbl.setAttribute("data-cr-v2", "1");
+
+      var filas = tbl.querySelectorAll("tbody tr");
+      var catHtml = "";
+      var wesHtml = "";
+      for (var r = 0; r < filas.length; r++) {
+        var tds = filas[r].querySelectorAll("td");
+        if (tds[0]) catHtml += "<div style=\"margin-bottom:14px;border-bottom:1px solid #e2e8f0;padding-bottom:10px;\">" + tds[0].innerHTML + "</div>";
+        if (tds[1]) wesHtml += "<div style=\"margin-bottom:14px;border-bottom:1px solid #e2e8f0;padding-bottom:10px;\">" + tds[1].innerHTML + "</div>";
+      }
+
+      var bar = document.createElement("div");
+      bar.className = "teo-cr-btns";
+
+      var btnCat = document.createElement("button");
+      btnCat.type = "button";
+      btnCat.className = "teo-cr-btn";
+      btnCat.textContent = "Catecismo de la Iglesia";
+
+      var btnWes = document.createElement("button");
+      btnWes.type = "button";
+      btnWes.className = "teo-cr-btn";
+      btnWes.textContent = "Confesión de Fe de Westminster";
+
+      var boxCat = document.createElement("div");
+      boxCat.className = "teo-cr-box";
+      boxCat.style.display = "none";
+      boxCat.innerHTML = catHtml;
+
+      var boxWes = document.createElement("div");
+      boxWes.className = "teo-cr-box";
+      boxWes.style.display = "none";
+      boxWes.innerHTML = wesHtml;
+
+      (function(bC, bW, xC, xW) {
+        bC.addEventListener("click", function(ev) {
+          ev.preventDefault(); ev.stopPropagation();
+          var mostrar = xC.style.display === "none";
+          xC.style.display = mostrar ? "block" : "none";
+          xW.style.display = "none";
+          bC.classList.toggle("activo", mostrar);
+          bW.classList.remove("activo");
+        });
+        bW.addEventListener("click", function(ev) {
+          ev.preventDefault(); ev.stopPropagation();
+          var mostrar = xW.style.display === "none";
+          xW.style.display = mostrar ? "block" : "none";
+          xC.style.display = "none";
+          bW.classList.toggle("activo", mostrar);
+          bC.classList.remove("activo");
+        });
+      })(btnCat, btnWes, boxCat, boxWes);
+
+      bar.appendChild(btnCat);
+      bar.appendChild(btnWes);
+      tbl.style.display = "none";
+      tbl.parentNode.insertBefore(bar, tbl);
+      tbl.parentNode.insertBefore(boxCat, tbl);
+      tbl.parentNode.insertBefore(boxWes, tbl);
+    }
+  }
+
+  function cicloGeneral() {
+    actualizarBarraPerspicacia();
+    actualizarBurbujaPS();
+    repararTeologiaCatolicaReformada();
+  }
+
+  var tmr = null;
+  var mo = new MutationObserver(function() {
+    clearTimeout(tmr);
+    tmr = setTimeout(cicloGeneral, 80);
+  });
+  mo.observe(document.body, { childList: true, subtree: true });
+  cicloGeneral();
 })();
 </script>
 </body>
