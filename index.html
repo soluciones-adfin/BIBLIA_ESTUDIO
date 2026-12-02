@@ -24891,7 +24891,7 @@ document.addEventListener('click', function(ev) {
   display: none !important;
 }
 
-/* MODO AISLADO: Solo muestra el libro seleccionado para analisis */
+/* MODO AISLADO: Solo muestra el libro o tema teologico seleccionado */
 body.modo-analisis-libro-unico #book-content > section {
   display: none !important;
 }
@@ -24933,23 +24933,29 @@ body.modo-analisis-libro-unico section.libro-analisis-activo .barra-salir-analis
   background: #1e40af;
 }
 
-/* NIVEL 1 STICKY: Cabecera azul del libro siempre fija arriba debajo de la barra superior */
-section.book-chapter > .chapter-ribbon {
+/* NIVEL 1 STICKY: Cabecera azul del libro o tema teologico siempre fija arriba debajo de la barra superior */
+section.book-chapter > .chapter-ribbon,
+section.teo-chapter > .chapter-ribbon {
   position: sticky !important;
   top: var(--book-sticky-top, 52px) !important;
   z-index: 45 !important;
   box-shadow: 0 3px 8px rgba(15, 23, 42, 0.16) !important;
 }
 
-/* NIVEL 2 STICKY: Titulo de la seccion desplegada fijo justo debajo del titulo azul del libro */
-section.book-chapter h2.sec-heading.is-collapsible.is-open {
+/* NIVEL 2 STICKY: Titulo de la seccion desplegada fijo justo debajo del titulo azul (Libros + Teologia) */
+section.book-chapter h2.sec-heading.is-collapsible.is-open,
+section.teo-chapter .teo-box-header.is-teo-collapsible.is-open,
+section.teo-chapter h2.teo-main-heading.is-open {
   position: sticky !important;
   top: calc(var(--book-sticky-top, 52px) + var(--book-ribbon-h, 46px)) !important;
   z-index: 42 !important;
+  box-shadow: 0 3px 8px rgba(15, 23, 42, 0.14) !important;
+}
+section.book-chapter h2.sec-heading.is-collapsible.is-open,
+section.teo-chapter h2.teo-main-heading.is-open {
   background: #dbeafe !important;
   border-left: 4px solid #143f85 !important;
   border-bottom: 1.5px solid #93c5fd !important;
-  box-shadow: 0 3px 8px rgba(15, 23, 42, 0.12) !important;
 }
 
 /* CUADRICULA DE CAPITULOS Y CONTROL ESTRICTO DE VISIBILIDAD DE TABLA */
@@ -25028,7 +25034,6 @@ section.book-chapter h2.sec-heading.is-collapsible.is-open {
   box-shadow: 0 2px 6px rgba(20, 63, 133, 0.25);
 }
 
-/* Estados forzados con !important para que ningun otro script muestre la tabla entera por error */
 table.bible-table.tbl-4col[data-tab-mode="oculto"] {
   display: none !important;
 }
@@ -25088,8 +25093,8 @@ table.bible-table.tbl-4col[data-tab-mode="general"] tbody tr {
     var topbar = document.querySelector(".topbar, #topbar, header.app-header");
     var topH = (topbar && topbar.offsetHeight > 0) ? topbar.offsetHeight : 52;
     document.documentElement.style.setProperty("--book-sticky-top", topH + "px");
-    var rib = document.querySelector("section.book-chapter.libro-analisis-activo > .chapter-ribbon") ||
-              document.querySelector("section.book-chapter > .chapter-ribbon");
+    var rib = document.querySelector("section.libro-analisis-activo > .chapter-ribbon") ||
+              document.querySelector("section.book-chapter > .chapter-ribbon, section.teo-chapter > .chapter-ribbon");
     var ribH = (rib && rib.offsetHeight > 0) ? rib.offsetHeight : 46;
     document.documentElement.style.setProperty("--book-ribbon-h", ribH + "px");
     return topH;
@@ -25097,6 +25102,7 @@ table.bible-table.tbl-4col[data-tab-mode="general"] tbody tr {
 
   function contraerSeccionesLibro(contenedor) {
     var scope = contenedor || document;
+    // 1. Secciones de libros
     var headings = scope.querySelectorAll("section.book-chapter h2.sec-heading");
     for (var i = 0; i < headings.length; i++) {
       var h = headings[i];
@@ -25106,31 +25112,44 @@ table.bible-table.tbl-4col[data-tab-mode="general"] tbody tr {
         body.classList.add("is-collapsed");
       }
     }
+    // 2. Subsecciones del apartado teologico
+    var teoHeaders = scope.querySelectorAll("section.teo-chapter .teo-box-header.is-teo-collapsible, section.teo-chapter h2.teo-main-heading");
+    for (var j = 0; j < teoHeaders.length; j++) {
+      var th = teoHeaders[j];
+      th.classList.remove("is-open");
+      var tb = th.nextElementSibling;
+      if (tb && (tb.classList.contains("teo-box-body") || tb.classList.contains("teo-main-body") || tb.classList.contains("is-collapsed") || tb.style)) {
+        tb.classList.add("is-collapsed");
+      }
+    }
   }
 
-  function asegurarBarraSalida(secLibro) {
-    if (!secLibro || secLibro.querySelector(".barra-salir-analisis-unico")) return;
+  function asegurarBarraSalida(secTarget) {
+    if (!secTarget || secTarget.querySelector(".barra-salir-analisis-unico")) return;
+    var esTeo = secTarget.classList.contains("teo-chapter");
     var bar = document.createElement("div");
     bar.className = "barra-salir-analisis-unico";
     var span = document.createElement("span");
-    span.textContent = "Vista enfocada en este libro (7 secciones)";
+    span.textContent = esTeo
+      ? "Vista enfocada en este tema teológico"
+      : "Vista enfocada en este libro (7 secciones)";
     var btn = document.createElement("button");
     btn.type = "button";
     btn.className = "btn-salir-analisis-unico";
-    btn.textContent = "← Mostrar todos los libros";
+    btn.textContent = esTeo ? "← Mostrar todos los temas" : "← Mostrar todos los libros";
     btn.onclick = function(ev) {
       ev.preventDefault();
       ev.stopPropagation();
-      salirModoLibroUnico(secLibro);
+      salirModoLibroUnico(secTarget);
     };
     bar.appendChild(span);
     bar.appendChild(btn);
-    secLibro.insertBefore(bar, secLibro.firstChild);
+    secTarget.insertBefore(bar, secTarget.firstChild);
   }
 
   function salirModoLibroUnico(secMantener) {
     document.body.classList.remove("modo-analisis-libro-unico");
-    var prev = document.querySelectorAll("section.book-chapter.libro-analisis-activo");
+    var prev = document.querySelectorAll("section.libro-analisis-activo");
     for (var i = 0; i < prev.length; i++) {
       prev[i].classList.remove("libro-analisis-activo");
     }
@@ -25143,40 +25162,69 @@ table.bible-table.tbl-4col[data-tab-mode="general"] tbody tr {
 
   window.__irFijoALibro = function(target) {
     if (!target) return;
-    var prev = document.querySelectorAll("section.book-chapter.libro-analisis-activo");
+    var sec = target.matches("section.book-chapter, section.teo-chapter")
+      ? target
+      : target.closest("section.book-chapter, section.teo-chapter");
+    if (!sec) {
+      target.scrollIntoView({ behavior: "auto", block: "start" });
+      return;
+    }
+    var prev = document.querySelectorAll("section.libro-analisis-activo");
     for (var i = 0; i < prev.length; i++) {
       prev[i].classList.remove("libro-analisis-activo");
     }
-    asegurarBarraSalida(target);
-    target.classList.add("libro-analisis-activo");
+    asegurarBarraSalida(sec);
+    sec.classList.add("libro-analisis-activo");
     document.body.classList.add("modo-analisis-libro-unico");
 
-    contraerSeccionesLibro(target);
+    contraerSeccionesLibro(sec);
     var topOffset = actualizarMedidasSticky();
-    var posY = target.getBoundingClientRect().top + window.scrollY - topOffset - 4;
+    var posY = sec.getBoundingClientRect().top + window.scrollY - topOffset - 4;
     window.scrollTo({ top: Math.max(0, posY), behavior: "auto" });
 
     setTimeout(function() {
-      contraerSeccionesLibro(target);
+      contraerSeccionesLibro(sec);
       actualizarMedidasSticky();
-      var posY2 = target.getBoundingClientRect().top + window.scrollY - topOffset - 4;
+      var posY2 = sec.getBoundingClientRect().top + window.scrollY - topOffset - 4;
       window.scrollTo({ top: Math.max(0, posY2), behavior: "auto" });
     }, 35);
   };
 
+  /* Capturar enlaces hacia temas teologicos (#teo-01, etc.) para abrirlos en vista dedicada */
+  document.addEventListener("click", function(ev) {
+    var link = ev.target && ev.target.closest ? ev.target.closest('a[href^="#teo-"]') : null;
+    if (!link) return;
+    var href = link.getAttribute("href");
+    if (!href || href.length < 5) return;
+    var target = document.getElementById(href.slice(1));
+    if (!target) return;
+    var sec = target.matches("section.teo-chapter") ? target : target.closest("section.teo-chapter");
+    if (!sec) return;
+    ev.preventDefault();
+    ev.stopPropagation();
+    window.__irFijoALibro(sec);
+  }, true);
+
+  /* Si el usuario navega desde el indice lateral a otro elemento no-teo ni analisis, restaurar vista normal */
   document.addEventListener("click", function(ev) {
     var sbLink = ev.target && ev.target.closest ? ev.target.closest("a.sb-item, a.toc-row") : null;
-    if (sbLink && document.body.classList.contains("modo-analisis-libro-unico")) {
+    if (!sbLink) return;
+    var href = sbLink.getAttribute("href") || "";
+    if (href.indexOf("#teo-") === 0) return;
+    if (document.body.classList.contains("modo-analisis-libro-unico")) {
       document.body.classList.remove("modo-analisis-libro-unico");
-      var prev = document.querySelectorAll("section.book-chapter.libro-analisis-activo");
+      var prev = document.querySelectorAll("section.libro-analisis-activo");
       for (var i = 0; i < prev.length; i++) {
         prev[i].classList.remove("libro-analisis-activo");
       }
     }
   }, true);
 
+  /* Al contraer una seccion abierta desde su barra sticky (en Libros o Teologia), dejar scroll en ese encabezado */
   document.addEventListener("click", function(ev) {
-    var h = ev.target && ev.target.closest ? ev.target.closest("section.book-chapter h2.sec-heading.is-collapsible") : null;
+    var h = ev.target && ev.target.closest
+      ? ev.target.closest("section.book-chapter h2.sec-heading.is-collapsible, section.teo-chapter .teo-box-header.is-teo-collapsible, section.teo-chapter h2.teo-main-heading")
+      : null;
     if (!h) return;
     var estabaAbierta = h.classList.contains("is-open");
     setTimeout(function() {
@@ -25193,14 +25241,13 @@ table.bible-table.tbl-4col[data-tab-mode="general"] tbody tr {
   var inicialContraido = false;
   function asegurarContraidoInicial() {
     if (inicialContraido) return;
-    var colapsables = document.querySelectorAll("section.book-chapter h2.sec-heading.is-collapsible");
+    var colapsables = document.querySelectorAll("section.book-chapter h2.sec-heading.is-collapsible, section.teo-chapter .teo-box-header.is-teo-collapsible");
     if (colapsables.length > 0) {
       contraerSeccionesLibro(document);
       inicialContraido = true;
     }
   }
 
-  /* Intercambia Col 2 (Texto Clave y Personaje) y Col 3 (Reseña Tematica) para que Reseña sea Col 2 y Texto Clave Col 3 */
   function reordenarColumnasTabular(tbl) {
     if (!tbl || tbl.getAttribute("data-cols-swapped") === "1") return;
     var theadRow = tbl.querySelector("thead tr");
@@ -25220,7 +25267,6 @@ table.bible-table.tbl-4col[data-tab-mode="general"] tbody tr {
     tbl.setAttribute("data-cols-swapped", "1");
   }
 
-  /* REGISTRO TABULAR DE CAPITULOS: Selector blindado con data-tab-mode y delegacion en captura */
   function inicializarRegistroTabularInteractivo() {
     var tablas = document.querySelectorAll("section.book-chapter table.bible-table.tbl-4col");
     for (var i = 0; i < tablas.length; i++) {
@@ -25277,7 +25323,6 @@ table.bible-table.tbl-4col[data-tab-mode="general"] tbody tr {
     }
   }
 
-  /* Manejador global en fase de captura para los botones de capitulo y Vista general */
   document.addEventListener("click", function(ev) {
     var target = ev.target;
     if (!target || !target.closest) return;
