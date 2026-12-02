@@ -2211,6 +2211,21 @@
   }
 </style>
 <style>#dt-modal-backdrop{display:none!important}</style>
+<script id="fast-b64-decoder-helper">
+window.__b64ToBytesFast = async function(b64) {
+  var clean = (b64 || '').replace(/\s+/g, '');
+  try {
+    var resp = await fetch('data:application/octet-stream;base64,' + clean);
+    var buf = await resp.arrayBuffer();
+    return new Uint8Array(buf);
+  } catch (e) {
+    var bin = atob(clean);
+    var bytes = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return bytes;
+  }
+};
+</script>
 </head>
 <body>
 
@@ -7400,7 +7415,7 @@
   <div class="book-jw-bar">
     <span>&#9654; <a class="jw-video" href="https://www.jw.org/finder?wtlocale=S&amp;lank=pub-nwtsv_400_VIDEO" target="_blank" rel="noopener">Ver video &laquo;Información sobre Mateo&raquo; en jw.org</a></span>
     <span>&#128214; <a class="jw-study-direct" href="https://www.jw.org/finder?wtlocale=S&amp;prefer=lang&amp;bible=40001000&amp;pub=nwtsty" target="_blank" rel="noopener">Leer Mateo en la Biblia de estudio (jw.org) &#8599;</a></span>
-  <span><a class="jw-verse jw-strong-cta" data-bible="40001000" href="https://www.jw.org/finder?wtlocale=S&amp;prefer=lang&amp;bible=40001000&amp;pub=nwtsty">&#128292; Leer Mateo con códigos Strong (Caps. 1–28)</a></span><span><a class="jw-ps-direct" href="#ps-40">★ Puntos sobresalientes</a></span><span class="jw-bar-pair"><span><a class="jw-ps-direct" href="#gm-4" data-open-gm="4:-1" style="color:#7A1E34;font-weight:800;">★ Puntos sobresalientes</a></span></span></div>
+  <span><a class="jw-verse jw-strong-cta" data-bible="40001000" href="https://www.jw.org/finder?wtlocale=S&amp;prefer=lang&amp;bible=40001000&amp;pub=nwtsty">&#128292; Leer Mateo con códigos Strong (Caps. 1–28)</a></span><span><a class="jw-ps-direct" href="#ps-40">★ Puntos sobresalientes</a></span><span class="jw-bar-pair"><span><a class="jw-ps-direct" href="#gm-4" data-open-gm="4:-1" style="color:#7A1E34;font-weight:800;">🔀 Evangelios comparados</a></span></span></div>
 <h2 class="sec-heading">1. IDENTIFICACIÓN Y ESQUEMA</h2>
 <h3 class="sub-heading">ENSAYO INTRODUCTORIO DE IDENTIFICACIÓN HISTÓRICA Y CANÓNICA</h3>
 <p><strong>AUTORÍA Y FECHA DE COMPOSICIÓN</strong>: El escritor del primer relato evangélico fue el apóstol <strong>MATEO</strong> (llamado también <strong>LEVÍ</strong>), hijo de Alfeo, quien antes de recibir el llamamiento de Jesucristo ejercía el oficio de recaudador de impuestos o publicano en la ciudad de Capernaúm (<em>TODA ESCRITURA ES INSPIRADA DE DIOS Y PROVECHOSA</em>, pág. 179, párr. 4; <em><a class="jw-video" href="https://www.jw.org/finder?wtlocale=S&amp;lank=pub-nwtsv_400_VIDEO" target="_blank" rel="noopener">VIDEO_ MATEO.3gp.3gp</a></em>, pág. 1, párr. 1). Su nombre en hebreo (<em>Mat·ti·th·yáh</em>) significa <strong>"REGALO (DÁDIVA) DE JEHOVÁ"</strong> (<em>TODA ESCRITURA ES INSPIRADA DE DIOS Y PROVECHOSA</em>, pág. 179, párr. 4). Mateo redactó su Evangelio en Palestina alrededor del año <strong>41 E.C.</strong> (aproximadamente ocho años después de la muerte y resurrección de Jesús), redactándolo en primera instancia en la lengua hebrea de su época para beneficio directo de los creyentes procedentes del judaísmo, y traduciéndolo posteriormente él mismo al griego koiné (<a class="jw-persp" data-it-page="2:340" data-it-id="2981" title="Perspicacia (Tomo 2, pág. 340): Mateo, Las buenas nuevas según" href="#it-p-2-340"><em>Perspicacia para comprender las Escrituras</em>, vol. 2, págs. 340-341</a>; <em>TODA ESCRITURA ES INSPIRADA DE DIOS Y PROVECHOSA</em>, pág. 187, párrs. 2, 4). En relación con la autoría y lengua original, la obra <em>Perspicacia para comprender las Escrituras</em> documenta: <strong>"Las pruebas externas de que en un principio Mateo escribió este evangelio en hebreo se remontan hasta Papías de Hierápolis, del siglo II E.C. Eusebio citó la declaración de Papías: 'Mateo ordenó las sentencias en lengua hebrea'. [...] El erudito Jerónimo (siglos IV y V E.C.) escribió en su obra De viris inlustribus [...], capítulo III, que Mateo 'compuso un Evangelio de Cristo en Judea en el idioma y caracteres hebreos, para provecho de los de la circuncisión que habían creído'"</strong> (<a class="jw-persp" data-it-page="2:341" data-it-id="2981" data-it-parr="1" title="Perspicacia (Tomo 2, pág. 341): Mateo, Las buenas nuevas según" href="#it-p-2-341"><em>Perspicacia para comprender las Escrituras</em>, vol. 2, pág. 341, párr. 1</a>).</p>
@@ -7507,7 +7522,7 @@
   <div class="book-jw-bar">
     <span>&#9654; <a class="jw-video" href="https://www.jw.org/finder?wtlocale=S&amp;lank=pub-nwtsv_410_VIDEO" target="_blank" rel="noopener">Ver video &laquo;Información sobre Marcos&raquo; en jw.org</a></span>
     <span>&#128214; <a class="jw-study-direct" href="https://www.jw.org/finder?wtlocale=S&amp;prefer=lang&amp;bible=41001000&amp;pub=nwtsty" target="_blank" rel="noopener">Leer Marcos en la Biblia de estudio (jw.org) &#8599;</a></span>
-  <span><a class="jw-verse jw-strong-cta" data-bible="41001000" href="https://www.jw.org/finder?wtlocale=S&amp;prefer=lang&amp;bible=41001000&amp;pub=nwtsty">&#128292; Leer Marcos con códigos Strong (Caps. 1–16)</a></span><span><a class="jw-ps-direct" href="#ps-41">★ Puntos sobresalientes</a></span><span class="jw-bar-pair"><span><a class="jw-ps-direct" href="#gm-10" data-open-gm="10:-1" style="color:#7A1E34;font-weight:800;">★ Puntos sobresalientes</a></span></span></div>
+  <span><a class="jw-verse jw-strong-cta" data-bible="41001000" href="https://www.jw.org/finder?wtlocale=S&amp;prefer=lang&amp;bible=41001000&amp;pub=nwtsty">&#128292; Leer Marcos con códigos Strong (Caps. 1–16)</a></span><span><a class="jw-ps-direct" href="#ps-41">★ Puntos sobresalientes</a></span><span class="jw-bar-pair"><span><a class="jw-ps-direct" href="#gm-10" data-open-gm="10:-1" style="color:#7A1E34;font-weight:800;">🔀 Evangelios comparados</a></span></span></div>
 <h2 class="sec-heading">1. IDENTIFICACIÓN Y ESQUEMA</h2>
 <h3 class="sub-heading">ENSAYO INTRODUCTORIO DE IDENTIFICACIÓN HISTÓRICA Y CANÓNICA</h3>
 <p><strong>AUTORÍA Y FECHA DE COMPOSICIÓN</strong>: El Evangelio fue redactado por <strong>JUAN MARCOS</strong> (cuyo nombre hebreo es <em>Yoh·hanán</em>, que significa <strong>"JEHOVÁ HA MOSTRADO FAVOR"</strong> o <strong>"JEHOVÁ HA SIDO BENÉVOLO"</strong>). Juan Marcos era hijo de María, una cristiana acomodada de Jerusalén en cuya casa se reunía la congregación primitiva (<em>TODA ESCRITURA ES INSPIRADA DE DIOS Y PROVECHOSA</em>, pág. 182, párr. 1; <a class="jw-persp" data-it-page="2:310" data-it-id="2951" data-it-parr="1" title="Perspicacia (Tomo 2, pág. 310): Marcos" href="#it-p-2-310"><em>Perspicacia para comprender las Escrituras</em>, vol. 2, pág. 310, párr. 1</a>). Marcos era además primo de Bernabé y acompañó a los apóstoles Pablo, Bernabé y Pedro en la difusión del cristianismo por el Mediterráneo, Chipre, Asia Menor, Babilonia y Roma (<a class="jw-persp" data-it-page="2:310" data-it-id="2951" data-it-parr="1" title="Perspicacia (Tomo 2, pág. 310): Marcos" href="#it-p-2-310"><em>Perspicacia para comprender las Escrituras</em>, vol. 2, pág. 310, párrs. 1-4</a>). La obra fue completada en Roma alrededor de los años <strong>60-65 E.C.</strong>, durante la primera o segunda prisión del apóstol Pablo y antes de la destrucción de Jerusalén en el año 70 E.C. (<em>TODA ESCRITURA ES INSPIRADA DE DIOS Y PROVECHOSA</em>, pág. 181; <a class="jw-persp" data-it-page="2:311" data-it-id="2952" data-it-parr="1" title="Perspicacia (Tomo 2, pág. 311): Marcos, Las buenas nuevas según" href="#it-p-2-311"><em>Perspicacia para comprender las Escrituras</em>, vol. 2, pág. 311, párr. 1</a>). A este respecto, la fuente oficial confirma: <strong>"Puesto que no se menciona la destrucción de Jerusalén en cumplimiento de la profecía de Jesús, Marcos debió compilar su relato antes de aquella destrucción, acaecida en 70 E.C. Su presencia en Roma —al menos una vez y probablemente dos— durante los años 60-65 E.C., permite suponer que Marcos terminó su evangelio en esa ciudad durante aquellos años"</strong> (<a class="jw-persp" data-it-page="2:311" data-it-id="2952" data-it-parr="1" title="Perspicacia (Tomo 2, pág. 311): Marcos, Las buenas nuevas según" href="#it-p-2-311"><em>Perspicacia para comprender las Escrituras</em>, vol. 2, pág. 311, párr. 1</a>).</p>
@@ -7594,7 +7609,7 @@
   <div class="book-jw-bar">
     <span>&#9654; <a class="jw-video" href="https://www.jw.org/finder?wtlocale=S&amp;lank=pub-nwtsv_420_VIDEO" target="_blank" rel="noopener">Ver video &laquo;Información sobre Lucas&raquo; en jw.org</a></span>
     <span>&#128214; <a class="jw-study-direct" href="https://www.jw.org/finder?wtlocale=S&amp;prefer=lang&amp;bible=42001000&amp;pub=nwtsty" target="_blank" rel="noopener">Leer Lucas en la Biblia de estudio (jw.org) &#8599;</a></span>
-  <span><a class="jw-verse jw-strong-cta" data-bible="42001000" href="https://www.jw.org/finder?wtlocale=S&amp;prefer=lang&amp;bible=42001000&amp;pub=nwtsty">&#128292; Leer Lucas con códigos Strong (Caps. 1–24)</a></span><span><a class="jw-ps-direct" href="#ps-42">★ Puntos sobresalientes</a></span><span class="jw-bar-pair"><span><a class="jw-ps-direct" href="#gm-1" data-open-gm="1:-1" style="color:#7A1E34;font-weight:800;">★ Puntos sobresalientes</a></span></span></div>
+  <span><a class="jw-verse jw-strong-cta" data-bible="42001000" href="https://www.jw.org/finder?wtlocale=S&amp;prefer=lang&amp;bible=42001000&amp;pub=nwtsty">&#128292; Leer Lucas con códigos Strong (Caps. 1–24)</a></span><span><a class="jw-ps-direct" href="#ps-42">★ Puntos sobresalientes</a></span><span class="jw-bar-pair"><span><a class="jw-ps-direct" href="#gm-1" data-open-gm="1:-1" style="color:#7A1E34;font-weight:800;">🔀 Evangelios comparados</a></span></span></div>
 <h2 class="sec-heading">1. IDENTIFICACIÓN Y ESQUEMA</h2>
 <h3 class="sub-heading">ENSAYO INTRODUCTORIO DE IDENTIFICACIÓN HISTÓRICA Y CANÓNICA</h3>
 <p><strong>AUTORÍA Y FECHA DE COMPOSICIÓN</strong>: El Evangelio según Lucas fue redactado por <strong>LUCAS</strong>, un cristiano de origen gentil y culto a quien el apóstol Pablo denomina <strong>"LUCAS EL MÉDICO AMADO"</strong> (<strong><a class="jw-verse" data-bible="51004014" href="https://www.jw.org/finder?wtlocale=S&amp;prefer=lang&amp;bible=51004014&amp;pub=nwtsty">Colosenses 4:14</a></strong>; <a class="jw-persp" data-it-page="2:254" data-it-id="2828" data-it-parr="1" title="Perspicacia (Tomo 2, pág. 254): Lucas" href="#it-p-2-254"><em>Perspicacia para comprender las Escrituras</em>, vol. 2, pág. 254, párr. 1</a>). Aunque el escritor no menciona explícitamente su nombre en el texto, el testimonio de la tradición eclesiástica primitiva es unánime e incontrovertible: <strong>"Aunque no se nombra a Lucas en ningún lugar del relato, las autoridades antiguas concuerdan en que él fue el escritor. Este Evangelio se atribuye a Lucas en el Fragmento Muratoriano (c. 170 E.C.), y lo reconocieron escritores del siglo II como Ireneo y Clemente de Alejandría"</strong> (<em>Toda Escritura es inspirada de Dios y provechosa</em>, pág. 187, párr. 2). En cuanto a su lugar y fecha de composición, las fuentes del cuaderno demuestran que Lucas completó su Evangelio en Cesarea alrededor de los años <strong>56-58 E.C.</strong>, mientras Pablo permanecía preso por dos años en esa ciudad judía antes de su traslado a Roma: <strong>"Puesto que Lucas estaba allí en Palestina, estaba bien situado para hacer una 'investigación de todas las cosas desde el comienzo con exactitud' acerca de la vida y el ministerio de Jesús. De modo que al parecer el relato de Lucas precedió al Evangelio de Marcos"</strong> (<em>Toda Escritura es inspirada de Dios y provechosa</em>, pág. 187, párr. 4).</p>
@@ -7698,7 +7713,7 @@
   <div class="book-jw-bar">
     <span>&#9654; <a class="jw-video" href="https://www.jw.org/finder?wtlocale=S&amp;lank=pub-nwtsv_430_VIDEO" target="_blank" rel="noopener">Ver video &laquo;Información sobre Juan&raquo; en jw.org</a></span>
     <span>&#128214; <a class="jw-study-direct" href="https://www.jw.org/finder?wtlocale=S&amp;prefer=lang&amp;bible=43001000&amp;pub=nwtsty" target="_blank" rel="noopener">Leer Juan en la Biblia de estudio (jw.org) &#8599;</a></span>
-  <span><a class="jw-verse jw-strong-cta" data-bible="43001000" href="https://www.jw.org/finder?wtlocale=S&amp;prefer=lang&amp;bible=43001000&amp;pub=nwtsty">&#128292; Leer Juan con códigos Strong (Caps. 1–21)</a></span><span><a class="jw-ps-direct" href="#ps-43">★ Puntos sobresalientes</a></span><span class="jw-bar-pair"><span><a class="jw-ps-direct" href="#gm-0" data-open-gm="0:-1" style="color:#7A1E34;font-weight:800;">★ Puntos sobresalientes</a></span></span></div>
+  <span><a class="jw-verse jw-strong-cta" data-bible="43001000" href="https://www.jw.org/finder?wtlocale=S&amp;prefer=lang&amp;bible=43001000&amp;pub=nwtsty">&#128292; Leer Juan con códigos Strong (Caps. 1–21)</a></span><span><a class="jw-ps-direct" href="#ps-43">★ Puntos sobresalientes</a></span><span class="jw-bar-pair"><span><a class="jw-ps-direct" href="#gm-0" data-open-gm="0:-1" style="color:#7A1E34;font-weight:800;">🔀 Evangelios comparados</a></span></span></div>
 <h2 class="sec-heading">1. IDENTIFICACIÓN Y ESQUEMA</h2>
 <h3 class="sub-heading">ENSAYO INTRODUCTORIO DE IDENTIFICACIÓN HISTÓRICA Y CANÓNICA</h3>
 <p><strong>AUTORÍA Y FECHA DE COMPOSICIÓN</strong>: El cuarto Evangelio fue redactado por el apóstol <strong>JUAN</strong>, hijo de Zebedeo y Salomé, hermano de Santiago, y reconocido autobiográficamente como <strong>"EL DISCÍPULO A QUIEN JESÚS AMABA"</strong> (<em>TODA ESCRITURA ES INSPIRADA DE DIOS Y PROVECHOSA</em>, pág. 194, párr. 1; <a class="jw-persp" data-it-page="2:145" data-it-id="2640" data-it-parr="1" title="Perspicacia (Tomo 2, pág. 145): Juan, Las buenas nuevas según" href="#it-p-2-145"><em>Perspicacia para comprender las Escrituras</em>, vol. 2, pág. 145, párr. 1</a>). Juan redactó su escrito en la ciudad de Éfeso o en sus inmediaciones hacia el año <strong>98 E.C.</strong>, tras ser liberado del exilio en la isla de Patmos después de la muerte del emperador Domiciano (<em>TODA ESCRITURA ES INSPIRADA DE DIOS Y PROVECHOSA</em>, pág. 195, párrs. 5, 6). A este respecto, el registro bíblico y la tradición patrística uniformes declaran: <strong>"Ireneo dice explícitamente que el apóstol Juan fue el escritor, y también lo hacen Clemente de Alejandría, Tertuliano y Orígenes, todos los cuales eran de fines del siglo II y principios del III... Se cree que, después de haber escrito su Evangelio, alrededor de 98 E.C., Juan murió tranquilamente en Éfeso en el tercer año del emperador Trajano, en 100 E.C."</strong> (<em>TODA ESCRITURA ES INSPIRADA DE DIOS Y PROVECHOSA</em>, pág. 195, párrs. 3, 5).</p>
@@ -10417,7 +10432,23 @@
 </tbody></table>
 
 
-  <div class="back-toc-wrap"><a class="back-toc" href="#indice">&uarr; Volver al Índice General</a></div>
+  
+<h3 class="teo-block-heading">6. TEOLOGÍA CATÓLICA Y REFORMADA</h3>
+<table class="teo-grid teo-grid-uniforme">
+<thead><tr><th>CATECISMO DE LA IGLESIA CATÓLICA (POSTURA Y CITAS)</th><th>CONFESIÓN DE FE DE WESTMINSTER (POSTURA Y CITAS)</th></tr></thead>
+<tbody>
+<tr>
+  <td class="teo-col-verses"><div class="teo-keyphrase">ENFOQUE DOCTRINAL: Quién es Dios, quién es Jesús y la Trinidad (unidad de esencia, distinción de personas y obra del Hijo).</div>
+<div class="teo-verse"><strong>Catecismo de la Iglesia Católica (CIC):</strong><br><div class="teo-verse"><strong>CIC § 233:</strong> "Los cristianos son bautizados en &quot;el nombre&quot; del Padre y del Hijo y del Espíritu Santo y no en &quot;los nombres&quot; de éstos (cf. Virgilio, Professio fidei (552): DS 415), pues no hay más que un solo Dios, el Padre todopoderoso y su Hijo único y el Espíritu Santo: la Santísima Trinidad. 189, 1223"</div>
+<div class="teo-verse"><strong>CIC § 253:</strong> "La Trinidad es una. No confesamos tres dioses sino un solo Dios en tres personas: &quot;la Trinidad consubstancial&quot; (Concilio de Constantinopla II, año 553: DS 421). Las personas divinas no se reparten la única divinidad, sino que cada una de ellas es enteramente Dios: &quot;El Padre es lo mismo que es el Hijo, el Hijo lo mismo que es el Padre, el Padre y el Hijo lo..."</div>
+<div class="teo-verse"><strong>CIC § 469:</strong> "La Iglesia confiesa así que Jesús es inseparablemente verdadero Dios y verdadero Hombre. Él es verdaderamente el Hijo de Dios que se ha hecho hombre, nuestro hermano, y eso sin dejar de ser Dios, nuestro Señor: Id quod fuit remansit et quod non fuit assumpsit (&quot;Sin dejar de ser lo que era ha asumido lo que no era&quot;), canta la liturgia romana (Solemnidad de..."</div></div></td>
+  <td class="teo-col-body"><div class="teo-verse"><strong>Confesión de Fe de Westminster (CFW):</strong><br><div class="teo-verse"><strong>CFW Cap. 8 (De Cristo el Mediador VIII.1 Agradó a Dios en su eterno propósito escoger y ordenar al Señor Jesús, su unigénito Hijo, para ser el Mediador entre Dios y el hombre,163 el Profeta,164 Sacerdote165 y Rey,166 la Cabeza y Salvador de su Iglesia,167 el Heredero de todas las cosas168 y Juez del mundo:169a Quien, desde toda la eternidad, Dios le dio un pueblo para ser su simiente;170 y para que en el tiempo lo redimiera, llamara, justificara, santifcara y glorificara.171 VIII.1 la confesión de fe de Westminster) § VIII:</strong> "El Hijo de Dios, la segunda Persona de la Trinidad, siendo verdadero y eterno Dios, de la misma sustancia e igual con el Padre, cuando llegó la plenitud del tiempo, asumió la naturaleza humana,172 con todas sus propiedades esenciales y con sus flaquezas comunes, pero sin pecado.173 Fue concebido por medio del poder del Espíritu Santo, en el vientre de la..."</div>
+<div class="teo-verse"><strong>CFW Cap. 28 (Del bautismo XXVIII.1  El bautismo es un sacramento del Nuevo Testamento, instituido por Jesucristo,525 no sólo para admitir solemnemente a la persona bautizada526 en la iglesia visible, sino también para que sea para ella un signo y un sello del pacto de gracia,527 de haber sido injertado en Cristo,528 de la regeneración,529 de la remisión de pecados530 y de su entrega a Dios mediante Cristo Jesús, para andar en vida nueva.531 Este sacramento, por institución del propio Jesucristo, debe continuar en su iglesia hasta el fin del mundo.532 XXVIII.2  El elemento externo que debe usarse en este sacramento es el agua, con la cual la persona debe ser bautizada, en el nombre del Padre, y del Hijo y del Espíritu Santo,533 por un ministro del Evangelio legítima- mente llamado para ello.534 102 XXVIII.1 la confesión de fe de Westminster hasta el fin del mundo».) § I:</strong> "534. Es necesario advertir que las frases «por un ministro del Evangelio legítimamente llamado para ello». han sido obviadas en algunas traducciones de la Confesión de Fe. Tal es el caso de la versión caste- llana denominada «Confesión de Fe de Westminster y Catecismo Menor». publicada por el Estandarte de la Verdad. En nuestra traducción mantenemos estas..."</div>
+<div class="teo-verse"><strong>CFW Cap. 2 (De Dios y la Santa Trinidad) § II:</strong> "Hay un solo Dios,25 vivo y verdadero,26 quien es infinito en su ser y perfección,27 un Espíritu purísimo,28 invisible,29 sin cuerpo, partes30 o pasiones.31 Es inmutable,32 inmenso,33 eterno,34 incomprensible,35 todo- poderoso,36 sapientísimo,37 santísimo,38 totalmente libre39 y absolutísimo.40 8 II.1 la confesión de fe de Westminster Dios tiene, en sí..."</div></div></td>
+</tr>
+</tbody>
+</table>
+<div class="back-toc-wrap"><a class="back-toc" href="#indice">&uarr; Volver al Índice General</a></div>
 </section>
 
 <!-- ==================== TEOLOGÍA T02: ESPÍRITU SANTO ==================== -->
@@ -10622,7 +10653,23 @@
 </tbody></table>
 
 
-  <div class="back-toc-wrap"><a class="back-toc" href="#indice">&uarr; Volver al Índice General</a></div>
+  
+<h3 class="teo-block-heading">6. TEOLOGÍA CATÓLICA Y REFORMADA</h3>
+<table class="teo-grid teo-grid-uniforme">
+<thead><tr><th>CATECISMO DE LA IGLESIA CATÓLICA (POSTURA Y CITAS)</th><th>CONFESIÓN DE FE DE WESTMINSTER (POSTURA Y CITAS)</th></tr></thead>
+<tbody>
+<tr>
+  <td class="teo-col-verses"><div class="teo-keyphrase">ENFOQUE DOCTRINAL: Qué es y quién es el Espíritu Santo, su procesión/obra y su relación con el Padre y el Hijo.</div>
+<div class="teo-verse"><strong>Catecismo de la Iglesia Católica (CIC):</strong><br><div class="teo-verse"><strong>CIC § 184:</strong> "&quot;La fe [...] es un gusto anticipado del conocimiento que nos hará bienaventurados en la vida futura&quot; (Santo Tomás de Aquino, Compendium theologiae, 1,2). El Credo Símbolo de los Apóstoles Credo de Nicea-Constantinopla Creo en Dios, Padre Todopoderoso, Creador del cielo y de la tierra. Creo en un solo Dios, Padre Todopoderoso, Creador del cielo y de la..."</div>
+<div class="teo-verse"><strong>CIC § 245:</strong> "La fe apostólica relativa al Espíritu fue proclamada por el segundo Concilio Ecuménico en el año 381 en Constantinopla: &quot;Creemos en el Espíritu Santo, Señor y dador de vida, que procede del Padre&quot; (DS 150). La Iglesia reconoce así al Padre como &quot;la fuente y el origen de toda la divinidad&quot; (VI Concilio de Toledo, año 638: DS 490). Sin embargo, el origen..."</div>
+<div class="teo-verse"><strong>CIC § 1189:</strong> "La celebración litúrgica comprende signos y símbolos que se refieren a la creación (luz, agua, fuego), a la vida humana (lavar, ungir, partir el pan) y a la historia de la salvación (los ritos de la Pascua). Insertos en el mundo de la fe y asumidos por la fuerza del Espíritu Santo, estos elementos cósmicos, estos ritos humanos, estos gestos del recuerdo de..."</div></div></td>
+  <td class="teo-col-body"><div class="teo-verse"><strong>Confesión de Fe de Westminster (CFW):</strong><br><div class="teo-verse"><strong>CFW Cap. 14 (De la fe salvadora XIV.1 La gracia de la fe, por medio de la cual los elegidos son capacitados para creer para la salvación de sus almas,278es la obra del Espíritu de Cristo en sus corazones,279 y es ordinariamente efectuada por el ministerio de la Palabra.280 Por la cual también y por la administra- ción de los sacramentos y la oración, la gracia de la fe es incrementada y fortalecida.281) § XIV:</strong> "Mediante esta fe el cristiano cree que es verdadero todo lo que está revelado en la Palabra, por la autoridad de Dios mismo que habla en ella;282 y actúa en forma diferente según lo que contiene cada pasaje en particular, produciendo obediencia a sus mandamientos,283 temblor ante sus amenazas,284 aceptación de las promesas de Dios para esta vida y para la..."</div>
+<div class="teo-verse"><strong>CFW Cap. 10 (Del llamamiento eficaz) § X:</strong> "A todos aquellos a quienes Dios ha predestinado para vida, y solamente a ellos, le agradó en su tiempo señalado y aceptado, llamar- los eficazmente,217 por medio de su Palabra y Espíritu,218 de aquél estado de pecado y muerte en el que están por naturaleza, al estado de gracia y salvación por medio de Jesucristo;219 iluminando sus mentes espiritual y..."</div>
+<div class="teo-verse"><strong>CFW Cap. 13 (De la santificación) § XIII:</strong> "Los que son eficazmente llamados y regenerados, al tener un nuevo corazón y un nuevo espíritu creado en ellos, son además santifica- dos real y personalmente, en virtud de la muerte y resurrección de Cristo,265 por su Palabra y su Espíritu que mora en ellos:266 el dominio de todo el cuerpo de pecado es destruido,267 y los diversos deseos de éste son debi-..."</div></div></td>
+</tr>
+</tbody>
+</table>
+<div class="back-toc-wrap"><a class="back-toc" href="#indice">&uarr; Volver al Índice General</a></div>
 </section>
 
 <!-- ==================== TEOLOGÍA T03: PECADO ==================== -->
@@ -10826,7 +10873,23 @@
 </tbody></table>
 
 
-  <div class="back-toc-wrap"><a class="back-toc" href="#indice">&uarr; Volver al Índice General</a></div>
+  
+<h3 class="teo-block-heading">6. TEOLOGÍA CATÓLICA Y REFORMADA</h3>
+<table class="teo-grid teo-grid-uniforme">
+<thead><tr><th>CATECISMO DE LA IGLESIA CATÓLICA (POSTURA Y CITAS)</th><th>CONFESIÓN DE FE DE WESTMINSTER (POSTURA Y CITAS)</th></tr></thead>
+<tbody>
+<tr>
+  <td class="teo-col-verses"><div class="teo-keyphrase">ENFOQUE DOCTRINAL: Naturaleza del pecado, caída original, transmisión de la culpa/corrupción y arrepentimiento.</div>
+<div class="teo-verse"><strong>Catecismo de la Iglesia Católica (CIC):</strong><br><div class="teo-verse"><strong>CIC § 1863:</strong> "El pecado venial debilita la caridad; entraña un afecto desordenado a bienes creados; impide el progreso del alma en el ejercicio de las virtudes y la práctica del bien moral; merece penas temporales. El pecado venial deliberado y que permanece sin arrepentimiento, nos dispone poco a poco a cometer el pecado mortal. No obstante, el pecado venial no nos hace..."</div>
+<div class="teo-verse"><strong>CIC § 1263:</strong> "Por el Bautismo, todos los pecados son perdonados, el pecado original y todos los pecados personales así como todas las penas del pecado (cf. DS 1316). En efecto, en los que han sido regenerados no permanece nada que les impida entrar en el Reino de Dios, ni el pecado de Adán, ni el pecado personal, ni las consecuencias del pecado, la más grave de las..."</div>
+<div class="teo-verse"><strong>CIC § 1855:</strong> "El pecado mortal destruye la caridad en el corazón del hombre por una infracción grave de la ley de Dios; aparta al hombre de Dios, que es su fin último y su bienaventuranza, prefiriendo un bien inferior. El pecado venial deja subsistir la caridad, aunque la ofende y la hiere."</div></div></td>
+  <td class="teo-col-body"><div class="teo-verse"><strong>Confesión de Fe de Westminster (CFW):</strong><br><div class="teo-verse"><strong>CFW Cap. 6 (De la caída del ser humano, del pecado y su castigo) § VI:</strong> "Nuestros primeros padres, siendo seducidos por la sutileza y tentación de Satanás, pecaron al comer del fruto prohibido.124 Dios, según su sabio y santo consejo, quiso permitirles este pecado, proponiéndose ordenarlo para su propia gloria.125 Por este pecado cayeron de su rectitud original126 y de su comu- nión con Dios,127 y de esta manera quedaron muertos..."</div>
+<div class="teo-verse"><strong>CFW Cap. 9 (Del libre albedrío) § IX:</strong> "Dios ha dotado a la voluntad del hombre con aquella libertad natural, de modo que no es forzada ni determinada hacia el bien o hacia el mal, por alguna necesidad absoluta de la naturaleza.206 El hombre, en su estado de inocencia, tenía libertad y el poder para desear y hacer lo que es bueno y agradable a Dios;207 pero esta inocen- cia era mutable, de tal..."</div>
+<div class="teo-verse"><strong>CFW Cap. 15 (Del arrepentimiento para la vida eterna) § XV:</strong> "El arrepentimiento para vida es una gracia evangélica,291 cuya doctrina, así como aquella de la fe en Cristo, debe ser predicada por todo ministro del evangelio.292 Mediante este arrepentimiento, un pecador, movido no sólo por la visión y sentimiento del peligro, sino también por la inmundicia y odiosidad de sus pecados —ya que son contrarios a la..."</div></div></td>
+</tr>
+</tbody>
+</table>
+<div class="back-toc-wrap"><a class="back-toc" href="#indice">&uarr; Volver al Índice General</a></div>
 </section>
 
 <!-- ==================== TEOLOGÍA T04: REINO ==================== -->
@@ -11040,7 +11103,23 @@
 </tbody></table>
 
 
-  <div class="back-toc-wrap"><a class="back-toc" href="#indice">&uarr; Volver al Índice General</a></div>
+  
+<h3 class="teo-block-heading">7. TEOLOGÍA CATÓLICA Y REFORMADA</h3>
+<table class="teo-grid teo-grid-uniforme">
+<thead><tr><th>CATECISMO DE LA IGLESIA CATÓLICA (POSTURA Y CITAS)</th><th>CONFESIÓN DE FE DE WESTMINSTER (POSTURA Y CITAS)</th></tr></thead>
+<tbody>
+<tr>
+  <td class="teo-col-verses"><div class="teo-keyphrase">ENFOQUE DOCTRINAL: El Reino de Dios, la soberanía divina, la Iglesia y el gobierno de Cristo.</div>
+<div class="teo-verse"><strong>Catecismo de la Iglesia Católica (CIC):</strong><br><div class="teo-verse"><strong>CIC § 1579:</strong> "Todos los ministros ordenados de la Iglesia latina, exceptuados los diáconos permanentes, son ordinariamente elegidos entre hombres creyentes que viven como célibes y que tienen la voluntad de guardar el celibato &quot;por el Reino de los cielos&quot; (Mt 19,12). Llamados a consagrarse totalmente al Señor y a sus &quot;cosas&quot; (cf. 1 Co 7,32), se entregan enteramente a..."</div>
+<div class="teo-verse"><strong>CIC § 541:</strong> "&quot;Después que Juan fue preso, marchó Jesús a Galilea; y proclamaba la Buena Nueva de Dios: El tiempo se ha cumplido y el Reino de Dios está cerca; convertíos y creed en la Buena Nueva&quot; (Mc 1, 15). &quot;Cristo, por tanto, para hacer la voluntad del Padre, inauguró en la tierra el Reino de los cielos&quot; (LG 3). Pues bien, la voluntad del Padre es &quot;elevar a los..."</div>
+<div class="teo-verse"><strong>CIC § 763:</strong> "Corresponde al Hijo realizar el plan de Salvación de su Padre, en la plenitud de los tiempos; ese es el motivo de su &quot;misión&quot; (cf. LG 3; AG 3). &quot;El Señor Jesús comenzó su Iglesia con el anuncio de la Buena Noticia, es decir, de la llegada del Reino de Dios prometido desde hacía siglos en las Escrituras&quot; (LG 5). Para cumplir la voluntad del Padre, Cristo..."</div></div></td>
+  <td class="teo-col-body"><div class="teo-verse"><strong>Confesión de Fe de Westminster (CFW):</strong><br><div class="teo-verse"><strong>CFW Cap. 8 (De Cristo el Mediador VIII.1 Agradó a Dios en su eterno propósito escoger y ordenar al Señor Jesús, su unigénito Hijo, para ser el Mediador entre Dios y el hombre,163 el Profeta,164 Sacerdote165 y Rey,166 la Cabeza y Salvador de su Iglesia,167 el Heredero de todas las cosas168 y Juez del mundo:169a Quien, desde toda la eternidad, Dios le dio un pueblo para ser su simiente;170 y para que en el tiempo lo redimiera, llamara, justificara, santifcara y glorificara.171 VIII.1 la confesión de fe de Westminster) § VIII:</strong> "El Hijo de Dios, la segunda Persona de la Trinidad, siendo verdadero y eterno Dios, de la misma sustancia e igual con el Padre, cuando llegó la plenitud del tiempo, asumió la naturaleza humana,172 con todas sus propiedades esenciales y con sus flaquezas comunes, pero sin pecado.173 Fue concebido por medio del poder del Espíritu Santo, en el vientre de la..."</div>
+<div class="teo-verse"><strong>CFW Cap. 23 (Del magistrado civil XXIII.1  Dios, el supremo Señor y Rey de todo el mundo, ha insti- tuido a los magistrados civiles, para estar, bajo Él, sobre el pueblo, para su propia gloria y para el bien público. Para dicho fin los ha armado con el poder de la espada, para la defensa y estímulo de los que son buenos, y para castigo de los malhechores.462 XXIII.2  Es lícito que los cristianos acepten y desempeñen el oficio de magistrado cuando son llamados para ello.463 En la administración de este oficio, ellos deberán mantener especialmente la piedad, la justicia y la paz, de acuerdo a las leyes sanas de cada Estado;464 así que para tal fin, pueden legalmente ahora, bajo el Nuevo Testamento, hacer guerra en ocasiones justas y necesarias.465 88 XXIII.1 la confesión de fe de Westminster vengador para castigar al que hace lo malo». Mt. 8.9-10: «Porque también yo soy hombre bajo autoridad, y tengo bajo mis órdenes soldados; y digo a éste: Vé, y va; y al otro: Ven, y viene; y a mi siervo: Haz esto, y lo hace. Al oírlo Jesús, se maravilló, y dijo a los que le seguían: De cierto os digo, que ni aun en Israel he hallado tanta fe». Ap. 17.14, 16: «Había en Cesarea un hombre llamado Cornelio, centurión de la compañía llamada la italiana, piadoso y temeroso de Dios con toda su casa, y que hacía muchas limosnas al pueblo, y oraba a Dios siempre». Hch. 10.1-2: «Pelearán contra el Cordero, y el Cordero los vencerá, porque él es Señor de señores y rey de reyes; y los que están con él son llamados y elegidos y fieles: Y los diez cuernos que viste en la bestia, éstos aborrecerán a la ramera, y la dejarán desolada y desnuda; y la devorarán sus carnes, y la quemarán con fuego». †.  La Iglesia Presbiteriana en los Estados Unidos, manifestando su rechazo del concepto teocrático expresado en este artículo sólo conservó las primeras palabras hasta “cielos”. Después de cielos, omitió el resto del artículo,  e incluyó lo siguiente (tomado de la versión castellana que fue adoptada por la Iglesia Nacional Presbiteriana de México): «ni se entrometerán en lo más mínimo en asuntos de la fe. Sin embargo, como padre cuidadosos es el deber de los magistrados civiles proteger la iglesia de nuestro Señor común, sin dar preferencia a alguna denominación de cristianos sobre las demás, de tal modo que todas las personas eclesiásticas, cualesquiera que sean, gocen de completa, gratuita e incuestionable libertad, para desempeñar cada parte de sus funciones sagradas, sin violencia ni peligro. Y como Jesucristo ha designado un gobierno regular y una disci- plina en su iglesia, ninguna ley de estado alguno debe interferir con ella, estorbar o limitar los ejercicios debidos entre los miembros voluntarios de alguna denominación de cristianos conforme a su propia confesión y creencia. Es el deber de los magistrados civiles proteger a la persona y buen nombre de todo su pueblo, de una manera tan efectiva que no se permita que ninguna persona por pretexto de religión o por incredulidad cometa alguna indignidad, violencia, abuso o injuria a otra persona cualesquiera; debiendo procurar además que todas las reuniones eclesiásticas y religiosas se lleven a cabo sin molestia o disturbio».) § I:</strong> "adorarán, y lamerán el polvo de tus pies; y conocerás que yo soy Jehová, que no se avergonzarán los que esperan en mí». Sal. 122.9: «Por amor a la casa de Jehová nuestro Dios buscaré tu bien». Esd. 7.23, 25-28: «Todo lo que es mandado por Dios del cielo, sea hecho prontamente para la casa del Dios del cielo, pues, ¿por qué habría de ser su ira contra el..."</div>
+<div class="teo-verse"><strong>CFW Cap. 1 (De las Sagradas Escrituras I.1 Aunque la luz de la naturaleza, las obras de la creación y provi- dencia manifiestan la bondad, la sabiduría y el poder de Dios de tal manera que los seres humanos no tienen excusa delante de Dios;1 sin embargo, éstas no son suficientes para dar aquel conocimiento de Dios y de su volun- tad que es necesario para la salvación.2 Por lo tanto, agradó al Señor, en diferentes épocas y de diversas maneras, revelarse a sí mismo y declarar su voluntad a su iglesia.3 Luego, para la mejor preservación y propagación de la verdad, y para el establecimiento y consuelo más seguros de la igle- sia contra la corrupción de la carne, la malicia de Satanás y del mundo, le agradó también poner por escrito dicha revelación, en forma completa.4 escrito tres veces en consejos y en ciencia, para hacerte saber la certidumbre de las palabras de verdad, a fin de que vuelvas a llevar palabras de verdad a los que te enviaron?». Mt. 4.2: «Y si os dijeren: Preguntad a los encan- tadores y a los adivinos, que susurran hablando, responded: ¿No consultará el pueblo a su Dios? ¿Consultará a los muertos por los vivos? ¡A la ley y al testimonio! Si no dijeren conforme a esto, es porque no les ha amane- cido». Is. 8.19-20: «Y después de haber ayunado cuarenta días y cuarenta noches, tuvo hambre». Mt. 4.7: «Jesús le dijo: Escrito está también: No tentarás al Señor tu Dios». Mt. 4.20: «Ellos entonces, dejando al instante las redes, le siguieron».) § I:</strong> "Bajo el nombre de Santas Escrituras o Palabra de Dios escrita están contenidos todos los libros del Antiguo y Nuevo Testamentos, todos los cuales fueron dados por inspiración de Dios para que sean la regla de fe y vida.7 Estos libros son: del Antiguo Testamento Génesis Samuel Cantar de los Cantares Habacuc Reyes Jeremías Hageo Crónicas Ezequiel Malaquías..."</div></div></td>
+</tr>
+</tbody>
+</table>
+<div class="back-toc-wrap"><a class="back-toc" href="#indice">&uarr; Volver al Índice General</a></div>
 </section>
 
 <!-- ==================== TEOLOGÍA T05: RESCATE Y SALVACIÓN ==================== -->
@@ -11243,7 +11322,23 @@
 </tbody></table>
 
 
-  <div class="back-toc-wrap"><a class="back-toc" href="#indice">&uarr; Volver al Índice General</a></div>
+  
+<h3 class="teo-block-heading">6. TEOLOGÍA CATÓLICA Y REFORMADA</h3>
+<table class="teo-grid teo-grid-uniforme">
+<thead><tr><th>CATECISMO DE LA IGLESIA CATÓLICA (POSTURA Y CITAS)</th><th>CONFESIÓN DE FE DE WESTMINSTER (POSTURA Y CITAS)</th></tr></thead>
+<tbody>
+<tr>
+  <td class="teo-col-verses"><div class="teo-keyphrase">ENFOQUE DOCTRINAL: El rescate, la expiación/satisfacción de Cristo, la gracia y el camino de salvación.</div>
+<div class="teo-verse"><strong>Catecismo de la Iglesia Católica (CIC):</strong><br><div class="teo-verse"><strong>CIC § 1163:</strong> "«La santa Madre Iglesia considera que es su deber celebrar la obra de salvación de su divino Esposo con un sagrado recuerdo, en días determinados a través del año. Cada semana, en el día que llamó &quot;del Señor&quot;, conmemora su resurrección, que una vez al año celebra también, junto con su santa pasión, en la máxima solemnidad de la Pascua. Además, en el ciclo..."</div>
+<div class="teo-verse"><strong>CIC § 1446:</strong> "Cristo instituyó el sacramento de la Penitencia en favor de todos los miembros pecadores de su Iglesia, ante todo para los que, después del Bautismo, hayan caído en el pecado grave y así hayan perdido la gracia bautismal y lesionado la comunión eclesial. El sacramento de la Penitencia ofrece a éstos una nueva posibilidad de convertirse y de recuperar la..."</div>
+<div class="teo-verse"><strong>CIC § 1992:</strong> "La justificación nos fue merecida por la pasión de Cristo, que se ofreció en la cruz como hostia viva, santa y agradable a Dios y cuya sangre vino a ser instrumento de propiciación por los pecados de todos los hombres. La justificación es concedida por el Bautismo, sacramento de la fe. Nos asemeja a la justicia de Dios que nos hace 654 460 1427 1446 1733..."</div></div></td>
+  <td class="teo-col-body"><div class="teo-verse"><strong>Confesión de Fe de Westminster (CFW):</strong><br><div class="teo-verse"><strong>CFW Cap. 11 (De la justificación) § XI:</strong> "A quienes Dios llama eficazmente, también los justifica gratui- tamente:236 no mediante la infusión de justicia en ellos, sino que les perdona sus pecados, y cuenta y acepta sus personas como justas, mas no por algo obrado en o hecho por ellos, sino solamente por causa de Cristo; tampoco les imputa la fe misma, ni el acto de creer o alguna otra obediencia..."</div>
+<div class="teo-verse"><strong>CFW Cap. 14 (De la fe salvadora XIV.1 La gracia de la fe, por medio de la cual los elegidos son capacitados para creer para la salvación de sus almas,278es la obra del Espíritu de Cristo en sus corazones,279 y es ordinariamente efectuada por el ministerio de la Palabra.280 Por la cual también y por la administra- ción de los sacramentos y la oración, la gracia de la fe es incrementada y fortalecida.281) § XIV:</strong> "Mediante esta fe el cristiano cree que es verdadero todo lo que está revelado en la Palabra, por la autoridad de Dios mismo que habla en ella;282 y actúa en forma diferente según lo que contiene cada pasaje en particular, produciendo obediencia a sus mandamientos,283 temblor ante sus amenazas,284 aceptación de las promesas de Dios para esta vida y para la..."</div>
+<div class="teo-verse"><strong>CFW Cap. 15 (Del arrepentimiento para la vida eterna) § XV:</strong> "El arrepentimiento para vida es una gracia evangélica,291 cuya doctrina, así como aquella de la fe en Cristo, debe ser predicada por todo ministro del evangelio.292 Mediante este arrepentimiento, un pecador, movido no sólo por la visión y sentimiento del peligro, sino también por la inmundicia y odiosidad de sus pecados —ya que son contrarios a la..."</div></div></td>
+</tr>
+</tbody>
+</table>
+<div class="back-toc-wrap"><a class="back-toc" href="#indice">&uarr; Volver al Índice General</a></div>
 </section>
 
 <!-- ==================== TEOLOGÍA T06: SACERDOCIO ==================== -->
@@ -11462,7 +11557,23 @@
 </tbody></table>
 
 
-  <div class="back-toc-wrap"><a class="back-toc" href="#indice">&uarr; Volver al Índice General</a></div>
+  
+<h3 class="teo-block-heading">7. TEOLOGÍA CATÓLICA Y REFORMADA</h3>
+<table class="teo-grid teo-grid-uniforme">
+<thead><tr><th>CATECISMO DE LA IGLESIA CATÓLICA (POSTURA Y CITAS)</th><th>CONFESIÓN DE FE DE WESTMINSTER (POSTURA Y CITAS)</th></tr></thead>
+<tbody>
+<tr>
+  <td class="teo-col-verses"><div class="teo-keyphrase">ENFOQUE DOCTRINAL: El sacerdocio de Cristo, el sacerdocio ministerial/común y el carácter de los sacrificios y sacramentos.</div>
+<div class="teo-verse"><strong>Catecismo de la Iglesia Católica (CIC):</strong><br><div class="teo-verse"><strong>CIC § 1544:</strong> "Todas las prefiguraciones del sacerdocio de la Antigua Alianza encuentran su cumplimiento en Cristo Jesús, &quot;único [...] mediador entre Dios y los hombres&quot; (1 Tm 2,5). Melquisedec, &quot;sacerdote del Altísimo&quot; (Gn 14,18), es considerado por la Tradición cristiana como una prefiguración del sacerdocio de Cristo, único &quot;Sumo Sacerdote según el orden de..."</div>
+<div class="teo-verse"><strong>CIC § 1141:</strong> "La asamblea que celebra es la comunidad de los bautizados que, &quot;por el nuevo nacimiento y por la unción del Espíritu Santo, quedan consagrados como casa espiritual y sacerdocio santo para que ofrezcan, a través de todas las obras propias del cristiano, sacrificios espirituales&quot; (LG 10). Este &quot;sacerdocio común&quot; es el de Cristo, único Sacerdote, participado..."</div>
+<div class="teo-verse"><strong>CIC § 1322:</strong> "La Sagrada Eucaristía culmina la iniciación cristiana. Los que han sido elevados a la dignidad del sacerdocio real por el Bautismo y configurados más profundamente con Cristo por la Confirmación, participan por medio de la Eucaristía con toda la comunidad en el sacrificio mismo del Señor."</div></div></td>
+  <td class="teo-col-body"><div class="teo-verse"><strong>Confesión de Fe de Westminster (CFW):</strong><br><div class="teo-verse"><strong>CFW Cap. 8 (De Cristo el Mediador VIII.1 Agradó a Dios en su eterno propósito escoger y ordenar al Señor Jesús, su unigénito Hijo, para ser el Mediador entre Dios y el hombre,163 el Profeta,164 Sacerdote165 y Rey,166 la Cabeza y Salvador de su Iglesia,167 el Heredero de todas las cosas168 y Juez del mundo:169a Quien, desde toda la eternidad, Dios le dio un pueblo para ser su simiente;170 y para que en el tiempo lo redimiera, llamara, justificara, santifcara y glorificara.171 VIII.1 la confesión de fe de Westminster) § VIII:</strong> "El Hijo de Dios, la segunda Persona de la Trinidad, siendo verdadero y eterno Dios, de la misma sustancia e igual con el Padre, cuando llegó la plenitud del tiempo, asumió la naturaleza humana,172 con todas sus propiedades esenciales y con sus flaquezas comunes, pero sin pecado.173 Fue concebido por medio del poder del Espíritu Santo, en el vientre de la..."</div>
+<div class="teo-verse"><strong>CFW Cap. 11 (De la justificación) § XI:</strong> "A quienes Dios llama eficazmente, también los justifica gratui- tamente:236 no mediante la infusión de justicia en ellos, sino que les perdona sus pecados, y cuenta y acepta sus personas como justas, mas no por algo obrado en o hecho por ellos, sino solamente por causa de Cristo; tampoco les imputa la fe misma, ni el acto de creer o alguna otra obediencia..."</div>
+<div class="teo-verse"><strong>CFW Cap. 14 (De la fe salvadora XIV.1 La gracia de la fe, por medio de la cual los elegidos son capacitados para creer para la salvación de sus almas,278es la obra del Espíritu de Cristo en sus corazones,279 y es ordinariamente efectuada por el ministerio de la Palabra.280 Por la cual también y por la administra- ción de los sacramentos y la oración, la gracia de la fe es incrementada y fortalecida.281) § XIV:</strong> "Mediante esta fe el cristiano cree que es verdadero todo lo que está revelado en la Palabra, por la autoridad de Dios mismo que habla en ella;282 y actúa en forma diferente según lo que contiene cada pasaje en particular, produciendo obediencia a sus mandamientos,283 temblor ante sus amenazas,284 aceptación de las promesas de Dios para esta vida y para la..."</div></div></td>
+</tr>
+</tbody>
+</table>
+<div class="back-toc-wrap"><a class="back-toc" href="#indice">&uarr; Volver al Índice General</a></div>
 </section>
 
 <!-- ==================== TEOLOGÍA T07: ÚLTIMOS DÍAS ==================== -->
@@ -11666,7 +11777,23 @@
 </tbody></table>
 
 
-  <div class="back-toc-wrap"><a class="back-toc" href="#indice">&uarr; Volver al Índice General</a></div>
+  
+<h3 class="teo-block-heading">6. TEOLOGÍA CATÓLICA Y REFORMADA</h3>
+<table class="teo-grid teo-grid-uniforme">
+<thead><tr><th>CATECISMO DE LA IGLESIA CATÓLICA (POSTURA Y CITAS)</th><th>CONFESIÓN DE FE DE WESTMINSTER (POSTURA Y CITAS)</th></tr></thead>
+<tbody>
+<tr>
+  <td class="teo-col-verses"><div class="teo-keyphrase">ENFOQUE DOCTRINAL: Los últimos días, el tiempo de la Iglesia, las señales escatológicas y la expectación cristiana.</div>
+<div class="teo-verse"><strong>Catecismo de la Iglesia Católica (CIC):</strong><br><div class="teo-verse"><strong>CIC § 672:</strong> "Cristo afirmó antes de su Ascensión que aún no era la hora del establecimiento glorioso del Reino mesiánico esperado por Israel (cf. Hch 1, 6-7) que, según los profetas (cf. Is 11, 1-9), debía traer a todos los hombres el orden definitivo de la justicia, del amor y de la paz. El tiempo presente, según el Señor, es el tiempo del Espíritu y del testimonio..."</div>
+<div class="teo-verse"><strong>CIC § 1217:</strong> "En la liturgia de la vigilia Pascual, cuando se bendice el agua bautismal, la Iglesia hace solemnemente memoria de los grandes acontecimientos de la historia de la salvación que prefiguraban ya el misterio del Bautismo: «¡Oh Dios! [...] que realizas en tus sacramentos obras admirables con tu poder invisible, y de diversos modos te has servido de tu criatura..."</div>
+<div class="teo-verse"><strong>CIC § 1218:</strong> "Desde el origen del mundo, el agua, criatura humilde y admirable, es la fuente de la vida y de la fecundidad. La Sagrada Escritura dice que el Espíritu de Dios &quot;se cernía&quot; sobre ella (cf. Gn 1,2): «¡Oh Dios!, cuyo Espíritu, en los orígenes del mundo, se cernía sobre las aguas, para que ya desde entonces concibieran el poder de santificar» (Vigilia Pascual,..."</div></div></td>
+  <td class="teo-col-body"><div class="teo-verse"><strong>Confesión de Fe de Westminster (CFW):</strong><br><div class="teo-verse"><strong>CFW Cap. 1 (De las Sagradas Escrituras I.1 Aunque la luz de la naturaleza, las obras de la creación y provi- dencia manifiestan la bondad, la sabiduría y el poder de Dios de tal manera que los seres humanos no tienen excusa delante de Dios;1 sin embargo, éstas no son suficientes para dar aquel conocimiento de Dios y de su volun- tad que es necesario para la salvación.2 Por lo tanto, agradó al Señor, en diferentes épocas y de diversas maneras, revelarse a sí mismo y declarar su voluntad a su iglesia.3 Luego, para la mejor preservación y propagación de la verdad, y para el establecimiento y consuelo más seguros de la igle- sia contra la corrupción de la carne, la malicia de Satanás y del mundo, le agradó también poner por escrito dicha revelación, en forma completa.4 escrito tres veces en consejos y en ciencia, para hacerte saber la certidumbre de las palabras de verdad, a fin de que vuelvas a llevar palabras de verdad a los que te enviaron?». Mt. 4.2: «Y si os dijeren: Preguntad a los encan- tadores y a los adivinos, que susurran hablando, responded: ¿No consultará el pueblo a su Dios? ¿Consultará a los muertos por los vivos? ¡A la ley y al testimonio! Si no dijeren conforme a esto, es porque no les ha amane- cido». Is. 8.19-20: «Y después de haber ayunado cuarenta días y cuarenta noches, tuvo hambre». Mt. 4.7: «Jesús le dijo: Escrito está también: No tentarás al Señor tu Dios». Mt. 4.20: «Ellos entonces, dejando al instante las redes, le siguieron».) § I:</strong> "Bajo el nombre de Santas Escrituras o Palabra de Dios escrita están contenidos todos los libros del Antiguo y Nuevo Testamentos, todos los cuales fueron dados por inspiración de Dios para que sean la regla de fe y vida.7 Estos libros son: del Antiguo Testamento Génesis Samuel Cantar de los Cantares Habacuc Reyes Jeremías Hageo Crónicas Ezequiel Malaquías..."</div>
+<div class="teo-verse"><strong>CFW Cap. 23 (Del magistrado civil XXIII.1  Dios, el supremo Señor y Rey de todo el mundo, ha insti- tuido a los magistrados civiles, para estar, bajo Él, sobre el pueblo, para su propia gloria y para el bien público. Para dicho fin los ha armado con el poder de la espada, para la defensa y estímulo de los que son buenos, y para castigo de los malhechores.462 XXIII.2  Es lícito que los cristianos acepten y desempeñen el oficio de magistrado cuando son llamados para ello.463 En la administración de este oficio, ellos deberán mantener especialmente la piedad, la justicia y la paz, de acuerdo a las leyes sanas de cada Estado;464 así que para tal fin, pueden legalmente ahora, bajo el Nuevo Testamento, hacer guerra en ocasiones justas y necesarias.465 88 XXIII.1 la confesión de fe de Westminster vengador para castigar al que hace lo malo». Mt. 8.9-10: «Porque también yo soy hombre bajo autoridad, y tengo bajo mis órdenes soldados; y digo a éste: Vé, y va; y al otro: Ven, y viene; y a mi siervo: Haz esto, y lo hace. Al oírlo Jesús, se maravilló, y dijo a los que le seguían: De cierto os digo, que ni aun en Israel he hallado tanta fe». Ap. 17.14, 16: «Había en Cesarea un hombre llamado Cornelio, centurión de la compañía llamada la italiana, piadoso y temeroso de Dios con toda su casa, y que hacía muchas limosnas al pueblo, y oraba a Dios siempre». Hch. 10.1-2: «Pelearán contra el Cordero, y el Cordero los vencerá, porque él es Señor de señores y rey de reyes; y los que están con él son llamados y elegidos y fieles: Y los diez cuernos que viste en la bestia, éstos aborrecerán a la ramera, y la dejarán desolada y desnuda; y la devorarán sus carnes, y la quemarán con fuego». †.  La Iglesia Presbiteriana en los Estados Unidos, manifestando su rechazo del concepto teocrático expresado en este artículo sólo conservó las primeras palabras hasta “cielos”. Después de cielos, omitió el resto del artículo,  e incluyó lo siguiente (tomado de la versión castellana que fue adoptada por la Iglesia Nacional Presbiteriana de México): «ni se entrometerán en lo más mínimo en asuntos de la fe. Sin embargo, como padre cuidadosos es el deber de los magistrados civiles proteger la iglesia de nuestro Señor común, sin dar preferencia a alguna denominación de cristianos sobre las demás, de tal modo que todas las personas eclesiásticas, cualesquiera que sean, gocen de completa, gratuita e incuestionable libertad, para desempeñar cada parte de sus funciones sagradas, sin violencia ni peligro. Y como Jesucristo ha designado un gobierno regular y una disci- plina en su iglesia, ninguna ley de estado alguno debe interferir con ella, estorbar o limitar los ejercicios debidos entre los miembros voluntarios de alguna denominación de cristianos conforme a su propia confesión y creencia. Es el deber de los magistrados civiles proteger a la persona y buen nombre de todo su pueblo, de una manera tan efectiva que no se permita que ninguna persona por pretexto de religión o por incredulidad cometa alguna indignidad, violencia, abuso o injuria a otra persona cualesquiera; debiendo procurar además que todas las reuniones eclesiásticas y religiosas se lleven a cabo sin molestia o disturbio».) § I:</strong> "adorarán, y lamerán el polvo de tus pies; y conocerás que yo soy Jehová, que no se avergonzarán los que esperan en mí». Sal. 122.9: «Por amor a la casa de Jehová nuestro Dios buscaré tu bien». Esd. 7.23, 25-28: «Todo lo que es mandado por Dios del cielo, sea hecho prontamente para la casa del Dios del cielo, pues, ¿por qué habría de ser su ira contra el..."</div>
+<div class="teo-verse"><strong>CFW Cap. 25 (De la iglesia) § XXV:</strong> "La iglesia católica o universal, la cual es invisible, consiste en el número total de los elegidos que han sido, son, y serán reunidos en uno, bajo Cristo su cabeza; y es la esposa, el cuerpo, la plenitud de Aquél que lo llena todo en todo.493 XXV.2 La iglesia visible, que bajo el evangelio también es cató- lica o universal (no está confinada a un país,..."</div></div></td>
+</tr>
+</tbody>
+</table>
+<div class="back-toc-wrap"><a class="back-toc" href="#indice">&uarr; Volver al Índice General</a></div>
 </section>
 
 <!-- ==================== TEOLOGÍA T08: FIN DEL SISTEMA ==================== -->
@@ -11860,7 +11987,23 @@
 </tbody></table>
 
 
-  <div class="back-toc-wrap"><a class="back-toc" href="#indice">&uarr; Volver al Índice General</a></div>
+  
+<h3 class="teo-block-heading">6. TEOLOGÍA CATÓLICA Y REFORMADA</h3>
+<table class="teo-grid teo-grid-uniforme">
+<thead><tr><th>CATECISMO DE LA IGLESIA CATÓLICA (POSTURA Y CITAS)</th><th>CONFESIÓN DE FE DE WESTMINSTER (POSTURA Y CITAS)</th></tr></thead>
+<tbody>
+<tr>
+  <td class="teo-col-verses"><div class="teo-keyphrase">ENFOQUE DOCTRINAL: El fin del sistema/mundo presente, la consumación de la historia y el juicio final.</div>
+<div class="teo-verse"><strong>Catecismo de la Iglesia Católica (CIC):</strong><br><div class="teo-verse"><strong>CIC § 1001:</strong> "¿Cuándo? Sin duda en el &quot;último día&quot; (Jn 6, 39-40. 44. 54; 11, 24); &quot;al fin del mundo&quot; (LG 48). En efecto, la resurrección de los muertos está íntimamente asociada a la Parusía de Cristo: «El Señor mismo, a la orden dada por la voz de un arcángel y por la trompeta de Dios, bajará del cielo, y los que murieron en Cristo resucitarán en primer lugar» (1 Ts 4,..."</div>
+<div class="teo-verse"><strong>CIC § 1023:</strong> "Los que mueren en la gracia y la amistad de Dios y están perfectamente purificados, viven para siempre con Cristo. Son para siempre semejantes a Dios, porque lo ven &quot;tal cual es&quot; (1 Jn 3, 2), cara a cara (cf. 1 Co 13, 12; Ap 22, 4): «Definimos con la autoridad apostólica: que, según la disposición general de Dios, las almas de todos los santos [...] y de..."</div>
+<div class="teo-verse"><strong>CIC § 1037:</strong> "Dios no predestina a nadie a ir al infierno (cf. DS 397; 1567); para que eso suceda es necesaria una aversión voluntaria a Dios (un pecado mortal), y persistir en él hasta el final. En la liturgia eucarística y en las plegarias diarias de los fieles, la Iglesia implora la misericordia de Dios, que &quot;quiere que nadie perezca, sino que todos lleguen a la..."</div></div></td>
+  <td class="teo-col-body"><div class="teo-verse"><strong>Confesión de Fe de Westminster (CFW):</strong><br><div class="teo-verse"><strong>CFW Cap. 33 (Del juicio final XXXIII.1  Dios ha establecido un día en el cual juzgará al mundo con justicia por medio de Jesucristo,578 a quien todo poder y juicio es dado por el Padre.579 En aquel día no solamente los ángeles apóstatas serán juzga- dos,580 sino que de igual manera todas las personas que han vivido sobre la tierra se presentarán ante el tribunal de Cristo para dar cuenta de sus pensamientos, palabras y obras, y para recibir conforme a lo que hayan hecho mientras estaban en el cuerpo, sea bueno o malo.581 XXXIII.2 El propósito por el cual Dios ha establecido este día es para la manifestación de la gloria de su misericordia, en la eterna salvación de los elegidos; y la de su justicia, en la condenación de los reprobados que son malvados y desobedientes. En aquel entonces los justos entrarán en la vida eterna, y recibirán aquella plenitud de gozo y reposo, que procede de la presencia del Señor; pero los malvados que no conocen a Dios, ni obede- cen el Evangelio de Jesucristo, serán arrojados de la presencia de la gloria del Señor, y de la gloria de su poder, al tormento eterno, y serán castigados con perdición eterna.582 116 XXXIII.1 la confesión de fe de Westminster entonces se sentará en su trono de gloria, y serán reunidas delante de él todas las naciones, y apartará los unos de los otros, como apartará los uno de los otros, como aparta el pastor las ovejas de los cabritos. Y pondrá las ovejas a su derecha, y los cabritos a su izquierda… etc». Ro. 2.5-6: «Pero por tu dureza y por tu corazón no arrepen- tido, atesoras para ti mismo ira para el día de la ira y de la revelación del justo juicio de Dios, el cual pagará a cada uno conforme a sus obras». Ro. 9.22-23: «¿Y qué, si Dios, queriendo mostrar su ira y hacer notorio su poder, soportó con mucha paciencia los vasos de ira preparados para destrucción, y para hacer notorias las riquezas de su gloria, las mostró para con los vasos de misericordia que él preparó de antemano para gloria». Mt. 25.21: «Y su señor le dijo: Bien buen siervo y fiel; sobre poco has sido fiel, sobre mucho te pondré; entra en el gozo de tu señor». Hch. 3.19: «Así que, arrepentíos y convertíos, para que sean borrados vuestros pecados; para que vengan de la presencia del Señor tiempos de refrigerio». 2 Ts. 1.7-10: «… y a vosotros que sois atribulados, daros reposo con nosotros, cuando se manifieste el Señor Jesús desde el cielo con los ángeles de su poder, en llama de fuego, para dar retribución a los que no conocieron a Dios, ni obedecen al evangelio de nuestro Señor Jesucristo; los cuales sufrirán pena de eterna perdición, excluidos de la presencia del Señor y de la gloria de su poder, cuando venga en aquel día para ser glorificado en sus santos y ser admirado en todos los que creyeron ¿por cuanto nuestro testimonio ha sido creído entre vosotros?».) § I:</strong> "583. 2 P. 3.11, 14: «Puesto que todas estas cosas han de ser desechas, cómo no debéis de andar voso- tros en santa y piadosa manera de vivir. Por lo cual oh amados, estando en espera de estas cosas, procurad con diligencia ser hallados por él sin mancha e irreprensibles, en paz». 2 Co. 5.10-11: «Porque es necesario que todos nosotros comparezcamos ante el..."</div>
+<div class="teo-verse"><strong>CFW Cap. 1 (De las Sagradas Escrituras I.1 Aunque la luz de la naturaleza, las obras de la creación y provi- dencia manifiestan la bondad, la sabiduría y el poder de Dios de tal manera que los seres humanos no tienen excusa delante de Dios;1 sin embargo, éstas no son suficientes para dar aquel conocimiento de Dios y de su volun- tad que es necesario para la salvación.2 Por lo tanto, agradó al Señor, en diferentes épocas y de diversas maneras, revelarse a sí mismo y declarar su voluntad a su iglesia.3 Luego, para la mejor preservación y propagación de la verdad, y para el establecimiento y consuelo más seguros de la igle- sia contra la corrupción de la carne, la malicia de Satanás y del mundo, le agradó también poner por escrito dicha revelación, en forma completa.4 escrito tres veces en consejos y en ciencia, para hacerte saber la certidumbre de las palabras de verdad, a fin de que vuelvas a llevar palabras de verdad a los que te enviaron?». Mt. 4.2: «Y si os dijeren: Preguntad a los encan- tadores y a los adivinos, que susurran hablando, responded: ¿No consultará el pueblo a su Dios? ¿Consultará a los muertos por los vivos? ¡A la ley y al testimonio! Si no dijeren conforme a esto, es porque no les ha amane- cido». Is. 8.19-20: «Y después de haber ayunado cuarenta días y cuarenta noches, tuvo hambre». Mt. 4.7: «Jesús le dijo: Escrito está también: No tentarás al Señor tu Dios». Mt. 4.20: «Ellos entonces, dejando al instante las redes, le siguieron».) § I:</strong> "Bajo el nombre de Santas Escrituras o Palabra de Dios escrita están contenidos todos los libros del Antiguo y Nuevo Testamentos, todos los cuales fueron dados por inspiración de Dios para que sean la regla de fe y vida.7 Estos libros son: del Antiguo Testamento Génesis Samuel Cantar de los Cantares Habacuc Reyes Jeremías Hageo Crónicas Ezequiel Malaquías..."</div>
+<div class="teo-verse"><strong>CFW Cap. 19 (De la Ley de Dios) § XIX:</strong> "Dios le dio a Adán una ley, como un pacto de obras, por la cual lo comprometió a él, y a toda su posteridad, a una obediencia perso- nal, completa, exacta y perpetua. Le prometió la vida si es que la cumplía, y le amenazó con la muerte si es que la quebrantaba, y lo dotó del poder y la capacidad para guardarla.366 XIX.2 Después de la caída de Adán, esta ley..."</div></div></td>
+</tr>
+</tbody>
+</table>
+<div class="back-toc-wrap"><a class="back-toc" href="#indice">&uarr; Volver al Índice General</a></div>
 </section>
 
 <!-- ==================== TEOLOGÍA T09: PARAÍSO ==================== -->
@@ -12062,7 +12205,23 @@
 </tbody></table>
 
 
-  <div class="back-toc-wrap"><a class="back-toc" href="#indice">&uarr; Volver al Índice General</a></div>
+  
+<h3 class="teo-block-heading">6. TEOLOGÍA CATÓLICA Y REFORMADA</h3>
+<table class="teo-grid teo-grid-uniforme">
+<thead><tr><th>CATECISMO DE LA IGLESIA CATÓLICA (POSTURA Y CITAS)</th><th>CONFESIÓN DE FE DE WESTMINSTER (POSTURA Y CITAS)</th></tr></thead>
+<tbody>
+<tr>
+  <td class="teo-col-verses"><div class="teo-keyphrase">ENFOQUE DOCTRINAL: El Paraíso, la bienaventuranza eterna, la comunión con Dios y los cielos nuevos y tierra nueva.</div>
+<div class="teo-verse"><strong>Catecismo de la Iglesia Católica (CIC):</strong><br><div class="teo-verse"><strong>CIC § 1721:</strong> "Porque Dios nos ha puesto en el mundo para conocerle, servirle y amarle, y así ir al cielo. La bienaventuranza nos hace participar de la naturaleza divina (2 P 1, 4) y de la Vida eterna (cf. Jn 17, 3). Con ella, el hombre entra en la gloria de Cristo (cf. Rm 8, 18) y en el gozo de la vida trinitaria."</div>
+<div class="teo-verse"><strong>CIC § 1726:</strong> "Las bienaventuranzas nos enseñan el fin último al que Dios nos llama: el Reino, la visión de Dios, la participación en la naturaleza divina, la vida eterna, la filiación, el descanso en Dios."</div>
+<div class="teo-verse"><strong>CIC § 1022:</strong> "Cada hombre, después de morir, recibe en su alma inmortal su retribución eterna en un juicio particular que refiere su vida a Cristo, bien a través de una purificación (cf. Concilio de Lyon II: DS 856; Concilio de Florencia: DS 1304; Concilio de Trento: DS 1820), bien para entrar inmediatamente en la bienaventuranza del cielo (cf. Concilio de Lyon II: DS..."</div></div></td>
+  <td class="teo-col-body"><div class="teo-verse"><strong>Confesión de Fe de Westminster (CFW):</strong><br><div class="teo-verse"><strong>CFW Cap. 23 (Del magistrado civil XXIII.1  Dios, el supremo Señor y Rey de todo el mundo, ha insti- tuido a los magistrados civiles, para estar, bajo Él, sobre el pueblo, para su propia gloria y para el bien público. Para dicho fin los ha armado con el poder de la espada, para la defensa y estímulo de los que son buenos, y para castigo de los malhechores.462 XXIII.2  Es lícito que los cristianos acepten y desempeñen el oficio de magistrado cuando son llamados para ello.463 En la administración de este oficio, ellos deberán mantener especialmente la piedad, la justicia y la paz, de acuerdo a las leyes sanas de cada Estado;464 así que para tal fin, pueden legalmente ahora, bajo el Nuevo Testamento, hacer guerra en ocasiones justas y necesarias.465 88 XXIII.1 la confesión de fe de Westminster vengador para castigar al que hace lo malo». Mt. 8.9-10: «Porque también yo soy hombre bajo autoridad, y tengo bajo mis órdenes soldados; y digo a éste: Vé, y va; y al otro: Ven, y viene; y a mi siervo: Haz esto, y lo hace. Al oírlo Jesús, se maravilló, y dijo a los que le seguían: De cierto os digo, que ni aun en Israel he hallado tanta fe». Ap. 17.14, 16: «Había en Cesarea un hombre llamado Cornelio, centurión de la compañía llamada la italiana, piadoso y temeroso de Dios con toda su casa, y que hacía muchas limosnas al pueblo, y oraba a Dios siempre». Hch. 10.1-2: «Pelearán contra el Cordero, y el Cordero los vencerá, porque él es Señor de señores y rey de reyes; y los que están con él son llamados y elegidos y fieles: Y los diez cuernos que viste en la bestia, éstos aborrecerán a la ramera, y la dejarán desolada y desnuda; y la devorarán sus carnes, y la quemarán con fuego». †.  La Iglesia Presbiteriana en los Estados Unidos, manifestando su rechazo del concepto teocrático expresado en este artículo sólo conservó las primeras palabras hasta “cielos”. Después de cielos, omitió el resto del artículo,  e incluyó lo siguiente (tomado de la versión castellana que fue adoptada por la Iglesia Nacional Presbiteriana de México): «ni se entrometerán en lo más mínimo en asuntos de la fe. Sin embargo, como padre cuidadosos es el deber de los magistrados civiles proteger la iglesia de nuestro Señor común, sin dar preferencia a alguna denominación de cristianos sobre las demás, de tal modo que todas las personas eclesiásticas, cualesquiera que sean, gocen de completa, gratuita e incuestionable libertad, para desempeñar cada parte de sus funciones sagradas, sin violencia ni peligro. Y como Jesucristo ha designado un gobierno regular y una disci- plina en su iglesia, ninguna ley de estado alguno debe interferir con ella, estorbar o limitar los ejercicios debidos entre los miembros voluntarios de alguna denominación de cristianos conforme a su propia confesión y creencia. Es el deber de los magistrados civiles proteger a la persona y buen nombre de todo su pueblo, de una manera tan efectiva que no se permita que ninguna persona por pretexto de religión o por incredulidad cometa alguna indignidad, violencia, abuso o injuria a otra persona cualesquiera; debiendo procurar además que todas las reuniones eclesiásticas y religiosas se lleven a cabo sin molestia o disturbio».) § I:</strong> "adorarán, y lamerán el polvo de tus pies; y conocerás que yo soy Jehová, que no se avergonzarán los que esperan en mí». Sal. 122.9: «Por amor a la casa de Jehová nuestro Dios buscaré tu bien». Esd. 7.23, 25-28: «Todo lo que es mandado por Dios del cielo, sea hecho prontamente para la casa del Dios del cielo, pues, ¿por qué habría de ser su ira contra el..."</div>
+<div class="teo-verse"><strong>CFW Cap. 33 (Del juicio final XXXIII.1  Dios ha establecido un día en el cual juzgará al mundo con justicia por medio de Jesucristo,578 a quien todo poder y juicio es dado por el Padre.579 En aquel día no solamente los ángeles apóstatas serán juzga- dos,580 sino que de igual manera todas las personas que han vivido sobre la tierra se presentarán ante el tribunal de Cristo para dar cuenta de sus pensamientos, palabras y obras, y para recibir conforme a lo que hayan hecho mientras estaban en el cuerpo, sea bueno o malo.581 XXXIII.2 El propósito por el cual Dios ha establecido este día es para la manifestación de la gloria de su misericordia, en la eterna salvación de los elegidos; y la de su justicia, en la condenación de los reprobados que son malvados y desobedientes. En aquel entonces los justos entrarán en la vida eterna, y recibirán aquella plenitud de gozo y reposo, que procede de la presencia del Señor; pero los malvados que no conocen a Dios, ni obede- cen el Evangelio de Jesucristo, serán arrojados de la presencia de la gloria del Señor, y de la gloria de su poder, al tormento eterno, y serán castigados con perdición eterna.582 116 XXXIII.1 la confesión de fe de Westminster entonces se sentará en su trono de gloria, y serán reunidas delante de él todas las naciones, y apartará los unos de los otros, como apartará los uno de los otros, como aparta el pastor las ovejas de los cabritos. Y pondrá las ovejas a su derecha, y los cabritos a su izquierda… etc». Ro. 2.5-6: «Pero por tu dureza y por tu corazón no arrepen- tido, atesoras para ti mismo ira para el día de la ira y de la revelación del justo juicio de Dios, el cual pagará a cada uno conforme a sus obras». Ro. 9.22-23: «¿Y qué, si Dios, queriendo mostrar su ira y hacer notorio su poder, soportó con mucha paciencia los vasos de ira preparados para destrucción, y para hacer notorias las riquezas de su gloria, las mostró para con los vasos de misericordia que él preparó de antemano para gloria». Mt. 25.21: «Y su señor le dijo: Bien buen siervo y fiel; sobre poco has sido fiel, sobre mucho te pondré; entra en el gozo de tu señor». Hch. 3.19: «Así que, arrepentíos y convertíos, para que sean borrados vuestros pecados; para que vengan de la presencia del Señor tiempos de refrigerio». 2 Ts. 1.7-10: «… y a vosotros que sois atribulados, daros reposo con nosotros, cuando se manifieste el Señor Jesús desde el cielo con los ángeles de su poder, en llama de fuego, para dar retribución a los que no conocieron a Dios, ni obedecen al evangelio de nuestro Señor Jesucristo; los cuales sufrirán pena de eterna perdición, excluidos de la presencia del Señor y de la gloria de su poder, cuando venga en aquel día para ser glorificado en sus santos y ser admirado en todos los que creyeron ¿por cuanto nuestro testimonio ha sido creído entre vosotros?».) § I:</strong> "583. 2 P. 3.11, 14: «Puesto que todas estas cosas han de ser desechas, cómo no debéis de andar voso- tros en santa y piadosa manera de vivir. Por lo cual oh amados, estando en espera de estas cosas, procurad con diligencia ser hallados por él sin mancha e irreprensibles, en paz». 2 Co. 5.10-11: «Porque es necesario que todos nosotros comparezcamos ante el..."</div>
+<div class="teo-verse"><strong>CFW Cap. 15 (Del arrepentimiento para la vida eterna) § XV:</strong> "El arrepentimiento para vida es una gracia evangélica,291 cuya doctrina, así como aquella de la fe en Cristo, debe ser predicada por todo ministro del evangelio.292 Mediante este arrepentimiento, un pecador, movido no sólo por la visión y sentimiento del peligro, sino también por la inmundicia y odiosidad de sus pecados —ya que son contrarios a la..."</div></div></td>
+</tr>
+</tbody>
+</table>
+<div class="back-toc-wrap"><a class="back-toc" href="#indice">&uarr; Volver al Índice General</a></div>
 </section>
 
 <!-- ==================== TEOLOGÍA T10: RESURRECCIÓN ==================== -->
@@ -12251,7 +12410,23 @@
 </tbody></table>
 
 
-  <div class="back-toc-wrap"><a class="back-toc" href="#indice">&uarr; Volver al Índice General</a></div>
+  
+<h3 class="teo-block-heading">6. TEOLOGÍA CATÓLICA Y REFORMADA</h3>
+<table class="teo-grid teo-grid-uniforme">
+<thead><tr><th>CATECISMO DE LA IGLESIA CATÓLICA (POSTURA Y CITAS)</th><th>CONFESIÓN DE FE DE WESTMINSTER (POSTURA Y CITAS)</th></tr></thead>
+<tbody>
+<tr>
+  <td class="teo-col-verses"><div class="teo-keyphrase">ENFOQUE DOCTRINAL: La resurrección de los muertos, la resurrección de la carne/cuerpo y la esperanza futura.</div>
+<div class="teo-verse"><strong>Catecismo de la Iglesia Católica (CIC):</strong><br><div class="teo-verse"><strong>CIC § 1005:</strong> "Para resucitar con Cristo, es necesario morir con Cristo, es necesario &quot;dejar este cuerpo para ir a morar cerca del Señor&quot; (2 Co 5,8). En esta &quot;partida&quot; (Flp 1,23) que es la muerte, el alma se separa del cuerpo. Se reunirá con su cuerpo el día de la resurrección de los muertos (cf. Credo del Pueblo de Dios, 28). LA MUERTE"</div>
+<div class="teo-verse"><strong>CIC § 992:</strong> "La resurrección de los muertos fue revelada progresivamente por Dios a su Pueblo. La esperanza en la resurrección corporal de los muertos se impuso como una consecuencia intrínseca de la fe en un Dios creador del hombre todo entero, alma y cuerpo. El creador del cielo y de la tierra es también Aquél que mantiene fielmente su Alianza con Abraham y su..."</div>
+<div class="teo-verse"><strong>CIC § 996:</strong> "Desde el principio, la fe cristiana en la resurrección ha encontrado incomprensiones y oposiciones (cf. Hch 17, 32; 1 Co 15, 12-13). &quot;En ningún punto la fe cristiana encuentra más contradicción que en la resurrección de la carne&quot; (San Agustín, Enarratio in Psalmum 88, 2, 5). Se acepta muy comúnmente que, después de la muerte, la vida de la persona humana..."</div></div></td>
+  <td class="teo-col-body"><div class="teo-verse"><strong>Confesión de Fe de Westminster (CFW):</strong><br><div class="teo-verse"><strong>CFW Cap. 1 (De las Sagradas Escrituras I.1 Aunque la luz de la naturaleza, las obras de la creación y provi- dencia manifiestan la bondad, la sabiduría y el poder de Dios de tal manera que los seres humanos no tienen excusa delante de Dios;1 sin embargo, éstas no son suficientes para dar aquel conocimiento de Dios y de su volun- tad que es necesario para la salvación.2 Por lo tanto, agradó al Señor, en diferentes épocas y de diversas maneras, revelarse a sí mismo y declarar su voluntad a su iglesia.3 Luego, para la mejor preservación y propagación de la verdad, y para el establecimiento y consuelo más seguros de la igle- sia contra la corrupción de la carne, la malicia de Satanás y del mundo, le agradó también poner por escrito dicha revelación, en forma completa.4 escrito tres veces en consejos y en ciencia, para hacerte saber la certidumbre de las palabras de verdad, a fin de que vuelvas a llevar palabras de verdad a los que te enviaron?». Mt. 4.2: «Y si os dijeren: Preguntad a los encan- tadores y a los adivinos, que susurran hablando, responded: ¿No consultará el pueblo a su Dios? ¿Consultará a los muertos por los vivos? ¡A la ley y al testimonio! Si no dijeren conforme a esto, es porque no les ha amane- cido». Is. 8.19-20: «Y después de haber ayunado cuarenta días y cuarenta noches, tuvo hambre». Mt. 4.7: «Jesús le dijo: Escrito está también: No tentarás al Señor tu Dios». Mt. 4.20: «Ellos entonces, dejando al instante las redes, le siguieron».) § I:</strong> "Bajo el nombre de Santas Escrituras o Palabra de Dios escrita están contenidos todos los libros del Antiguo y Nuevo Testamentos, todos los cuales fueron dados por inspiración de Dios para que sean la regla de fe y vida.7 Estos libros son: del Antiguo Testamento Génesis Samuel Cantar de los Cantares Habacuc Reyes Jeremías Hageo Crónicas Ezequiel Malaquías..."</div>
+<div class="teo-verse"><strong>CFW Cap. 13 (De la santificación) § XIII:</strong> "Los que son eficazmente llamados y regenerados, al tener un nuevo corazón y un nuevo espíritu creado en ellos, son además santifica- dos real y personalmente, en virtud de la muerte y resurrección de Cristo,265 por su Palabra y su Espíritu que mora en ellos:266 el dominio de todo el cuerpo de pecado es destruido,267 y los diversos deseos de éste son debi-..."</div>
+<div class="teo-verse"><strong>CFW Cap. 17 (De la perseverancia de los santos) § XVII:</strong> "Los que han sido aceptados por Dios en su Hijo Amado, eficazmente llamados y santificados por su Espíritu, no pueden caer total ni finalmente del estado de gracia, sino que ciertamente perseverarán en ella hasta el final y serán salvos eternamente.334 Esta perseverancia de los santos no depende de su propio libre albedrío, sino de la inmutabilidad del..."</div></div></td>
+</tr>
+</tbody>
+</table>
+<div class="back-toc-wrap"><a class="back-toc" href="#indice">&uarr; Volver al Índice General</a></div>
 </section>
 
 <!-- ==================== TEOLOGÍA T11: ALMA ==================== -->
@@ -12445,7 +12620,23 @@
 </tbody></table>
 
 
-  <div class="back-toc-wrap"><a class="back-toc" href="#indice">&uarr; Volver al Índice General</a></div>
+  
+<h3 class="teo-block-heading">6. TEOLOGÍA CATÓLICA Y REFORMADA</h3>
+<table class="teo-grid teo-grid-uniforme">
+<thead><tr><th>CATECISMO DE LA IGLESIA CATÓLICA (POSTURA Y CITAS)</th><th>CONFESIÓN DE FE DE WESTMINSTER (POSTURA Y CITAS)</th></tr></thead>
+<tbody>
+<tr>
+  <td class="teo-col-verses"><div class="teo-keyphrase">ENFOQUE DOCTRINAL: La naturaleza del alma humana, su relación con el cuerpo y el estado intermedio.</div>
+<div class="teo-verse"><strong>Catecismo de la Iglesia Católica (CIC):</strong><br><div class="teo-verse"><strong>CIC § 382:</strong> "El hombre es corpore et anima unus (&quot;una unidad de cuerpo y alma&quot;) (GS 14,1). La doctrina de la fe afirma que el alma espiritual e inmortal es creada de forma inmediata por Dios."</div>
+<div class="teo-verse"><strong>CIC § 1703:</strong> "Dotada de un alma ―espiritual e inmortal‖ (GS 14), la persona humana es la ―única criatura en la tierra a la que Dios ha amado por sí misma‖ (GS 24,3). Desde su concepción está destinada a la bienaventuranza eterna‖."</div>
+<div class="teo-verse"><strong>CIC § 364:</strong> "El cuerpo del hombre participa de la dignidad de la &quot;imagen de Dios&quot;: es cuerpo humano precisamente porque está animado por el alma espiritual, y es toda la persona humana la que está destinada a ser, en el Cuerpo de Cristo, el templo del Espíritu (cf. 1 Co 6,19-20; 15,44-45): «Uno en cuerpo y alma, el hombre, por su misma condición corporal, reúne en sí..."</div></div></td>
+  <td class="teo-col-body"><div class="teo-verse"><strong>Confesión de Fe de Westminster (CFW):</strong><br><div class="teo-verse"><strong>CFW Cap. 14 (De la fe salvadora XIV.1 La gracia de la fe, por medio de la cual los elegidos son capacitados para creer para la salvación de sus almas,278es la obra del Espíritu de Cristo en sus corazones,279 y es ordinariamente efectuada por el ministerio de la Palabra.280 Por la cual también y por la administra- ción de los sacramentos y la oración, la gracia de la fe es incrementada y fortalecida.281) § XIV:</strong> "Mediante esta fe el cristiano cree que es verdadero todo lo que está revelado en la Palabra, por la autoridad de Dios mismo que habla en ella;282 y actúa en forma diferente según lo que contiene cada pasaje en particular, produciendo obediencia a sus mandamientos,283 temblor ante sus amenazas,284 aceptación de las promesas de Dios para esta vida y para la..."</div>
+<div class="teo-verse"><strong>CFW Cap. 2 (De Dios y la Santa Trinidad) § II:</strong> "Hay un solo Dios,25 vivo y verdadero,26 quien es infinito en su ser y perfección,27 un Espíritu purísimo,28 invisible,29 sin cuerpo, partes30 o pasiones.31 Es inmutable,32 inmenso,33 eterno,34 incomprensible,35 todo- poderoso,36 sapientísimo,37 santísimo,38 totalmente libre39 y absolutísimo.40 8 II.1 la confesión de fe de Westminster Dios tiene, en sí..."</div>
+<div class="teo-verse"><strong>CFW Cap. 13 (De la santificación) § XIII:</strong> "Los que son eficazmente llamados y regenerados, al tener un nuevo corazón y un nuevo espíritu creado en ellos, son además santifica- dos real y personalmente, en virtud de la muerte y resurrección de Cristo,265 por su Palabra y su Espíritu que mora en ellos:266 el dominio de todo el cuerpo de pecado es destruido,267 y los diversos deseos de éste son debi-..."</div></div></td>
+</tr>
+</tbody>
+</table>
+<div class="back-toc-wrap"><a class="back-toc" href="#indice">&uarr; Volver al Índice General</a></div>
 </section>
 
 <!-- ==================== TEOLOGÍA T12: INFIERNO ==================== -->
@@ -12645,7 +12836,23 @@
 </tbody></table>
 
 
-  <div class="back-toc-wrap"><a class="back-toc" href="#indice">&uarr; Volver al Índice General</a></div>
+  
+<h3 class="teo-block-heading">6. TEOLOGÍA CATÓLICA Y REFORMADA</h3>
+<table class="teo-grid teo-grid-uniforme">
+<thead><tr><th>CATECISMO DE LA IGLESIA CATÓLICA (POSTURA Y CITAS)</th><th>CONFESIÓN DE FE DE WESTMINSTER (POSTURA Y CITAS)</th></tr></thead>
+<tbody>
+<tr>
+  <td class="teo-col-verses"><div class="teo-keyphrase">ENFOQUE DOCTRINAL: El infierno, la condenación definitiva, la separación de Dios y el estado posterior a la muerte.</div>
+<div class="teo-verse"><strong>Catecismo de la Iglesia Católica (CIC):</strong><br><div class="teo-verse"><strong>CIC § 1035:</strong> "La enseñanza de la Iglesia afirma la existencia del infierno y su eternidad. Las almas de los que mueren en estado de pecado mortal descienden a los infiernos inmediatamente después de la muerte y allí sufren las penas del infierno, &quot;el fuego eterno&quot; (cf. DS 76; 409; 411; 801; 858; 1002; 1351; 1575; Credo del Pueblo de Dios, 12). La pena 1861 393 633 393..."</div>
+<div class="teo-verse"><strong>CIC § 1036:</strong> "Las afirmaciones de la Escritura y las enseñanzas de la Iglesia a propósito del infierno son un llamamiento a la responsabilidad con la que el hombre debe usar de su libertad en relación con su destino eterno. Constituyen al mismo tiempo un llamamiento apremiante a la conversión: &quot;Entrad por la puerta estrecha; porque ancha es la puerta y espacioso el..."</div>
+<div class="teo-verse"><strong>CIC § 1037:</strong> "Dios no predestina a nadie a ir al infierno (cf. DS 397; 1567); para que eso suceda es necesaria una aversión voluntaria a Dios (un pecado mortal), y persistir en él hasta el final. En la liturgia eucarística y en las plegarias diarias de los fieles, la Iglesia implora la misericordia de Dios, que &quot;quiere que nadie perezca, sino que todos lleguen a la..."</div></div></td>
+  <td class="teo-col-body"><div class="teo-verse"><strong>Confesión de Fe de Westminster (CFW):</strong><br><div class="teo-verse"><strong>CFW Cap. 22 (De los juramentos y votos lícitos) § XXII:</strong> "Un juramento lícito es parte de la adoración religiosa.445 Por medio del él, una persona, en una ocasión justa, al jurar solemnemente, invoca a Dios como testigo de lo que afirma o promete; y para que le juzgue según la verdad o falsedad de lo que jura.446 Las personas deben jurar únicamente por el nombre de Dios, el cual debe ser usado con toda reverencia..."</div>
+<div class="teo-verse"><strong>CFW Cap. 33 (Del juicio final XXXIII.1  Dios ha establecido un día en el cual juzgará al mundo con justicia por medio de Jesucristo,578 a quien todo poder y juicio es dado por el Padre.579 En aquel día no solamente los ángeles apóstatas serán juzga- dos,580 sino que de igual manera todas las personas que han vivido sobre la tierra se presentarán ante el tribunal de Cristo para dar cuenta de sus pensamientos, palabras y obras, y para recibir conforme a lo que hayan hecho mientras estaban en el cuerpo, sea bueno o malo.581 XXXIII.2 El propósito por el cual Dios ha establecido este día es para la manifestación de la gloria de su misericordia, en la eterna salvación de los elegidos; y la de su justicia, en la condenación de los reprobados que son malvados y desobedientes. En aquel entonces los justos entrarán en la vida eterna, y recibirán aquella plenitud de gozo y reposo, que procede de la presencia del Señor; pero los malvados que no conocen a Dios, ni obede- cen el Evangelio de Jesucristo, serán arrojados de la presencia de la gloria del Señor, y de la gloria de su poder, al tormento eterno, y serán castigados con perdición eterna.582 116 XXXIII.1 la confesión de fe de Westminster entonces se sentará en su trono de gloria, y serán reunidas delante de él todas las naciones, y apartará los unos de los otros, como apartará los uno de los otros, como aparta el pastor las ovejas de los cabritos. Y pondrá las ovejas a su derecha, y los cabritos a su izquierda… etc». Ro. 2.5-6: «Pero por tu dureza y por tu corazón no arrepen- tido, atesoras para ti mismo ira para el día de la ira y de la revelación del justo juicio de Dios, el cual pagará a cada uno conforme a sus obras». Ro. 9.22-23: «¿Y qué, si Dios, queriendo mostrar su ira y hacer notorio su poder, soportó con mucha paciencia los vasos de ira preparados para destrucción, y para hacer notorias las riquezas de su gloria, las mostró para con los vasos de misericordia que él preparó de antemano para gloria». Mt. 25.21: «Y su señor le dijo: Bien buen siervo y fiel; sobre poco has sido fiel, sobre mucho te pondré; entra en el gozo de tu señor». Hch. 3.19: «Así que, arrepentíos y convertíos, para que sean borrados vuestros pecados; para que vengan de la presencia del Señor tiempos de refrigerio». 2 Ts. 1.7-10: «… y a vosotros que sois atribulados, daros reposo con nosotros, cuando se manifieste el Señor Jesús desde el cielo con los ángeles de su poder, en llama de fuego, para dar retribución a los que no conocieron a Dios, ni obedecen al evangelio de nuestro Señor Jesucristo; los cuales sufrirán pena de eterna perdición, excluidos de la presencia del Señor y de la gloria de su poder, cuando venga en aquel día para ser glorificado en sus santos y ser admirado en todos los que creyeron ¿por cuanto nuestro testimonio ha sido creído entre vosotros?».) § I:</strong> "583. 2 P. 3.11, 14: «Puesto que todas estas cosas han de ser desechas, cómo no debéis de andar voso- tros en santa y piadosa manera de vivir. Por lo cual oh amados, estando en espera de estas cosas, procurad con diligencia ser hallados por él sin mancha e irreprensibles, en paz». 2 Co. 5.10-11: «Porque es necesario que todos nosotros comparezcamos ante el..."</div>
+<div class="teo-verse"><strong>CFW Cap. 3 (Del decreto eterno de Dios) § III:</strong> "Dios, desde toda la eternidad, por el sapientísimo y santísimo consejo de su propia voluntad, ordenó libre e inmutablemente todo lo que acontece;65 pero de tal manera que Él no es el autor del pecado,66 ni violenta la voluntad de las criaturas, ni quita la libertad o contingencia de las causas secundarias, sino que más bien las establece.67 Aunque Dios sabe..."</div></div></td>
+</tr>
+</tbody>
+</table>
+<div class="back-toc-wrap"><a class="back-toc" href="#indice">&uarr; Volver al Índice General</a></div>
 </section>
 
 <!-- ==================== TEOLOGÍA T13: IMÁGENES ==================== -->
@@ -12838,7 +13045,23 @@
 </tbody></table>
 
 
-  <div class="back-toc-wrap"><a class="back-toc" href="#indice">&uarr; Volver al Índice General</a></div>
+  
+<h3 class="teo-block-heading">6. TEOLOGÍA CATÓLICA Y REFORMADA</h3>
+<table class="teo-grid teo-grid-uniforme">
+<thead><tr><th>CATECISMO DE LA IGLESIA CATÓLICA (POSTURA Y CITAS)</th><th>CONFESIÓN DE FE DE WESTMINSTER (POSTURA Y CITAS)</th></tr></thead>
+<tbody>
+<tr>
+  <td class="teo-col-verses"><div class="teo-keyphrase">ENFOQUE DOCTRINAL: El uso de imágenes sagradas, veneración vs. adoración e idolatría.</div>
+<div class="teo-verse"><strong>Catecismo de la Iglesia Católica (CIC):</strong><br><div class="teo-verse"><strong>CIC § 2132:</strong> "El culto cristiano de las imágenes no es contrario al primer mandamiento que proscribe los ídolos. En efecto, ―el honor dado a una imagen se remonta al modelo original‖ (San Basilio Magno, Liber de Spiritu Sancto, 18, 45), ―el que venera una imagen, venera al que en ella está representado‖ (Concilio de Nicea II: DS 601; cf. Concilio de Trento: DS 1821-1825;..."</div>
+<div class="teo-verse"><strong>CIC § 2141:</strong> "El culto de las imágenes sagradas está fundado en el misterio de la Encarnación del Verbo de Dios. No es contrario al primer mandamiento. 2807-2815 203 435 ARTÍCULO 2 EL SEGUNDO MANDAMIENTO «No tomarás en falso el nombre del Señor tu Dios» (Ex 20, 7; Dt 5, 11). «Se dijo a los antepasados: ―No perjurarás‖... Pues yo os digo que no juréis en modo alguno» (Mt..."</div>
+<div class="teo-verse"><strong>CIC § 2111:</strong> "La superstición es la desviación del sentimiento religioso y de las prácticas que impone. Puede afectar también al culto que damos al verdadero Dios, por ejemplo, cuando se atribuye una importancia, de algún modo, mágica a ciertas prácticas, por otra parte, legítimas o necesarias. Atribuir su eficacia a la sola materialidad de las oraciones o de los signos..."</div></div></td>
+  <td class="teo-col-body"><div class="teo-verse"><strong>Confesión de Fe de Westminster (CFW):</strong><br><div class="teo-verse"><strong>CFW Cap. 21 (De la adoración religiosa y del día de reposo) § XXI:</strong> "La luz de la naturaleza demuestra que hay un Dios, que tiene señorío y soberanía sobre todo, que es bueno y que hace bien a todos, y por lo tanto, debe ser temido, amado, alabado, invocado, creído, servido y en quien se debe confiar, con todo el corazón, con toda el alma y con todas las fuerzas.405 Sin embargo, la forma aceptable de adoración al Dios verda-..."</div>
+<div class="teo-verse"><strong>CFW Cap. 10 (Del llamamiento eficaz) § X:</strong> "A todos aquellos a quienes Dios ha predestinado para vida, y solamente a ellos, le agradó en su tiempo señalado y aceptado, llamar- los eficazmente,217 por medio de su Palabra y Espíritu,218 de aquél estado de pecado y muerte en el que están por naturaleza, al estado de gracia y salvación por medio de Jesucristo;219 iluminando sus mentes espiritual y..."</div>
+<div class="teo-verse"><strong>CFW Cap. 25 (De la iglesia) § XXV:</strong> "La iglesia católica o universal, la cual es invisible, consiste en el número total de los elegidos que han sido, son, y serán reunidos en uno, bajo Cristo su cabeza; y es la esposa, el cuerpo, la plenitud de Aquél que lo llena todo en todo.493 XXV.2 La iglesia visible, que bajo el evangelio también es cató- lica o universal (no está confinada a un país,..."</div></div></td>
+</tr>
+</tbody>
+</table>
+<div class="back-toc-wrap"><a class="back-toc" href="#indice">&uarr; Volver al Índice General</a></div>
 </section>
 
 
@@ -23694,10 +23917,11 @@ document.addEventListener('click', function(ev) {
     var el = document.getElementById('study-zone-gz-data');
     if (!el) return Promise.reject(new Error('No se encontro study-zone-gz-data'));
     var b64 = (el.textContent || '').trim();
-    var bytes = Uint8Array.from(atob(b64), function(c) { return c.charCodeAt(0); });
-    var ds = new DecompressionStream('gzip');
-    var stream = new Response(bytes).body.pipeThrough(ds);
-    szPromise = new Response(stream).text().then(function(txt) {
+    szPromise = window.__b64ToBytesFast(b64).then(function(bytes) {
+      var ds = new DecompressionStream('gzip');
+      var stream = new Response(bytes).body.pipeThrough(ds);
+      return new Response(stream).text();
+    }).then(function(txt) {
       var parsed = JSON.parse(txt);
       // Pre-indexar paginas en minusculas para busquedas instantaneas
       if (parsed && parsed.books) {
@@ -23975,15 +24199,14 @@ document.addEventListener('click', function(ev) {
   });
 })();
 </script>
-<script type="application/gzip+base64" id="reflexiones-gz-data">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</script>
+<script type="application/gzip+base64" id="reflexiones-gz-data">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</script>
 <script id="reflexiones-bubble-controller">(function(){
   var cache=null;
   async function getData(){
     if(cache) return cache;
     var el=document.getElementById('reflexiones-gz-data');
     if(!el) return {};
-    var bin=atob(el.textContent.trim()), bytes=new Uint8Array(bin.length);
-    for(var i=0;i<bin.length;i++) bytes[i]=bin.charCodeAt(i);
+    var bytes = await window.__b64ToBytesFast(el.textContent.trim());
     cache=JSON.parse(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).text());
     return cache;
   }
@@ -24051,5 +24274,507 @@ document.addEventListener('click', function(ev) {
     }
   }, true);
 })();</script>
+
+
+
+
+
+
+
+
+<!-- === MÓDULO DE LECTURA DE VOZ POR SECCIÓN V6 (TTS) === -->
+<style>
+  .tts-sec-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: #eff6ff;
+    color: #1d4ed8;
+    border: 1px solid #bfdbfe;
+    border-radius: 6px;
+    padding: 3px 8px;
+    margin-left: auto;
+    margin-right: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: all 0.15s ease;
+  }
+  .tts-sec-btn:hover, .tts-sec-btn.leyendo {
+    background: #2563eb;
+    color: #ffffff;
+    border-color: #1d4ed8;
+  }
+  #tts-btn-burbuja {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: #eff6ff;
+    color: #1d4ed8;
+    border: 1px solid #bfdbfe;
+    border-radius: 6px;
+    padding: 3px 8px;
+    margin-right: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: all 0.15s ease;
+  }
+  #tts-btn-burbuja:hover, #tts-btn-burbuja.leyendo {
+    background: #2563eb;
+    color: #ffffff;
+    border-color: #1d4ed8;
+  }
+  #tts-reproductor-activo {
+    position: fixed;
+    bottom: 18px;
+    right: 18px;
+    z-index: 2147483647;
+    background: #1e293b;
+    color: #f8fafc;
+    border: 1px solid #475569;
+    border-radius: 12px;
+    padding: 9px 13px;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
+    display: none;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    font-family: system-ui, -apple-system, sans-serif;
+    font-size: 13px;
+    max-width: 94vw;
+  }
+  #tts-reproductor-activo.visible {
+    display: flex;
+  }
+  #tts-reproductor-activo button {
+    background: #3b82f6;
+    color: #ffffff;
+    border: none;
+    border-radius: 7px;
+    padding: 5px 10px;
+    cursor: pointer;
+    font-weight: 600;
+  }
+  #tts-reproductor-activo button.stop {
+    background: #ef4444;
+  }
+  #tts-reproductor-activo select {
+    background: #0f172a;
+    color: #f8fafc;
+    border: 1px solid #475569;
+    border-radius: 7px;
+    padding: 4px 7px;
+    max-width: 170px;
+    font-size: 12px;
+  }
+</style>
+
+<div id="tts-reproductor-activo">
+  <span id="tts-estado-texto" style="font-weight:600; color:#93c5fd;">🔊 Leyendo...</span>
+  <button id="tts-btn-pausa" type="button">⏸ Pausar</button>
+  <button id="tts-btn-stop" type="button" class="stop">⏹ Detener</button>
+  <select id="tts-select-voz" title="Elegir voz"></select>
+  <select id="tts-select-velocidad" title="Velocidad">
+    <option value="0.85">0.85x</option>
+    <option value="1" selected>1.0x</option>
+    <option value="1.15">1.15x</option>
+    <option value="1.3">1.3x</option>
+    <option value="1.5">1.5x</option>
+  </select>
+</div>
+
+<script>
+(function() {
+  if (!('speechSynthesis' in window)) return;
+
+  const synth = window.speechSynthesis;
+  const reproductor = document.getElementById('tts-reproductor-activo');
+  const estadoTexto = document.getElementById('tts-estado-texto');
+  const btnPausa = document.getElementById('tts-btn-pausa');
+  const btnStop = document.getElementById('tts-btn-stop');
+  const selectVoz = document.getElementById('tts-select-voz');
+  const selectVel = document.getElementById('tts-select-velocidad');
+
+  let vocesDisponibles = [];
+  let fragmentos = [];
+  let indiceActual = 0;
+  let leyendo = false;
+  let pausado = false;
+  let botonActivo = null;
+  window._ttsUtteranceActual = null;
+
+  function cargarVoces() {
+    const todas = synth.getVoices();
+    if (!todas || !todas.length) return false;
+
+    const enEspanol = todas.filter(v => v.lang.toLowerCase().startsWith('es'));
+    const otras = todas.filter(v => !v.lang.toLowerCase().startsWith('es'));
+    vocesDisponibles = [...enEspanol, ...otras];
+
+    const vozGuardada = localStorage.getItem('biblia_tts_voz');
+    selectVoz.innerHTML = '';
+
+    vocesDisponibles.forEach((voz, idx) => {
+      const opt = document.createElement('option');
+      opt.value = idx;
+      const nombreLimpio = voz.name.replace('Microsoft ', '').replace(' Desktop', '');
+      opt.textContent = `${nombreLimpio} (${voz.lang})`;
+      if (vozGuardada && voz.name === vozGuardada) {
+        opt.selected = true;
+      }
+      selectVoz.appendChild(opt);
+    });
+    return true;
+  }
+
+  cargarVoces();
+  if (speechSynthesis.onvoiceschanged !== undefined) {
+    speechSynthesis.onvoiceschanged = cargarVoces;
+  }
+  let intentos = 0;
+  const timerVoces = setInterval(() => {
+    intentos++;
+    if (cargarVoces() || intentos > 25) clearInterval(timerVoces);
+  }, 300);
+
+  const velGuardada = localStorage.getItem('biblia_tts_vel');
+  if (velGuardada) selectVel.value = velGuardada;
+
+  selectVoz.addEventListener('change', () => {
+    const voz = vocesDisponibles[selectVoz.value];
+    if (voz) localStorage.setItem('biblia_tts_voz', voz.name);
+    if (leyendo) {
+      synth.cancel();
+      pausado = false;
+      btnPausa.textContent = '⏸ Pausar';
+      setTimeout(hablarSiguiente, 80);
+    }
+  });
+
+  selectVel.addEventListener('change', () => {
+    localStorage.setItem('biblia_tts_vel', selectVel.value);
+    if (leyendo) {
+      synth.cancel();
+      pausado = false;
+      btnPausa.textContent = '⏸ Pausar';
+      setTimeout(hablarSiguiente, 80);
+    }
+  });
+
+  function dividirEnOraciones(texto) {
+    return texto
+      .replace(/\s+/g, ' ')
+      .split(/(?<=[.!?;\n])\s+/)
+      .map(t => t.trim())
+      .filter(t => t.length > 0);
+  }
+
+  function hablarSiguiente() {
+    if (!leyendo || indiceActual >= fragmentos.length) {
+      detenerLectura();
+      return;
+    }
+
+    const u = new SpeechSynthesisUtterance(fragmentos[indiceActual]);
+    window._ttsUtteranceActual = u;
+
+    const idxVoz = parseInt(selectVoz.value, 10);
+    if (!isNaN(idxVoz) && vocesDisponibles[idxVoz]) {
+      u.voice = vocesDisponibles[idxVoz];
+      u.lang = vocesDisponibles[idxVoz].lang;
+    } else {
+      u.lang = 'es-MX';
+    }
+    u.rate = parseFloat(selectVel.value) || 1.0;
+    u.volume = 1.0;
+
+    u.onend = () => {
+      if (leyendo && !pausado) {
+        indiceActual++;
+        hablarSiguiente();
+      }
+    };
+
+    u.onerror = () => {
+      if (leyendo && !pausado) {
+        indiceActual++;
+        hablarSiguiente();
+      }
+    };
+
+    synth.speak(u);
+  }
+
+  function iniciarLectura(texto, tituloCorto, botonOrigen) {
+    const limpio = (texto || '')
+      .replace(/🔊|Escuchar|Cerrar todo|Copiar|Ir a la sección en la página ↓|Lectura rápida/g, '')
+      .trim();
+    if (limpio.length < 3) return;
+
+    detenerLectura();
+
+    fragmentos = dividirEnOraciones(limpio);
+    indiceActual = 0;
+    leyendo = true;
+    pausado = false;
+    botonActivo = botonOrigen || null;
+
+    if (botonActivo) botonActivo.classList.add('leyendo');
+    estadoTexto.textContent = '🔊 ' + (tituloCorto || 'Leyendo');
+    btnPausa.textContent = '⏸ Pausar';
+    reproductor.classList.add('visible');
+
+    setTimeout(hablarSiguiente, 80);
+  }
+
+  function detenerLectura() {
+    leyendo = false;
+    pausado = false;
+    synth.cancel();
+    reproductor.classList.remove('visible');
+    if (botonActivo) {
+      botonActivo.classList.remove('leyendo');
+      botonActivo = null;
+    }
+  }
+
+  btnPausa.addEventListener('click', () => {
+    if (!leyendo) return;
+    if (pausado) {
+      synth.resume();
+      pausado = false;
+      btnPausa.textContent = '⏸ Pausar';
+    } else {
+      synth.pause();
+      pausado = true;
+      btnPausa.textContent = '▶ Seguir';
+    }
+  });
+
+  btnStop.addEventListener('click', detenerLectura);
+
+  function extraerTextoLimpio(elemento) {
+    if (!elemento) return '';
+    const clon = elemento.cloneNode(true);
+    clon.querySelectorAll('button, script, style, .tts-sec-btn, #tts-btn-burbuja, .sec-acc-arrow').forEach(n => n.remove());
+    return (clon.innerText || clon.textContent || '').trim();
+  }
+
+  // Extrae todo el contenido perteneciente a un encabezado, incluso si está envuelto en subcontenedores
+  function obtenerTextoDeEncabezado(heading) {
+    const raizLimite = document.getElementById('zona-estudio-reader') || document.getElementById('book-content') || document.body;
+    const nivelActual = parseInt(heading.tagName.replace('H', ''), 10) || 2;
+
+    // 1. Si es el encabezado principal dentro de #zona-estudio-reader, leer todo el artículo desplegado abajo
+    const szReader = heading.closest('#zona-estudio-reader');
+    if (szReader) {
+      const todosHeadings = Array.from(szReader.querySelectorAll('h1, h2, h3, h4'));
+      const posActual = todosHeadings.indexOf(heading);
+      if (posActual === 0 || heading.tagName === 'H1' || heading.tagName === 'H2') {
+        return extraerTextoLimpio(szReader);
+      }
+      // Si es un sub-encabezado dentro de Zona de Estudio, extraer todo lo que sigue hasta el siguiente encabezado del mismo nivel
+      let textoSub = extraerTextoLimpio(heading) + '. ';
+      let cursor = heading;
+      while (cursor && cursor !== szReader) {
+        let sig = cursor.nextElementSibling;
+        while (sig) {
+          if (/^H[1-4]$/.test(sig.tagName) && parseInt(sig.tagName[1], 10) <= nivelActual) {
+            return textoSub;
+          }
+          const subH = sig.querySelector('h1, h2, h3, h4');
+          if (subH && parseInt(subH.tagName[1], 10) <= nivelActual) {
+            return textoSub;
+          }
+          textoSub += ' ' + extraerTextoLimpio(sig);
+          sig = sig.nextElementSibling;
+        }
+        cursor = cursor.parentElement;
+      }
+      return textoSub.trim().length > extraerTextoLimpio(heading).length + 5 ? textoSub : extraerTextoLimpio(szReader);
+    }
+
+    // 2. Secciones de análisis de libros (h2.sec-heading)
+    let textoAcumulado = extraerTextoLimpio(heading) + '. ';
+    let hermano = heading.nextElementSibling;
+
+    if (hermano && (hermano.tagName === 'DIV' || hermano.tagName === 'SECTION')) {
+      const siguiente = hermano.nextElementSibling;
+      if (!siguiente || /^H[1-4]$/.test(siguiente.tagName)) {
+        return textoAcumulado + extraerTextoLimpio(hermano);
+      }
+    }
+
+    while (hermano && hermano.tagName !== 'H2' && hermano.tagName !== 'H1') {
+      textoAcumulado += ' ' + extraerTextoLimpio(hermano);
+      hermano = hermano.nextElementSibling;
+    }
+    return textoAcumulado;
+  }
+
+  function crearBotonBocina(heading) {
+    if (heading.querySelector('.tts-sec-btn')) return;
+
+    const estilo = window.getComputedStyle(heading);
+    if (estilo.display !== 'flex') {
+      heading.style.display = 'flex';
+      heading.style.alignItems = 'center';
+      heading.style.justifyContent = 'space-between';
+      heading.style.gap = '8px';
+    }
+
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'tts-sec-btn';
+    btn.innerHTML = '🔊';
+    btn.title = 'Escuchar esta sección completa';
+
+    btn.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+
+      if (leyendo && botonActivo === btn) {
+        detenerLectura();
+        return;
+      }
+
+      const sig = heading.nextElementSibling;
+      if (sig && (sig.style.display === 'none' || sig.offsetParent === null)) {
+        heading.click();
+      }
+
+      setTimeout(() => {
+        const titulo = extraerTextoLimpio(heading).slice(0, 32);
+        const texto = obtenerTextoDeEncabezado(heading);
+        iniciarLectura(texto, titulo, btn);
+      }, 60);
+    });
+
+    const flecha = heading.querySelector('.sec-acc-arrow');
+    if (flecha) {
+      heading.insertBefore(btn, flecha);
+    } else {
+      heading.appendChild(btn);
+    }
+  }
+
+  function colocarBotonesDeAudio() {
+    // 1. Secciones de análisis de libros (h2.sec-heading)
+    document.querySelectorAll('h2.sec-heading').forEach(crearBotonBocina);
+
+    // 2. ZONA DE ESTUDIO (#zona-estudio-reader)
+    const szReader = document.getElementById('zona-estudio-reader');
+    if (szReader && szReader.offsetParent !== null) {
+      const encabezadosSz = szReader.querySelectorAll('h1, h2, h3, h4');
+      if (encabezadosSz.length > 0) {
+        encabezadosSz.forEach(el => {
+          if (el.innerText.trim().length > 2) crearBotonBocina(el);
+        });
+      } else if (!szReader.querySelector('.tts-sec-btn')) {
+        // Si el contenido de Zona de Estudio no usa H1-H4, poner la bocina en su primer bloque de título
+        const primerBloque = szReader.firstElementChild;
+        if (primerBloque) crearBotonBocina(primerBloque);
+      }
+    }
+
+    // 3. Burbuja flotante (#verse-bubble / #vb-body) con ícono compacto 🔊
+    const btnCerrarTodo = Array.from(document.querySelectorAll('button')).find(
+      b => b.textContent && b.textContent.trim() === 'Cerrar todo'
+    );
+
+    if (btnCerrarTodo && btnCerrarTodo.parentElement && !document.getElementById('tts-btn-burbuja')) {
+      const btnBurbuja = document.createElement('button');
+      btnBurbuja.id = 'tts-btn-burbuja';
+      btnBurbuja.type = 'button';
+      btnBurbuja.innerHTML = '🔊';
+      btnBurbuja.title = 'Escuchar artículo completo';
+
+      btnBurbuja.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+
+        if (leyendo && botonActivo === btnBurbuja) {
+          detenerLectura();
+          return;
+        }
+
+        // Apuntar directamente a #verse-bubble y #vb-body (con guion medio)
+        const bubble = document.getElementById('verse-bubble') || btnCerrarTodo.closest('[id*="bubble"]');
+        const cuerpoEl = document.getElementById('vb-body') || document.getElementById('vbBody') || (bubble && bubble.querySelector('[id*="body"]'));
+        const tituloEl = document.getElementById('vb-title') || document.getElementById('vbTitle') || (bubble && bubble.querySelector('[id*="title"]'));
+
+        let textoCompleto = '';
+        if (cuerpoEl && cuerpoEl.innerText.trim().length > 5) {
+          const t = tituloEl ? tituloEl.innerText.trim() : '';
+          textoCompleto = `${t}. ${extraerTextoLimpio(cuerpoEl)}`;
+        } else if (bubble) {
+          textoCompleto = extraerTextoLimpio(bubble);
+        }
+
+        const tituloCorto = (tituloEl ? tituloEl.innerText.trim() : 'Fuente').slice(0, 32);
+        iniciarLectura(textoCompleto, tituloCorto, btnBurbuja);
+      });
+
+      btnCerrarTodo.parentElement.insertBefore(btnBurbuja, btnCerrarTodo);
+    }
+  }
+
+  setTimeout(colocarBotonesDeAudio, 300);
+  let _ttsObsTimer = null;
+  let _ttsEjecutando = false;
+  const _ejecutarColocarAudioSeguro = () => {
+    if (_ttsEjecutando) return;
+    _ttsEjecutando = true;
+    try {
+      colocarBotonesDeAudio();
+    } finally {
+      _ttsEjecutando = false;
+    }
+  };
+  const obs = new MutationObserver(() => {
+    if (_ttsEjecutando) return;
+    if (_ttsObsTimer) clearTimeout(_ttsObsTimer);
+    _ttsObsTimer = setTimeout(_ejecutarColocarAudioSeguro, 220);
+  });
+  obs.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'style'] });
+})();
+</script>
+
+
+<style id="tts-teo-uniforme-css">
+  table.teo-grid.teo-grid-uniforme {
+    table-layout: fixed !important;
+    width: 100% !important;
+  }
+  table.teo-grid.teo-grid-uniforme > thead > tr > th,
+  table.teo-grid.teo-grid-uniforme > tbody > tr > td,
+  table.teo-grid.teo-grid-uniforme th,
+  table.teo-grid.teo-grid-uniforme td.teo-col-verses,
+  table.teo-grid.teo-grid-uniforme td.teo-col-body {
+    width: 50% !important;
+    min-width: 0 !important;
+    max-width: 50% !important;
+    box-sizing: border-box !important;
+    vertical-align: top !important;
+    overflow-wrap: break-word !important;
+  }
+  @media (max-width: 768px) {
+    table.teo-grid.teo-grid-uniforme > thead > tr > th,
+    table.teo-grid.teo-grid-uniforme > tbody > tr > td,
+    table.teo-grid.teo-grid-uniforme th,
+    table.teo-grid.teo-grid-uniforme td.teo-col-verses,
+    table.teo-grid.teo-grid-uniforme td.teo-col-body {
+      width: 100% !important;
+      max-width: 100% !important;
+    }
+  }
+</style>
+
 </body>
+
 </html>
