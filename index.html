@@ -21049,23 +21049,62 @@ function closeBubble() {
     return (ref || verse) ? { ref: ref, verse: verse, comment: comment } : null;
   }
 
+  async function fetchConTimeout(url, ms) {
+    var ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+    var timer = null;
+    if (ctrl) {
+      timer = setTimeout(function() { try { ctrl.abort(); } catch (e) {} }, ms || 6500);
+    }
+    try {
+      var opts = { cache: 'no-store' };
+      if (ctrl) opts.signal = ctrl.signal;
+      return await fetch(url, opts);
+    } finally {
+      if (timer) clearTimeout(timer);
+    }
+  }
+
+  function extraerHtmlDeProxy(rawText, modo) {
+    if (!rawText) return '';
+    if (modo === 'json_contents') {
+      try {
+        var j = JSON.parse(rawText);
+        if (j && typeof j.contents === 'string') return j.contents;
+      } catch (e) {}
+      return '';
+    }
+    if (modo === 'json_data') {
+      try {
+        var jd = JSON.parse(rawText);
+        if (jd && typeof jd.data === 'string') return jd.data;
+        if (jd && typeof jd.contents === 'string') return jd.contents;
+      } catch (e) {}
+      return '';
+    }
+    return rawText;
+  }
+
   async function fetchWolDayWithProxy(y, m, d) {
     var target = 'https://wol.jw.org/es/wol/dt/r4/lp-s/' + y + '/' + m + '/' + d;
-    var proxies = [
-      function(u) { return 'https://api.allorigins.win/get?url=' + encodeURIComponent(u); },
-      function(u) { return 'https://corsproxy.io/?' + encodeURIComponent(u); }
+    var rutas = [
+      { url: 'https://api.allorigins.win/get?url=' + encodeURIComponent(target), modo: 'json_contents' },
+      { url: 'https://api.allorigins.win/raw?url=' + encodeURIComponent(target), modo: 'raw' },
+      { url: 'https://corsproxy.io/?' + encodeURIComponent(target), modo: 'raw' },
+      { url: 'https://api.codetabs.com/v1/proxy?quest=' + encodeURIComponent(target), modo: 'raw' },
+      { url: 'https://thingproxy.freeboard.io/fetch/' + target, modo: 'raw' }
     ];
-    for (var i = 0; i < proxies.length; i++) {
+
+    for (var i = 0; i < rutas.length; i++) {
       try {
-        var res = await fetch(proxies[i](target), { cache: 'no-store' });
-        if (!res.ok) continue;
-        var text = await res.text();
-        if (i === 0) {
-          var j = JSON.parse(text);
-          text = j && j.contents ? j.contents : '';
+        var res = await fetchConTimeout(rutas[i].url, 6500);
+        if (!res || !res.ok) continue;
+        var rawText = await res.text();
+        var htmlCandidato = extraerHtmlDeProxy(rawText, rutas[i].modo);
+        if (!htmlCandidato || htmlCandidato.length < 120) continue;
+        var parsed = parseWolDailyHtml(htmlCandidato);
+        if (parsed && (parsed.ref || parsed.verse)) {
+          return parsed;
         }
-        var parsed = parseWolDailyHtml(text);
-        if (parsed) return parsed;
       } catch (e) {}
     }
     return null;
@@ -21075,10 +21114,13 @@ function closeBubble() {
     var statusEl = document.getElementById('dt-sync-status');
     var btnEl = document.getElementById('dt-sync-btn');
     if (btnEl) { btnEl.disabled = true; btnEl.textContent = '⏳ Actualizando...'; }
+
     var week = getDtWeekDays();
     var p2 = function(n) { return n < 10 ? '0' + n : '' + n; };
     var db = window.__JW_DAILY_TEXT__ || {};
-    var loaded = 0;
+    var pendientes = [];
+    var cargadosPrevios = 0;
+
     for (var i = 0; i < week.length; i++) {
       var dObj = week[i];
       var y = dObj.getFullYear(), m = dObj.getMonth() + 1, d = dObj.getDate();
@@ -21087,25 +21129,55 @@ function closeBubble() {
       if (!existing) {
         try { existing = JSON.parse(localStorage.getItem('jw_dt_manual_' + iso) || 'null'); } catch (e) {}
       }
-      if (!forceAll && existing && (existing.ref || existing.verse)) {
-        loaded++;
-        continue;
+      if (existing && (existing.ref || existing.verse)) {
+        db[iso] = existing;
       }
-      if (statusEl) statusEl.textContent = 'Descargando día ' + (i + 1) + ' de 7...';
-      var item = await fetchWolDayWithProxy(y, m, d);
-      if (item) {
-        try { localStorage.setItem('jw_dt_manual_' + iso, JSON.stringify(item)); } catch (e) {}
-        db[iso] = item;
-        loaded++;
+      if (!forceAll && existing && (existing.ref || existing.verse)) {
+        cargadosPrevios++;
+      } else {
+        pendientes.push({ y: y, m: m, d: d, iso: iso, idx: i });
       }
     }
+
+    var descargadosAhora = 0;
+    var tamLote = 3;
+
+    for (var start = 0; start < pendientes.length; start += tamLote) {
+      var lote = pendientes.slice(start, start + tamLote);
+      if (statusEl) {
+        statusEl.textContent = 'Sincronizando días ' + (start + 1) + '–' + Math.min(pendientes.length, start + lote.length) + ' de ' + pendientes.length + '...';
+      }
+      await Promise.all(lote.map(async function(diaInfo) {
+        var item = await fetchWolDayWithProxy(diaInfo.y, diaInfo.m, diaInfo.d);
+        if (item && (item.ref || item.verse)) {
+          try { localStorage.setItem('jw_dt_manual_' + diaInfo.iso, JSON.stringify(item)); } catch (e) {}
+          db[diaInfo.iso] = item;
+          descargadosAhora++;
+        }
+      }));
+    }
+
+    var totalListos = 0;
+    for (var k = 0; k < week.length; k++) {
+      var dk = week[k];
+      var isok = dk.getFullYear() + '-' + p2(dk.getMonth() + 1) + '-' + p2(dk.getDate());
+      if (db[isok] && (db[isok].ref || db[isok].verse)) totalListos++;
+    }
+
     window.__JW_DAILY_TEXT__ = db;
     renderDailyTextBubble(true);
+
     var stAfter = document.getElementById('dt-sync-status');
+    var btnAfter = document.getElementById('dt-sync-btn');
+    if (btnAfter) { btnAfter.disabled = false; btnAfter.textContent = '🔄 Sincronizar semana'; }
     if (stAfter) {
-      stAfter.textContent = loaded > 0
-        ? ('✅ ' + loaded + ' de 7 días listos en este dispositivo.')
-        : '⚠️ Sin conexión o WOL bloqueado; usa "Pegar texto".';
+      if (totalListos === 7) {
+        stAfter.textContent = '✅ 7 de 7 días listos en este dispositivo.';
+      } else if (totalListos > 0) {
+        stAfter.textContent = '⚠️ ' + totalListos + ' de 7 días sincronizados (reintenta o usa "Pegar texto" para los restantes).';
+      } else {
+        stAfter.textContent = '⚠️ Proxies externos no respondieron; usa "Pegar texto" o reintenta.';
+      }
     }
   };
 
@@ -21149,13 +21221,20 @@ function closeBubble() {
               ? '<a href="#" class="jw-verse" data-bible="' + bCode + '" style="font-weight:800;color:#143f85;text-decoration:underline;cursor:pointer;">' + escapeHtml(item.ref) + '</a> — '
               : '<strong style="color:#143f85;">' + escapeHtml(item.ref) + '</strong> — ')
           : '';
-        var comH = item.comment
-          ? '<details style="margin-top:10px;border-top:1px solid #e2e8f0;padding-top:8px;">' +
-              '<summary style="cursor:pointer;font-size:12px;font-weight:700;color:#1e40af;user-select:none;background:#f1f5f9;padding:5px 9px;border-radius:6px;display:inline-block;">📖 Ver comentario</summary>' +
-              '<div style="font-size:13px;line-height:1.6;color:#334155;margin-top:8px;padding:10px 12px;background:#f8fafc;border-radius:6px;border:1px solid #cbd5e1;">' + escapeHtml(item.comment) + '</div>' +
-            '</details>'
+        var verseBold = item.verse ? '<strong style="font-weight:700;color:#0f172a;">«' + escapeHtml(item.verse) + '»</strong>' : '';
+        var panelId = 'dt-com-' + iso;
+        var toggleId = 'dt-tog-' + iso;
+        var arrowBtn = item.comment
+          ? '<button id="' + toggleId + '" type="button" data-dt-toggle="' + panelId + '" aria-expanded="false" title="Expandir o contraer comentario" style="background:#f1f5f9;color:#143f85;border:1px solid #cbd5e1;border-radius:6px;width:26px;height:26px;display:inline-flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;cursor:pointer;flex-shrink:0;line-height:1;">▸</button>'
           : '';
-        body = '<div style="font-size:13.8px;line-height:1.6;color:#0f172a;">' + refH + '«' + escapeHtml(item.verse) + '»</div>' + comH;
+        var comPanel = item.comment
+          ? '<div id="' + panelId + '" style="display:none;font-size:13px;line-height:1.6;color:#334155;margin-top:8px;padding:10px 12px;background:#f8fafc;border-radius:6px;border:1px solid #cbd5e1;">' + escapeHtml(item.comment) + '</div>'
+          : '';
+        body =
+          '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;font-size:13.8px;line-height:1.6;color:#0f172a;">' +
+            '<div style="flex:1;min-width:0;">' + refH + verseBold + '</div>' +
+            arrowBtn +
+          '</div>' + comPanel;
       } else {
         missingCount++;
         body = '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;font-size:12px;color:#475569;">' +
@@ -21179,8 +21258,7 @@ function closeBubble() {
         '<div style="background:' + stripBg + ';color:#ffffff;padding:8px 12px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">' +
           '<div style="font-weight:700;font-size:13px;letter-spacing:0.2px;color:#ffffff;">' + DAYS[dObj.getDay()] + ' ' + d + ' de ' + MONTHS[dObj.getMonth()] + ' de ' + y + todayPill + '</div>' +
           '<div style="display:flex;gap:6px;">' +
-            '<a href="jwlibrary:///finder?wtlocale=S&alias=daily-text&date=' + iso + '" style="background:rgba(255,255,255,0.18);border:1px solid rgba(255,255,255,0.35);color:#ffffff;text-decoration:none;font-size:11px;font-weight:700;padding:3px 8px;border-radius:5px;">📲 JW Library</a>' +
-            '<a href="https://wol.jw.org/es/wol/dt/r4/lp-s/' + y + '/' + m + '/' + d + '" target="_blank" rel="noopener noreferrer" style="background:rgba(255,255,255,0.18);border:1px solid rgba(255,255,255,0.35);color:#ffffff;text-decoration:none;font-size:11px;font-weight:600;padding:3px 8px;border-radius:5px;">WOL ↗</a>' +
+            '<button type="button" data-dt-jw-app="jwlibrary:///finder?wtlocale=S&alias=daily-text&date=' + iso + '" data-dt-jw-wol="https://wol.jw.org/es/wol/dt/r4/lp-s/' + y + '/' + m + '/' + d + '" title="Abrir en JW Library o WOL" style="background:rgba(255,255,255,0.18);border:1px solid rgba(255,255,255,0.35);color:#ffffff;font-size:11px;font-weight:700;padding:3px 9px;border-radius:5px;cursor:pointer;">JW</button>' +
           '</div>' +
         '</div>' +
         '<div style="padding:12px 14px;">' + body + '</div>' +
@@ -24775,6 +24853,35 @@ document.addEventListener('click', function(ev) {
   }
 </style>
 
+<script id="dt-ui-arrow-and-jw-controller">
+(function(){
+  document.addEventListener('click', function(ev){
+    var tog = ev.target && ev.target.closest ? ev.target.closest('button[data-dt-toggle]') : null;
+    if (tog) {
+      ev.preventDefault(); ev.stopPropagation();
+      var pid = tog.getAttribute('data-dt-toggle');
+      var pnl = pid ? document.getElementById(pid) : null;
+      if (!pnl) return;
+      var openNow = pnl.style.display !== 'none';
+      pnl.style.display = openNow ? 'none' : 'block';
+      tog.setAttribute('aria-expanded', openNow ? 'false' : 'true');
+      tog.textContent = openNow ? '▸' : '▾';
+      return;
+    }
+    var jwBtn = ev.target && ev.target.closest ? ev.target.closest('button[data-dt-jw-app]') : null;
+    if (jwBtn) {
+      ev.preventDefault(); ev.stopPropagation();
+      var appUrl = jwBtn.getAttribute('data-dt-jw-app') || 'jwlibrary://www.jw.org/finder?wtlocale=S&alias=daily-text';
+      var wolUrl = jwBtn.getAttribute('data-dt-jw-wol') || 'https://wol.jw.org/es/wol/dt/r4/lp-s/';
+      var t = setTimeout(function(){ window.open(wolUrl, '_blank', 'noopener'); }, 900);
+      var clr = function(){ clearTimeout(t); };
+      window.addEventListener('blur', clr, { once: true });
+      document.addEventListener('visibilitychange', function(){ if (document.hidden) clr(); }, { once: true });
+      window.location.href = appUrl;
+    }
+  }, true);
+})();
+</script>
 </body>
 
 </html>
