@@ -24933,13 +24933,12 @@ body.modo-analisis-libro-unico section.libro-analisis-activo .barra-salir-analis
   background: #1e40af;
 }
 
-/* Evita que overflow:hidden corte o desplace el sticky interno en cajas teologicas */
 section.teo-chapter .teo-summary-box,
 section.teo-chapter .teo-keytexts-box {
   overflow: visible !important;
 }
 
-/* NIVEL 1 STICKY: Cabecera azul del libro o tema teologico siempre fija arriba */
+/* NIVEL 1 STICKY: Cabecera azul del libro o tema teologico */
 section.book-chapter > .chapter-ribbon,
 section.teo-chapter > .chapter-ribbon {
   position: sticky !important;
@@ -24948,20 +24947,75 @@ section.teo-chapter > .chapter-ribbon {
   box-shadow: 0 3px 8px rgba(15, 23, 42, 0.16) !important;
 }
 
-/* NIVEL 2 STICKY: Titulo de la seccion desplegada fijo justo debajo del titulo azul */
+/* NIVEL 2 STICKY: Titulo principal de la seccion desplegada */
 section.book-chapter h2.sec-heading.is-collapsible.is-open,
 section.teo-chapter .teo-box-header.is-teo-collapsible.is-open,
 section.teo-chapter h2.teo-main-heading.is-open {
   position: sticky !important;
   top: calc(var(--book-sticky-top, 0px) + var(--book-ribbon-h, 46px)) !important;
   z-index: 42 !important;
-  box-shadow: 0 3px 8px rgba(15, 23, 42, 0.18) !important;
+  box-shadow: 0 3px 8px rgba(15, 23, 42, 0.16) !important;
 }
 section.book-chapter h2.sec-heading.is-collapsible.is-open,
 section.teo-chapter h2.teo-main-heading.is-open {
   background: #dbeafe !important;
   border-left: 4px solid #143f85 !important;
   border-bottom: 1.5px solid #93c5fd !important;
+}
+
+/* NIVEL 3: Subsecciones internas expandibles/contraibles (Secciones 1, 2, 5 y 6) */
+section.book-chapter .sub-heading.is-sub-collapsible {
+  display: flex !important;
+  justify-content: space-between !important;
+  align-items: center !important;
+  gap: 10px !important;
+  cursor: pointer !important;
+  user-select: none !important;
+  background: #f1f6fd !important;
+  color: #123e80 !important;
+  border-left: 3.5px solid #2563eb !important;
+  border-bottom: 1px solid #cbdcf3 !important;
+  padding: 7px 11px !important;
+  margin: 7px 0 0 0 !important;
+  border-radius: 6px !important;
+  font-size: 12.5px !important;
+  font-weight: 800 !important;
+  transition: background 0.14s ease !important;
+}
+section.book-chapter .sub-heading.is-sub-collapsible:hover {
+  background: #e2edfc !important;
+}
+section.book-chapter .sub-heading.is-sub-collapsible::after {
+  content: "▼";
+  font-size: 10px;
+  color: #143f85;
+  flex-shrink: 0;
+  transition: transform 0.16s ease;
+}
+section.book-chapter .sub-heading.is-sub-collapsible.is-open::after {
+  transform: rotate(180deg);
+}
+
+/* NIVEL 3 STICKY: Subseccion abierta queda fija justo debajo del titulo de Nivel 2 */
+section.book-chapter .sub-heading.is-sub-collapsible.is-open {
+  position: sticky !important;
+  top: calc(var(--book-sticky-top, 0px) + var(--book-ribbon-h, 46px) + var(--book-sec-h, 38px)) !important;
+  z-index: 39 !important;
+  background: #e0ecff !important;
+  border-left: 4px solid #143f85 !important;
+  border-bottom: 1.5px solid #93c5fd !important;
+  border-radius: 0 0 6px 6px !important;
+  box-shadow: 0 3px 7px rgba(15, 23, 42, 0.13) !important;
+}
+
+.sub-acc-body {
+  padding: 9px 10px 8px 12px;
+  border-left: 2px solid #dbeafe;
+  margin: 0 0 6px 2px;
+  background: #ffffff;
+}
+.sub-acc-body.is-collapsed {
+  display: none !important;
 }
 
 /* CUADRICULA DE CAPITULOS Y CONTROL ESTRICTO DE VISIBILIDAD DE TABLA */
@@ -25107,7 +25161,209 @@ table.bible-table.tbl-4col[data-tab-mode="general"] tbody tr {
       else if (rib.offsetHeight > 0) ribH = rib.offsetHeight;
     }
     document.documentElement.style.setProperty("--book-ribbon-h", ribH + "px");
+
+    var openSec = document.querySelector("section.libro-analisis-activo h2.sec-heading.is-collapsible.is-open") ||
+                  document.querySelector("section.book-chapter h2.sec-heading.is-collapsible.is-open");
+    var secH = 38;
+    if (openSec) {
+      var sRect = openSec.getBoundingClientRect();
+      if (sRect.height > 0) secH = Math.round(sRect.height);
+      else if (openSec.offsetHeight > 0) secH = openSec.offsetHeight;
+    }
+    document.documentElement.style.setProperty("--book-sec-h", secH + "px");
+
     return topH;
+  }
+
+  function crearBloqueSubseccion(tituloTexto, nodos) {
+    var hItem = document.createElement("h3");
+    hItem.className = "sub-heading is-sub-collapsible";
+    hItem.setAttribute("data-sub-ready", "1");
+    hItem.textContent = tituloTexto;
+
+    var bItem = document.createElement("div");
+    bItem.className = "sub-acc-body is-collapsed";
+    for (var i = 0; i < nodos.length; i++) {
+      bItem.appendChild(nodos[i]);
+    }
+    return { header: hItem, body: bItem };
+  }
+
+  /* Convierte en subsecciones desplegables (Nivel 3) las secciones 1, 2, 5 y 6 de cada libro (excluye 3, 4 y 7) */
+  function prepararSubseccionesLibros() {
+    var headings = document.querySelectorAll("section.book-chapter h2.sec-heading");
+    for (var i = 0; i < headings.length; i++) {
+      var h2 = headings[i];
+      if (h2.getAttribute("data-subacc-done") === "1") continue;
+      var body = h2.nextElementSibling;
+      if (!body || !body.classList.contains("sec-acc-body")) continue;
+
+      var titulo = norm(h2.textContent);
+      var numMatch = titulo.match(/^([1-7])\./);
+      var secNum = numMatch ? parseInt(numMatch[1], 10) : 0;
+
+      // Excluir secciones 3 (tabular), 4 (preste especial atencion) y 7 (critica textual)
+      if (secNum !== 1 && secNum !== 2 && secNum !== 5 && secNum !== 6) {
+        h2.setAttribute("data-subacc-done", "1");
+        continue;
+      }
+
+      // SECCION 1: IDENTIFICACION (texto) y ESQUEMA (recuadro/tabla)
+      if (secNum === 1) {
+        var hijos1 = Array.prototype.slice.call(body.childNodes);
+        var nodosIdent = [];
+        var nodosEsq = [];
+        var enEsquema = false;
+
+        for (var j = 0; j < hijos1.length; j++) {
+          var n1 = hijos1[j];
+          if (n1.nodeType === 1) {
+            if (n1.matches("h3.sub-heading") && norm(n1.textContent).indexOf("esquema") !== -1) {
+              enEsquema = true;
+              continue;
+            }
+            if (n1.matches("table")) {
+              enEsquema = true;
+            }
+            if (n1.matches("h3.sub-heading") && !enEsquema) {
+              continue;
+            }
+          }
+          if (enEsquema) {
+            nodosEsq.push(n1);
+          } else {
+            if (n1.nodeType === 1 || (n1.nodeType === 3 && n1.nodeValue.trim() !== "")) {
+              nodosIdent.push(n1);
+            }
+          }
+        }
+
+        if (nodosIdent.length > 0 || nodosEsq.length > 0) {
+          body.innerHTML = "";
+          if (nodosIdent.length > 0) {
+            var bIdent = crearBloqueSubseccion("IDENTIFICACIÓN", nodosIdent);
+            body.appendChild(bIdent.header);
+            body.appendChild(bIdent.body);
+          }
+          if (nodosEsq.length > 0) {
+            var bEsq = crearBloqueSubseccion("ESQUEMA", nodosEsq);
+            body.appendChild(bEsq.header);
+            body.appendChild(bEsq.body);
+          }
+        }
+        h2.setAttribute("data-subacc-done", "1");
+        continue;
+      }
+
+      // SECCION 2: ANALISIS INTRODUCTORIO (h3.sub-heading)
+      if (secNum === 2) {
+        var subH3s = Array.prototype.slice.call(body.querySelectorAll("h3.sub-heading"));
+        if (subH3s.length > 0) {
+          for (var k = 0; k < subH3s.length; k++) {
+            var sh = subH3s[k];
+            if (sh.getAttribute("data-sub-ready") === "1") continue;
+            sh.setAttribute("data-sub-ready", "1");
+            sh.classList.add("is-sub-collapsible");
+
+            var subBody = document.createElement("div");
+            subBody.className = "sub-acc-body is-collapsed";
+
+            var curr = sh.nextSibling;
+            while (curr) {
+              var siguiente = curr.nextSibling;
+              if (curr.nodeType === 1 && curr.matches("h3.sub-heading")) {
+                break;
+              }
+              subBody.appendChild(curr);
+              curr = siguiente;
+            }
+            sh.parentNode.insertBefore(subBody, curr);
+          }
+        }
+        h2.setAttribute("data-subacc-done", "1");
+        continue;
+      }
+
+      // SECCIONES 5 (¿Que significa?) y 6 (Lecciones practicas): soporta tanto <ul><li><strong>...</strong></li></ul> como <p>• <strong>...</strong></p>
+      if (secNum === 5 || secNum === 6) {
+        var bloques = [];
+        var hijos56 = Array.prototype.slice.call(body.childNodes);
+        var actualP = null;
+
+        for (var m = 0; m < hijos56.length; m++) {
+          var nodo = hijos56[m];
+          if (nodo.nodeType === 1 && (nodo.tagName === "UL" || nodo.tagName === "OL")) {
+            var lis = Array.prototype.slice.call(nodo.children);
+            for (var x = 0; x < lis.length; x++) {
+              var li = lis[x];
+              if (li.tagName !== "LI") continue;
+              var stLi = li.querySelector("strong");
+              var titLi = stLi ? stLi.textContent.trim() : ("Punto " + (bloques.length + 1));
+              var pNuevo = document.createElement("p");
+              pNuevo.innerHTML = li.innerHTML;
+              var stClon = pNuevo.querySelector("strong");
+              if (stClon && norm(stClon.textContent) === norm(titLi)) {
+                stClon.remove();
+              }
+              if (pNuevo.firstChild && pNuevo.firstChild.nodeType === 3) {
+                pNuevo.firstChild.nodeValue = pNuevo.firstChild.nodeValue.replace(/^\s*[:—–-]\s*/, "").replace(/^\s+/, "");
+              }
+              bloques.push({ titulo: titLi, nodos: [pNuevo] });
+            }
+            actualP = null;
+            continue;
+          }
+
+          if (nodo.nodeType === 1 && nodo.tagName === "P") {
+            var primerStrong = nodo.querySelector("strong");
+            var textoInicio = (nodo.textContent || "").trim();
+            if (primerStrong && textoInicio.indexOf("•") === 0) {
+              var tituloItem = primerStrong.textContent.trim();
+              var nodoClon = nodo.cloneNode(true);
+              if (nodoClon.firstChild && nodoClon.firstChild.nodeType === 3) {
+                nodoClon.firstChild.nodeValue = nodoClon.firstChild.nodeValue.replace(/^\s*•\s*/, "");
+              }
+              var stEnClon = nodoClon.querySelector("strong");
+              if (stEnClon && norm(stEnClon.textContent) === norm(tituloItem)) {
+                stEnClon.remove();
+              }
+              if (nodoClon.firstChild && nodoClon.firstChild.nodeType === 3) {
+                nodoClon.firstChild.nodeValue = nodoClon.firstChild.nodeValue.replace(/^\s*[:—–-]\s*/, "").replace(/^\s+/, "");
+              }
+              actualP = { titulo: tituloItem, nodos: [nodoClon] };
+              bloques.push(actualP);
+              continue;
+            }
+          }
+
+          if (actualP) {
+            actualP.nodos.push(nodo);
+          }
+        }
+
+        if (bloques.length > 0) {
+          body.innerHTML = "";
+          for (var b = 0; b < bloques.length; b++) {
+            var creado = crearBloqueSubseccion(bloques[b].titulo, bloques[b].nodos);
+            body.appendChild(creado.header);
+            body.appendChild(creado.body);
+          }
+        }
+        h2.setAttribute("data-subacc-done", "1");
+      }
+    }
+  }
+
+  function contraerSubseccionesDentro(contenedor) {
+    if (!contenedor) return;
+    var subs = contenedor.querySelectorAll(".sub-heading.is-sub-collapsible");
+    for (var i = 0; i < subs.length; i++) {
+      subs[i].classList.remove("is-open");
+      var sb = subs[i].nextElementSibling;
+      if (sb && sb.classList.contains("sub-acc-body")) {
+        sb.classList.add("is-collapsed");
+      }
+    }
   }
 
   function contraerSeccionesLibro(contenedor) {
@@ -25119,6 +25375,7 @@ table.bible-table.tbl-4col[data-tab-mode="general"] tbody tr {
       var body = h.nextElementSibling;
       if (body && body.classList.contains("sec-acc-body")) {
         body.classList.add("is-collapsed");
+        contraerSubseccionesDentro(body);
       }
     }
     var teoHeaders = scope.querySelectorAll("section.teo-chapter .teo-box-header.is-teo-collapsible, section.teo-chapter h2.teo-main-heading");
@@ -25185,6 +25442,7 @@ table.bible-table.tbl-4col[data-tab-mode="general"] tbody tr {
     sec.classList.add("libro-analisis-activo");
     document.body.classList.add("modo-analisis-libro-unico");
 
+    prepararSubseccionesLibros();
     contraerSeccionesLibro(sec);
     var topOffset = actualizarMedidasSticky();
     var posY = sec.getBoundingClientRect().top + window.scrollY - topOffset - 4;
@@ -25197,6 +25455,33 @@ table.bible-table.tbl-4col[data-tab-mode="general"] tbody tr {
       window.scrollTo({ top: Math.max(0, posY2), behavior: "auto" });
     }, 35);
   };
+
+  /* Clic en subsecciones internas de Nivel 3 (Secciones 1, 2, 5 y 6) */
+  document.addEventListener("click", function(ev) {
+    var subH = ev.target && ev.target.closest ? ev.target.closest("section.book-chapter .sub-heading.is-sub-collapsible") : null;
+    if (!subH) return;
+    ev.preventDefault();
+    ev.stopPropagation();
+
+    var subBody = subH.nextElementSibling;
+    if (!subBody || !subBody.classList.contains("sub-acc-body")) return;
+
+    var estabaAbierta = subH.classList.contains("is-open");
+    if (estabaAbierta) {
+      subH.classList.remove("is-open");
+      subBody.classList.add("is-collapsed");
+      actualizarMedidasSticky();
+      var topH = parseInt(getComputedStyle(document.documentElement).getPropertyValue("--book-sticky-top"), 10) || 0;
+      var ribH = parseInt(getComputedStyle(document.documentElement).getPropertyValue("--book-ribbon-h"), 10) || 46;
+      var secH = parseInt(getComputedStyle(document.documentElement).getPropertyValue("--book-sec-h"), 10) || 38;
+      var y = subH.getBoundingClientRect().top + window.scrollY - topH - ribH - secH - 6;
+      window.scrollTo({ top: Math.max(0, y), behavior: "auto" });
+    } else {
+      subH.classList.add("is-open");
+      subBody.classList.remove("is-collapsed");
+      actualizarMedidasSticky();
+    }
+  }, true);
 
   document.addEventListener("click", function(ev) {
     var link = ev.target && ev.target.closest ? ev.target.closest('a[href^="#teo-"]') : null;
@@ -25235,6 +25520,8 @@ table.bible-table.tbl-4col[data-tab-mode="general"] tbody tr {
     setTimeout(function() {
       actualizarMedidasSticky();
       if (estabaAbierta && !h.classList.contains("is-open")) {
+        var body = h.nextElementSibling;
+        if (body) contraerSubseccionesDentro(body);
         var topH = parseInt(getComputedStyle(document.documentElement).getPropertyValue("--book-sticky-top"), 10) || 0;
         var ribH = parseInt(getComputedStyle(document.documentElement).getPropertyValue("--book-ribbon-h"), 10) || 46;
         var y = h.getBoundingClientRect().top + window.scrollY - topH - ribH - 6;
@@ -25248,6 +25535,7 @@ table.bible-table.tbl-4col[data-tab-mode="general"] tbody tr {
     if (inicialContraido) return;
     var colapsables = document.querySelectorAll("section.book-chapter h2.sec-heading.is-collapsible, section.teo-chapter .teo-box-header.is-teo-collapsible");
     if (colapsables.length > 0) {
+      prepararSubseccionesLibros();
       contraerSeccionesLibro(document);
       inicialContraido = true;
     }
@@ -25559,6 +25847,7 @@ table.bible-table.tbl-4col[data-tab-mode="general"] tbody tr {
   }
 
   function cicloGeneral() {
+    prepararSubseccionesLibros();
     asegurarContraidoInicial();
     inicializarRegistroTabularInteractivo();
     actualizarMedidasSticky();
