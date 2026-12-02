@@ -24952,6 +24952,82 @@ section.book-chapter h2.sec-heading.is-collapsible.is-open {
   box-shadow: 0 3px 8px rgba(15, 23, 42, 0.12) !important;
 }
 
+/* CUADRICULA DE CAPITULOS PARA REGISTRO TABULAR */
+.tab-cap-selector-wrap {
+  background: #f4f7fc;
+  border: 1px solid #d5e2f3;
+  border-radius: 10px;
+  padding: 12px 14px;
+  margin: 4px 0 12px 0;
+}
+.tab-cap-selector-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.tab-cap-selector-hint {
+  font-size: 12px;
+  font-weight: 700;
+  color: #1e3a8a;
+}
+.tab-cap-vista-general-btn {
+  background: #ffffff;
+  color: #143f85;
+  border: 1.5px solid #93c5fd;
+  border-radius: 7px;
+  padding: 5px 12px;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+.tab-cap-vista-general-btn:hover {
+  background: #e0edff;
+  border-color: #143f85;
+}
+.tab-cap-vista-general-btn.activo {
+  background: #143f85;
+  color: #ffffff;
+  border-color: #143f85;
+}
+.tab-cap-grid {
+  display: grid;
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+  gap: 7px;
+}
+@media (max-width: 720px) {
+  .tab-cap-grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+.tab-cap-num-btn {
+  background: #ffffff;
+  color: #143f85;
+  border: 1.2px solid #b8d0ee;
+  border-radius: 7px;
+  padding: 8px 4px;
+  font-size: 14px;
+  font-weight: 800;
+  font-family: inherit;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.13s ease;
+}
+.tab-cap-num-btn:hover {
+  background: #e8f1fd;
+  border-color: #1b52a4;
+  transform: translateY(-1px);
+}
+.tab-cap-num-btn.activo {
+  background: #143f85;
+  color: #ffffff;
+  border-color: #0f2f66;
+  box-shadow: 0 2px 6px rgba(20, 63, 133, 0.25);
+}
+
 .persp-nav-bar {
   display: flex; justify-content: space-between; align-items: center;
   gap: 8px; margin: 0 0 10px 0; padding: 6px 8px;
@@ -25045,7 +25121,6 @@ section.book-chapter h2.sec-heading.is-collapsible.is-open {
     }
   }
 
-  /* Al pulsar Analisis en un libro: aislar ese libro, contraer sus 7 secciones y fijar arriba */
   window.__irFijoALibro = function(target) {
     if (!target) return;
     var prev = document.querySelectorAll("section.book-chapter.libro-analisis-activo");
@@ -25069,7 +25144,6 @@ section.book-chapter h2.sec-heading.is-collapsible.is-open {
     }, 35);
   };
 
-  /* Si el usuario navega desde el indice lateral a otro elemento, restaurar vista normal */
   document.addEventListener("click", function(ev) {
     var sbLink = ev.target && ev.target.closest ? ev.target.closest("a.sb-item, a.toc-row") : null;
     if (sbLink && document.body.classList.contains("modo-analisis-libro-unico")) {
@@ -25081,7 +25155,6 @@ section.book-chapter h2.sec-heading.is-collapsible.is-open {
     }
   }, true);
 
-  /* Al contraer una seccion abierta desde su barra sticky, dejar el scroll en ese encabezado */
   document.addEventListener("click", function(ev) {
     var h = ev.target && ev.target.closest ? ev.target.closest("section.book-chapter h2.sec-heading.is-collapsible") : null;
     if (!h) return;
@@ -25104,6 +25177,112 @@ section.book-chapter h2.sec-heading.is-collapsible.is-open {
     if (colapsables.length > 0) {
       contraerSeccionesLibro(document);
       inicialContraido = true;
+    }
+  }
+
+  /* REGISTRO TABULAR DE CAPITULOS: Selector de numeros + Vista general */
+  function inicializarRegistroTabularInteractivo() {
+    var tablas = document.querySelectorAll("section.book-chapter table.bible-table.tbl-4col");
+    for (var i = 0; i < tablas.length; i++) {
+      var tbl = tablas[i];
+      if (tbl.getAttribute("data-tab-caps-init") === "1") continue;
+      var tbody = tbl.querySelector("tbody");
+      if (!tbody) continue;
+      var filas = Array.prototype.slice.call(tbody.querySelectorAll("tr"));
+      if (filas.length === 0) continue;
+
+      tbl.setAttribute("data-tab-caps-init", "1");
+
+      var wrap = document.createElement("div");
+      wrap.className = "tab-cap-selector-wrap";
+
+      var topBar = document.createElement("div");
+      topBar.className = "tab-cap-selector-top";
+
+      var hint = document.createElement("span");
+      hint.className = "tab-cap-selector-hint";
+      hint.textContent = "Selecciona un capítulo (" + filas.length + " caps.):";
+
+      var btnGeneral = document.createElement("button");
+      btnGeneral.type = "button";
+      btnGeneral.className = "tab-cap-vista-general-btn";
+      btnGeneral.textContent = "Vista general";
+
+      topBar.appendChild(hint);
+      topBar.appendChild(btnGeneral);
+
+      var grid = document.createElement("div");
+      grid.className = "tab-cap-grid";
+
+      var botonesCaps = [];
+      var estado = { modoGeneral: false, capActivo: -1 };
+
+      function actualizarVistaTabla() {
+        btnGeneral.classList.toggle("activo", estado.modoGeneral);
+        for (var k = 0; k < botonesCaps.length; k++) {
+          botonesCaps[k].classList.toggle("activo", !estado.modoGeneral && estado.capActivo === k);
+        }
+        if (estado.modoGeneral) {
+          tbl.style.display = "";
+          for (var r = 0; r < filas.length; r++) {
+            filas[r].style.display = "";
+          }
+        } else if (estado.capActivo >= 0 && estado.capActivo < filas.length) {
+          tbl.style.display = "";
+          for (var r2 = 0; r2 < filas.length; r2++) {
+            filas[r2].style.display = (r2 === estado.capActivo) ? "" : "none";
+          }
+        } else {
+          tbl.style.display = "none";
+        }
+      }
+
+      for (var c = 0; c < filas.length; c++) {
+        (function(idx, trEl) {
+          var td0 = trEl.querySelector("td");
+          var txt = td0 ? (td0.textContent || "") : "";
+          var m = txt.match(/(\d+)/);
+          var numLabel = m ? m[1] : String(idx + 1);
+
+          var bCap = document.createElement("button");
+          bCap.type = "button";
+          bCap.className = "tab-cap-num-btn";
+          bCap.textContent = numLabel;
+          bCap.title = "Ver registro tabular del capítulo " + numLabel;
+
+          bCap.addEventListener("click", function(ev) {
+            ev.preventDefault();
+            ev.stopPropagation();
+            if (!estado.modoGeneral && estado.capActivo === idx) {
+              estado.capActivo = -1;
+            } else {
+              estado.modoGeneral = false;
+              estado.capActivo = idx;
+            }
+            actualizarVistaTabla();
+          });
+
+          botonesCaps.push(bCap);
+          grid.appendChild(bCap);
+        })(c, filas[c]);
+      }
+
+      btnGeneral.addEventListener("click", function(ev) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        estado.modoGeneral = !estado.modoGeneral;
+        if (estado.modoGeneral) {
+          estado.capActivo = -1;
+        }
+        actualizarVistaTabla();
+      });
+
+      wrap.appendChild(topBar);
+      wrap.appendChild(grid);
+      tbl.parentNode.insertBefore(wrap, tbl);
+
+      // Estado inicial: solo botones de capitulos visibles, tabla oculta hasta pinchar uno o Vista general
+      actualizarVistaTabla();
     }
   }
 
@@ -25287,6 +25466,7 @@ section.book-chapter h2.sec-heading.is-collapsible.is-open {
 
   function cicloGeneral() {
     asegurarContraidoInicial();
+    inicializarRegistroTabularInteractivo();
     actualizarMedidasSticky();
     actualizarBarraPerspicacia();
     actualizarBurbujaPS();
