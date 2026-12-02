@@ -24345,7 +24345,7 @@ document.addEventListener('click', function(ev) {
     // Desplazar el contenido principal al inicio del libro (sus 7 secciones)
     var target = document.getElementById(targetId);
     if (target) {
-      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      if (typeof window.__irFijoALibro === 'function') { window.__irFijoALibro(target); } else { target.scrollIntoView({ behavior: 'auto', block: 'start' }); }
       if (history && history.replaceState) {
         history.replaceState(null, '', '#' + targetId);
       }
@@ -24882,349 +24882,24 @@ document.addEventListener('click', function(ev) {
   }, true);
 })();
 </script>
-<style id="orquestador-ui-styles">
-/* Tarea 1: Aislar scroll en sidebar, contenido principal y burbujas */
-#sidebar, .sidebar, #vb-body, .vb-body, #verse-bubble {
-  overscroll-behavior: contain !important;
-}
-/* Tarea 4: X ligeramente mas grande y en negrita en toda la app */
-#vb-close, .vb-close, .close-btn, button[aria-label*="Cerrar"], button[title*="Cerrar"] {
-  font-size: 17.5px !important;
-  font-weight: 800 !important;
-  line-height: 1 !important;
-}
-/* Tarea 9: Texto biblico un poco mas grande */
-.bible-verse, .verse-line, .v-line, .verse-text, .v-text, [data-verse], .chapter-content p, .chapter-verses p, #main-content .verse {
-  font-size: 16.5px !important;
-  line-height: 1.68 !important;
-}
-/* Tarea 5: Barra de Parte 1 / Parte 2 dentro de la burbuja de Puntos Sobresalientes */
-.ps-bubble-parts-bar {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin: 0 0 10px 0;
-  padding: 6px 8px;
-  background: #f1f5f9;
-  border: 1px solid #cbd5e1;
-  border-radius: 8px;
-}
-.ps-bubble-part-btn {
-  background: #ffffff;
-  color: #143f85;
-  border: 1px solid #93c5fd;
-  border-radius: 6px;
-  padding: 4px 10px;
-  font-size: 12px;
-  font-weight: 700;
-  cursor: pointer;
-}
-.ps-bubble-part-btn.activo {
-  background: #143f85;
-  color: #ffffff;
-  border-color: #143f85;
-}
-/* Tarea 6: Botones bajo demanda en Teologia Catolica y Reformada */
-.teo-catref-bar {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin: 8px 0 12px 0;
-}
-.teo-catref-btn {
-  background: #1e3a8a;
-  color: #ffffff;
-  border: 1.5px solid #1e40af;
-  border-radius: 8px;
-  padding: 8px 14px;
-  font-size: 13px;
-  font-weight: 700;
-  cursor: pointer;
-}
-.teo-catref-btn.activo {
-  background: #0f172a;
-  border-color: #f59e0b;
-}
-.teo-catref-panel {
-  display: none;
-  background: #f8fafc;
-  border: 1px solid #cbd5e1;
-  border-radius: 8px;
-  padding: 12px 14px;
-  margin-bottom: 12px;
-}
-</style>
-<script id="orquestador-ui-controller">
-(function() {
-  var ultimoTerminoPersp = "";
-  var ultimoParrPersp = "";
-
-  function normTxt(s) {
-    return (s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9\s]/g, " ").replace(/\s+/g, " ").trim();
-  }
-
-  /* Tarea 1: Evitar propagacion de scroll desde sidebar o burbuja al contenido derecho */
-  document.addEventListener("wheel", function(ev) {
-    var el = ev.target;
-    while (el && el !== document.body && el !== document.documentElement) {
-      var st = window.getComputedStyle(el);
-      var oy = st.overflowY;
-      if ((oy === "auto" || oy === "scroll") && el.scrollHeight > el.clientHeight + 1) {
-        var dy = ev.deltaY;
-        var enTopeSup = dy < 0 && el.scrollTop <= 0;
-        var enTopeInf = dy > 0 && (el.scrollTop + el.clientHeight >= el.scrollHeight - 1);
-        if (enTopeSup || enTopeInf) {
-          ev.preventDefault();
-        }
-        return;
-      }
-      el = el.parentElement;
-    }
-  }, { passive: false });
-
-  /* Tarea 2: Enfoque preciso de entrada dentro de hojas multi-articulo de Perspicacia */
-  document.addEventListener("click", function(ev) {
-    var link = ev.target && ev.target.closest ? ev.target.closest("a[data-it-id], button[data-it-id], a.jw-persp-char, a.jw-persp") : null;
-    if (!link) return;
-    var rawTitle = link.getAttribute("data-it-title") || link.getAttribute("data-title") || link.getAttribute("title") || link.textContent || "";
-    rawTitle = rawTitle.replace(/\(.*?\)/g, "").trim();
-    ultimoTerminoPersp = rawTitle;
-    ultimoParrPersp = link.getAttribute("data-it-parr") || "";
-    setTimeout(enfocarEntradaPerspicacia, 100);
-    setTimeout(enfocarEntradaPerspicacia, 320);
-    setTimeout(enfocarEntradaPerspicacia, 650);
-  }, true);
-
-  function enfocarEntradaPerspicacia() {
-    if (!ultimoTerminoPersp) return;
-    var vb = document.getElementById("vb-body") || document.querySelector(".vb-body");
-    if (!vb) return;
-    var obj = normTxt(ultimoTerminoPersp);
-    if (!obj || obj.length < 2) return;
-    var nodos = vb.querySelectorAll("h1, h2, h3, h4, .it-entry-head, .it-head, p > strong:first-child, p > b:first-child");
-    var exacto = null;
-    var parcial = null;
-    for (var i = 0; i < nodos.length; i++) {
-      var el = nodos[i];
-      var cand = normTxt(el.textContent);
-      if (!cand) continue;
-      if (cand === obj) { exacto = el; break; }
-      if (!parcial && cand.indexOf(obj) === 0 && cand.length <= obj.length + 22) {
-        parcial = el;
-      }
-    }
-    var destino = exacto || parcial;
-    if (destino) {
-      var rectCont = vb.getBoundingClientRect();
-      var rectDest = destino.getBoundingClientRect();
-      vb.scrollTop += (rectDest.top - rectCont.top) - 12;
-    }
-  }
-
-  /* Tarea 3: Reordenar columnas del Registro Tabular de Capitulos (Resena tematica = Col 2 en negrita) */
-  function ajustarTablasCapitulos(root) {
-    var tablas = (root || document).querySelectorAll("table.bible-table, table");
-    for (var t = 0; t < tablas.length; t++) {
-      var tbl = tablas[t];
-      if (tbl.getAttribute("data-cols-swapped") === "1") continue;
-      var ths = tbl.querySelectorAll("thead th, tr:first-child th");
-      if (ths.length < 3) continue;
-      var h1 = normTxt(ths[1].textContent);
-      var h2 = normTxt(ths[2].textContent);
-      if (h1.indexOf("texto clave") !== -1 && h2.indexOf("resena") !== -1) {
-        var filas = tbl.querySelectorAll("tr");
-        for (var r = 0; r < filas.length; r++) {
-          var c = filas[r].children;
-          if (c.length < 3) continue;
-          var colTexto = c[1];
-          var colResena = c[2];
-          filas[r].insertBefore(colResena, colTexto);
-          if (r > 0) {
-            colResena.style.fontWeight = "700";
-            colTexto.style.fontWeight = "400";
-            var bs = colTexto.querySelectorAll("strong, b");
-            for (var k = 0; k < bs.length; k++) bs[k].style.fontWeight = "400";
-          }
-        }
-        tbl.setAttribute("data-cols-swapped", "1");
-      }
-    }
-  }
-
-  /* Tarea 4: Ocultar Cerrar todo (sin romper el ancla del boton bocina) y reforzar X */
-  function ajustarBotonesCerrar(root) {
-    var btns = (root || document).querySelectorAll("button, a");
-    for (var i = 0; i < btns.length; i++) {
-      var b = btns[i];
-      var tx = (b.textContent || "").trim();
-      if (/^cerrar\s*todo$/i.test(tx)) {
-        b.style.display = "none";
-      } else if (tx === "×" || tx === "✕" || tx === "X" || tx === "✖") {
-        b.style.fontSize = "17.5px";
-        b.style.fontWeight = "800";
-      }
-    }
-  }
-
-  /* Tarea 5 y 8: Selector Parte 1 / Parte 2 en burbuja PS + boton Lectura rapida en seccion 1 */
-  function mejorarBurbujaPuntosSobresalientes() {
-    var vb = document.getElementById("vb-body") || document.querySelector(".vb-body");
-    if (!vb) return;
-    var pillsSrc = vb.querySelector(".ps-part-pills");
-    if (pillsSrc && !vb.querySelector(".ps-bubble-parts-bar")) {
-      var enlaces = pillsSrc.querySelectorAll("a[href^=\"#ps-\"]");
-      if (enlaces.length >= 2) {
-        var bar = document.createElement("div");
-        bar.className = "ps-bubble-parts-bar";
-        for (var i = 0; i < enlaces.length; i++) {
-          (function(aEl, idx) {
-            var btn = document.createElement("button");
-            btn.type = "button";
-            btn.className = "ps-bubble-part-btn" + (idx === 0 ? " activo" : "");
-            btn.textContent = aEl.textContent.trim();
-            btn.onclick = function(ev) {
-              ev.preventDefault();
-              ev.stopPropagation();
-              var tid = aEl.getAttribute("href").slice(1);
-              var secReal = document.getElementById(tid);
-              if (secReal) {
-                vb.innerHTML = secReal.innerHTML;
-                vb.scrollTop = 0;
-                mejorarBurbujaPuntosSobresalientes();
-                var allBtns = vb.querySelectorAll(".ps-bubble-part-btn");
-                for (var j = 0; j < allBtns.length; j++) {
-                  allBtns[j].classList.toggle("activo", allBtns[j].textContent === btn.textContent);
-                }
-              }
-            };
-            bar.appendChild(btn);
-          })(enlaces[i], i);
-        }
-        pillsSrc.style.display = "none";
-        vb.insertBefore(bar, vb.firstChild);
-      }
-    }
-
-    /* Tarea 8: Asegurar boton Lectura rapida en la primera seccion de Puntos Sobresalientes */
-    var secHeaders = vb.querySelectorAll("h3.ps-sec-head");
-    if (secHeaders.length > 0) {
-      var h1 = secHeaders[0];
-      var tieneZap = h1.querySelector(".rsvp-zap-btn") || (h1.previousElementSibling && h1.previousElementSibling.classList && h1.previousElementSibling.classList.contains("rsvp-trigger-bar"));
-      if (!tieneZap) {
-        var otrosZap = vb.querySelector(".rsvp-zap-btn");
-        var zapBtn = document.createElement("button");
-        zapBtn.type = "button";
-        zapBtn.className = "rsvp-zap-btn is-inline";
-        zapBtn.title = "Lectura rapida de esta seccion";
-        zapBtn.textContent = "⚡ Lectura rápida";
-        zapBtn.onclick = function(ev) {
-          ev.preventDefault();
-          ev.stopPropagation();
-          var trozo = [];
-          var cur = h1.nextElementSibling;
-          while (cur && !cur.classList.contains("ps-sec-head")) {
-            trozo.push(cur.innerText || "");
-            cur = cur.nextElementSibling;
-          }
-          var textoSec = (h1.innerText + ". " + trozo.join(" ")).replace(/\s+/g, " ").trim();
-          if (typeof window.startRsvpReader === "function") {
-            window.startRsvpReader(textoSec, h1.textContent.trim());
-          } else if (otrosZap) {
-            otrosZap.click();
-          }
-        };
-        h1.appendChild(zapBtn);
-      }
-    }
-  }
-
-  /* Tarea 6: Teologia Catolica y Reformada en 2 botones desplegables bajo demanda */
-  function ajustarTeologiaCatolicaReformada(root) {
-    var tablas = (root || document).querySelectorAll("table.teo-grid");
-    for (var i = 0; i < tablas.length; i++) {
-      var tbl = tablas[i];
-      if (tbl.getAttribute("data-catref-done") === "1") continue;
-      var ths = tbl.querySelectorAll("thead th");
-      if (ths.length < 2) continue;
-      var t0 = normTxt(ths[0].textContent);
-      var t1 = normTxt(ths[1].textContent);
-      if (t0.indexOf("catecismo") === -1 || t1.indexOf("westminster") === -1) continue;
-      tbl.setAttribute("data-catref-done", "1");
-
-      var filas = tbl.querySelectorAll("tbody tr");
-      var htmlCat = "";
-      var htmlWes = "";
-      for (var r = 0; r < filas.length; r++) {
-        var tds = filas[r].querySelectorAll("td");
-        if (tds[0]) htmlCat += "<div style=\"margin-bottom:12px;\">" + tds[0].innerHTML + "</div>";
-        if (tds[1]) htmlWes += "<div style=\"margin-bottom:12px;\">" + tds[1].innerHTML + "</div>";
-      }
-
-      var bar = document.createElement("div");
-      bar.className = "teo-catref-bar";
-      var btnCat = document.createElement("button");
-      btnCat.type = "button";
-      btnCat.className = "teo-catref-btn";
-      btnCat.textContent = "Catecismo de la Iglesia";
-      var btnWes = document.createElement("button");
-      btnWes.type = "button";
-      btnWes.className = "teo-catref-btn";
-      btnWes.textContent = "Confesión de Fe de Westminster";
-
-      var pnlCat = document.createElement("div");
-      pnlCat.className = "teo-catref-panel";
-      pnlCat.innerHTML = htmlCat;
-      var pnlWes = document.createElement("div");
-      pnlWes.className = "teo-catref-panel";
-      pnlWes.innerHTML = htmlWes;
-
-      btnCat.onclick = function() {
-        var abierto = pnlCat.style.display === "block";
-        pnlCat.style.display = abierto ? "none" : "block";
-        pnlWes.style.display = "none";
-        btnCat.classList.toggle("activo", !abierto);
-        btnWes.classList.remove("activo");
-      };
-      btnWes.onclick = function() {
-        var abierto = pnlWes.style.display === "block";
-        pnlWes.style.display = abierto ? "none" : "block";
-        pnlCat.style.display = "none";
-        btnWes.classList.toggle("activo", !abierto);
-        btnCat.classList.remove("activo");
-      };
-
-      bar.appendChild(btnCat);
-      bar.appendChild(btnWes);
-      tbl.style.display = "none";
-      tbl.parentNode.insertBefore(bar, tbl);
-      tbl.parentNode.insertBefore(pnlCat, tbl);
-      tbl.parentNode.insertBefore(pnlWes, tbl);
-    }
-  }
-
-  function ejecutarTodo() {
-    ajustarTablasCapitulos(document);
-    ajustarBotonesCerrar(document);
-    mejorarBurbujaPuntosSobresalientes();
-    ajustarTeologiaCatolicaReformada(document);
-  }
-
-  var timerMut = null;
-  var obs = new MutationObserver(function() {
-    clearTimeout(timerMut);
-    timerMut = setTimeout(ejecutarTodo, 60);
-  });
-  obs.observe(document.body, { childList: true, subtree: true });
-  ejecutarTodo();
-})();
-</script>
 <style id="patch4-styles">
-/* Solo dentro de la burbuja de Puntos Sobresalientes: ocultar los botones internos de seccion y dejar solo el primero de arriba */
+.teo-catref-bar,.teo-catref-panel{display:none!important;}
+/* Solo dentro de la burbuja de Puntos Sobresalientes: ocultar botones internos de seccion */
 #verse-bubble.mode-ps #vb-body h3 .rsvp-zap-btn,
 #verse-bubble.mode-ps #vb-body h4 .rsvp-zap-btn,
 #verse-bubble.mode-ps #vb-body .ps-sec-head .rsvp-zap-btn,
 #verse-bubble.mode-ps #vb-body .ps-inicio-rsvp-bar + .rsvp-trigger-bar {
   display: none !important;
+}
+/* Titulo de seccion desplegada fijo (sticky) arriba en el cuerpo central */
+h2.sec-heading.sec-desplegada-fija {
+  position: sticky !important;
+  top: var(--sec-sticky-top, 52px) !important;
+  z-index: 38 !important;
+  background: #eaf2ff !important;
+  border-left: 4px solid #143f85 !important;
+  border-bottom: 1.5px solid #93c5fd !important;
+  box-shadow: 0 3px 8px rgba(15, 23, 42, 0.10) !important;
 }
 .persp-nav-bar {
   display: flex;
@@ -25307,6 +24982,66 @@ document.addEventListener('click', function(ev) {
     return (s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
   }
 
+  function calcularOffsetSuperior() {
+    var topbar = document.querySelector(".topbar, #topbar, header.app-header");
+    if (topbar && topbar.offsetHeight > 0) return topbar.offsetHeight;
+    return 52;
+  }
+
+  /* Salto directo y fijo al libro de analisis (sin desplazamientos posteriores) */
+  window.__irFijoALibro = function(target) {
+    if (!target) return;
+    /* Contraer secciones que pudieran estar abiertas en ese libro para mostrar limpias las 7 secciones */
+    var headings = target.querySelectorAll("h2.sec-heading");
+    for (var i = 0; i < headings.length; i++) {
+      var h = headings[i];
+      var body = h.nextElementSibling;
+      if (body && body.style && body.style.display !== "none" && !body.classList.contains("sec-heading")) {
+        h.click();
+      }
+      h.classList.remove("sec-desplegada-fija");
+    }
+    var topOffset = calcularOffsetSuperior();
+    var posY = target.getBoundingClientRect().top + window.scrollY - topOffset - 6;
+    window.scrollTo({ top: Math.max(0, posY), behavior: "auto" });
+    setTimeout(function() {
+      var posY2 = target.getBoundingClientRect().top + window.scrollY - topOffset - 6;
+      window.scrollTo({ top: Math.max(0, posY2), behavior: "auto" });
+    }, 40);
+  };
+
+  /* Mantener fijo (sticky) arriba el titulo de cualquier seccion desplegada en el cuerpo central */
+  function sincronizarTitulosSticky() {
+    var topOffset = calcularOffsetSuperior();
+    document.documentElement.style.setProperty("--sec-sticky-top", topOffset + "px");
+    var headings = document.querySelectorAll("h2.sec-heading");
+    for (var i = 0; i < headings.length; i++) {
+      var h = headings[i];
+      var sig = h.nextElementSibling;
+      var abierta = false;
+      if (sig && !sig.classList.contains("sec-heading")) {
+        var st = window.getComputedStyle(sig);
+        abierta = (st.display !== "none" && !sig.hidden);
+      }
+      h.classList.toggle("sec-desplegada-fija", abierta);
+    }
+  }
+
+  /* Al contraer una seccion desde su barra sticky, dejar la vista en ese encabezado sin saltar */
+  document.addEventListener("click", function(ev) {
+    var h = ev.target && ev.target.closest ? ev.target.closest("h2.sec-heading") : null;
+    if (!h) return;
+    var estabaFija = h.classList.contains("sec-desplegada-fija");
+    setTimeout(function() {
+      sincronizarTitulosSticky();
+      if (estabaFija && !h.classList.contains("sec-desplegada-fija")) {
+        var topOffset = calcularOffsetSuperior();
+        var y = h.getBoundingClientRect().top + window.scrollY - topOffset - 8;
+        window.scrollTo({ top: Math.max(0, y), behavior: "auto" });
+      }
+    }, 25);
+  }, true);
+
   function extraerTextoCompletoPS(contenedor) {
     var clone = contenedor.cloneNode(true);
     var quitar = clone.querySelectorAll(".ps-ribbon, .ps-part-pills, .ps-parts-bubble-bar, .rsvp-trigger-bar, .rsvp-zap-btn, .persp-nav-bar, a.ps-back-book, a.ps-back-book-sm, .back-toc-wrap");
@@ -25314,7 +25049,6 @@ document.addEventListener('click', function(ev) {
     return (clone.textContent || "").replace(/\s+/g, " ").trim();
   }
 
-  /* Delegacion global: cualquier clic en el primer boton de lectura rapida dentro de la burbuja PS abre el lector RSVP */
   document.addEventListener("click", function(ev) {
     var btn = ev.target && ev.target.closest ? ev.target.closest("#verse-bubble.mode-ps #vb-body .rsvp-zap-btn") : null;
     if (!btn) return;
@@ -25330,20 +25064,16 @@ document.addEventListener('click', function(ev) {
     }
   }, true);
 
-  /* Perspicacia: botones Anterior / Siguiente en la burbuja */
   function actualizarBarraPerspicacia() {
     var bubble = document.getElementById("verse-bubble");
     var vbBody = document.getElementById("vb-body");
     if (!bubble || !vbBody || !bubble.classList.contains("open") || !bubble.classList.contains("mode-persp")) return;
     if (vbBody.querySelector(".persp-nav-bar")) return;
     if (!window.__PERSP_DB_REF || typeof window.__PERSP_RENDER_FN !== "function") return;
-
     var curId = parseInt(window.__PERSP_CUR_ART || 0, 10);
     if (!curId) return;
-
     var bar = document.createElement("div");
     bar.className = "persp-nav-bar";
-
     var btnPrev = document.createElement("button");
     btnPrev.type = "button";
     btnPrev.className = "persp-nav-btn";
@@ -25354,11 +25084,9 @@ document.addEventListener('click', function(ev) {
       window.__PERSP_CUR_ART = nuevo;
       window.__PERSP_RENDER_FN(window.__PERSP_DB_REF, { artId: nuevo, pageKey: "", parrHint: "", pageCandidates: [], showFull: false, isChar: false }, null);
     };
-
     var lbl = document.createElement("span");
     lbl.style.cssText = "font-size:11.5px;font-weight:700;color:#475569;";
     lbl.textContent = "Entrada #" + curId;
-
     var btnNext = document.createElement("button");
     btnNext.type = "button";
     btnNext.className = "persp-nav-btn";
@@ -25369,21 +25097,18 @@ document.addEventListener('click', function(ev) {
       window.__PERSP_CUR_ART = nuevo;
       window.__PERSP_RENDER_FN(window.__PERSP_DB_REF, { artId: nuevo, pageKey: "", parrHint: "", pageCandidates: [], showFull: false, isChar: false }, null);
     };
-
     bar.appendChild(btnPrev);
     bar.appendChild(lbl);
     bar.appendChild(btnNext);
     vbBody.insertBefore(bar, vbBody.firstChild);
   }
 
-  /* Puntos Sobresalientes en burbuja: selector Parte 1 / Parte 2 y asegurar que exista el primer boton arriba */
   function actualizarBurbujaPS() {
     var bubble = document.getElementById("verse-bubble");
     var vbBody = document.getElementById("vb-body");
     if (!bubble || !vbBody || !bubble.classList.contains("open") || !bubble.classList.contains("mode-ps")) return;
     var curId = String(window.__PS_CUR_ID || "");
     if (!curId) return;
-
     var baseId = curId.replace(/-p[0-9]+$/, "");
     var artOriginal = document.getElementById(baseId);
     if (artOriginal) {
@@ -25413,7 +25138,6 @@ document.addEventListener('click', function(ev) {
         }
       }
     }
-
     if (!vbBody.querySelector(".rsvp-trigger-bar")) {
       var rBar = document.createElement("div");
       rBar.className = "rsvp-trigger-bar ps-inicio-rsvp-bar";
@@ -25432,7 +25156,6 @@ document.addEventListener('click', function(ev) {
     }
   }
 
-  /* Teologia Catolica y Reformada: botones desplegables bajo demanda */
   function repararTeologiaCatolicaReformada() {
     var tablas = document.querySelectorAll("table.teo-grid");
     for (var i = 0; i < tablas.length; i++) {
@@ -25444,7 +25167,6 @@ document.addEventListener('click', function(ev) {
       var h1 = norm(ths[1].textContent);
       if (h0.indexOf("catecismo") === -1 || h1.indexOf("westminster") === -1) continue;
       tbl.setAttribute("data-cr-v2", "1");
-
       var filas = tbl.querySelectorAll("tbody tr");
       var catHtml = "";
       var wesHtml = "";
@@ -25453,30 +25175,24 @@ document.addEventListener('click', function(ev) {
         if (tds[0]) catHtml += "<div style=\"margin-bottom:14px;border-bottom:1px solid #e2e8f0;padding-bottom:10px;\">" + tds[0].innerHTML + "</div>";
         if (tds[1]) wesHtml += "<div style=\"margin-bottom:14px;border-bottom:1px solid #e2e8f0;padding-bottom:10px;\">" + tds[1].innerHTML + "</div>";
       }
-
       var bar = document.createElement("div");
       bar.className = "teo-cr-btns";
-
       var btnCat = document.createElement("button");
       btnCat.type = "button";
       btnCat.className = "teo-cr-btn";
       btnCat.textContent = "Catecismo de la Iglesia";
-
       var btnWes = document.createElement("button");
       btnWes.type = "button";
       btnWes.className = "teo-cr-btn";
       btnWes.textContent = "Confesión de Fe de Westminster";
-
       var boxCat = document.createElement("div");
       boxCat.className = "teo-cr-box";
       boxCat.style.display = "none";
       boxCat.innerHTML = catHtml;
-
       var boxWes = document.createElement("div");
       boxWes.className = "teo-cr-box";
       boxWes.style.display = "none";
       boxWes.innerHTML = wesHtml;
-
       (function(bC, bW, xC, xW) {
         bC.addEventListener("click", function(ev) {
           ev.preventDefault(); ev.stopPropagation();
@@ -25495,7 +25211,6 @@ document.addEventListener('click', function(ev) {
           bC.classList.remove("activo");
         });
       })(btnCat, btnWes, boxCat, boxWes);
-
       bar.appendChild(btnCat);
       bar.appendChild(btnWes);
       tbl.style.display = "none";
@@ -25506,6 +25221,7 @@ document.addEventListener('click', function(ev) {
   }
 
   function cicloGeneral() {
+    sincronizarTitulosSticky();
     actualizarBarraPerspicacia();
     actualizarBurbujaPS();
     repararTeologiaCatolicaReformada();
@@ -25514,7 +25230,7 @@ document.addEventListener('click', function(ev) {
   var tmr = null;
   var mo = new MutationObserver(function() {
     clearTimeout(tmr);
-    tmr = setTimeout(cicloGeneral, 80);
+    tmr = setTimeout(cicloGeneral, 70);
   });
   mo.observe(document.body, { childList: true, subtree: true });
   cicloGeneral();
