@@ -24933,23 +24933,29 @@ body.modo-analisis-libro-unico section.libro-analisis-activo .barra-salir-analis
   background: #1e40af;
 }
 
-/* NIVEL 1 STICKY: Cabecera azul del libro o tema teologico siempre fija arriba debajo de la barra superior */
+/* Evita que overflow:hidden corte o desplace el sticky interno en cajas teologicas */
+section.teo-chapter .teo-summary-box,
+section.teo-chapter .teo-keytexts-box {
+  overflow: visible !important;
+}
+
+/* NIVEL 1 STICKY: Cabecera azul del libro o tema teologico siempre fija arriba */
 section.book-chapter > .chapter-ribbon,
 section.teo-chapter > .chapter-ribbon {
   position: sticky !important;
-  top: var(--book-sticky-top, 52px) !important;
+  top: var(--book-sticky-top, 0px) !important;
   z-index: 45 !important;
   box-shadow: 0 3px 8px rgba(15, 23, 42, 0.16) !important;
 }
 
-/* NIVEL 2 STICKY: Titulo de la seccion desplegada fijo justo debajo del titulo azul (Libros + Teologia) */
+/* NIVEL 2 STICKY: Titulo de la seccion desplegada fijo justo debajo del titulo azul */
 section.book-chapter h2.sec-heading.is-collapsible.is-open,
 section.teo-chapter .teo-box-header.is-teo-collapsible.is-open,
 section.teo-chapter h2.teo-main-heading.is-open {
   position: sticky !important;
-  top: calc(var(--book-sticky-top, 52px) + var(--book-ribbon-h, 46px)) !important;
+  top: calc(var(--book-sticky-top, 0px) + var(--book-ribbon-h, 46px)) !important;
   z-index: 42 !important;
-  box-shadow: 0 3px 8px rgba(15, 23, 42, 0.14) !important;
+  box-shadow: 0 3px 8px rgba(15, 23, 42, 0.18) !important;
 }
 section.book-chapter h2.sec-heading.is-collapsible.is-open,
 section.teo-chapter h2.teo-main-heading.is-open {
@@ -24988,11 +24994,6 @@ section.teo-chapter h2.teo-main-heading.is-open {
   font-size: 12px;
   font-weight: 800;
   cursor: pointer;
-  transition: all 0.14s ease;
-}
-.tab-cap-vista-general-btn:hover {
-  background: #e0edff;
-  border-color: #143f85;
 }
 .tab-cap-vista-general-btn.activo {
   background: #143f85;
@@ -25020,18 +25021,15 @@ section.teo-chapter h2.teo-main-heading.is-open {
   font-family: inherit;
   text-align: center;
   cursor: pointer;
-  transition: all 0.13s ease;
 }
 .tab-cap-num-btn:hover {
   background: #e8f1fd;
   border-color: #1b52a4;
-  transform: translateY(-1px);
 }
 .tab-cap-num-btn.activo {
   background: #143f85 !important;
   color: #ffffff !important;
   border-color: #0f2f66 !important;
-  box-shadow: 0 2px 6px rgba(20, 63, 133, 0.25);
 }
 
 table.bible-table.tbl-4col[data-tab-mode="oculto"] {
@@ -25062,7 +25060,6 @@ table.bible-table.tbl-4col[data-tab-mode="general"] tbody tr {
   background: #143f85; color: #ffffff; border: none; border-radius: 6px;
   padding: 5px 10px; font-size: 12px; font-weight: 700; cursor: pointer;
 }
-.persp-nav-btn:hover { background: #1e40af; }
 .ps-parts-bubble-bar {
   display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px 0; padding: 6px 8px;
   background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 8px;
@@ -25086,23 +25083,35 @@ table.bible-table.tbl-4col[data-tab-mode="general"] tbody tr {
 <script id="patch4-controller">
 (function() {
   function norm(s) {
-    return (s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
+    return (s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").trim();
   }
 
   function actualizarMedidasSticky() {
-    var topbar = document.querySelector(".topbar, #topbar, header.app-header");
-    var topH = (topbar && topbar.offsetHeight > 0) ? topbar.offsetHeight : 52;
+    var topH = 0;
+    var topbar = document.querySelector(".topbar, #topbar, header.app-header, nav.topbar");
+    if (topbar) {
+      var st = getComputedStyle(topbar);
+      var rect = topbar.getBoundingClientRect();
+      if ((st.position === "fixed" || st.position === "sticky") && rect.height > 0 && rect.bottom > 0 && rect.bottom < 120) {
+        topH = Math.round(rect.bottom);
+      }
+    }
     document.documentElement.style.setProperty("--book-sticky-top", topH + "px");
+
     var rib = document.querySelector("section.libro-analisis-activo > .chapter-ribbon") ||
               document.querySelector("section.book-chapter > .chapter-ribbon, section.teo-chapter > .chapter-ribbon");
-    var ribH = (rib && rib.offsetHeight > 0) ? rib.offsetHeight : 46;
+    var ribH = 46;
+    if (rib) {
+      var rRect = rib.getBoundingClientRect();
+      if (rRect.height > 0) ribH = Math.round(rRect.height);
+      else if (rib.offsetHeight > 0) ribH = rib.offsetHeight;
+    }
     document.documentElement.style.setProperty("--book-ribbon-h", ribH + "px");
     return topH;
   }
 
   function contraerSeccionesLibro(contenedor) {
     var scope = contenedor || document;
-    // 1. Secciones de libros
     var headings = scope.querySelectorAll("section.book-chapter h2.sec-heading");
     for (var i = 0; i < headings.length; i++) {
       var h = headings[i];
@@ -25112,13 +25121,12 @@ table.bible-table.tbl-4col[data-tab-mode="general"] tbody tr {
         body.classList.add("is-collapsed");
       }
     }
-    // 2. Subsecciones del apartado teologico
     var teoHeaders = scope.querySelectorAll("section.teo-chapter .teo-box-header.is-teo-collapsible, section.teo-chapter h2.teo-main-heading");
     for (var j = 0; j < teoHeaders.length; j++) {
       var th = teoHeaders[j];
       th.classList.remove("is-open");
       var tb = th.nextElementSibling;
-      if (tb && (tb.classList.contains("teo-box-body") || tb.classList.contains("teo-main-body") || tb.classList.contains("is-collapsed") || tb.style)) {
+      if (tb && tb.classList) {
         tb.classList.add("is-collapsed");
       }
     }
@@ -25190,7 +25198,6 @@ table.bible-table.tbl-4col[data-tab-mode="general"] tbody tr {
     }, 35);
   };
 
-  /* Capturar enlaces hacia temas teologicos (#teo-01, etc.) para abrirlos en vista dedicada */
   document.addEventListener("click", function(ev) {
     var link = ev.target && ev.target.closest ? ev.target.closest('a[href^="#teo-"]') : null;
     if (!link) return;
@@ -25205,7 +25212,6 @@ table.bible-table.tbl-4col[data-tab-mode="general"] tbody tr {
     window.__irFijoALibro(sec);
   }, true);
 
-  /* Si el usuario navega desde el indice lateral a otro elemento no-teo ni analisis, restaurar vista normal */
   document.addEventListener("click", function(ev) {
     var sbLink = ev.target && ev.target.closest ? ev.target.closest("a.sb-item, a.toc-row") : null;
     if (!sbLink) return;
@@ -25220,7 +25226,6 @@ table.bible-table.tbl-4col[data-tab-mode="general"] tbody tr {
     }
   }, true);
 
-  /* Al contraer una seccion abierta desde su barra sticky (en Libros o Teologia), dejar scroll en ese encabezado */
   document.addEventListener("click", function(ev) {
     var h = ev.target && ev.target.closest
       ? ev.target.closest("section.book-chapter h2.sec-heading.is-collapsible, section.teo-chapter .teo-box-header.is-teo-collapsible, section.teo-chapter h2.teo-main-heading")
@@ -25230,7 +25235,7 @@ table.bible-table.tbl-4col[data-tab-mode="general"] tbody tr {
     setTimeout(function() {
       actualizarMedidasSticky();
       if (estabaAbierta && !h.classList.contains("is-open")) {
-        var topH = parseInt(getComputedStyle(document.documentElement).getPropertyValue("--book-sticky-top"), 10) || 52;
+        var topH = parseInt(getComputedStyle(document.documentElement).getPropertyValue("--book-sticky-top"), 10) || 0;
         var ribH = parseInt(getComputedStyle(document.documentElement).getPropertyValue("--book-ribbon-h"), 10) || 46;
         var y = h.getBoundingClientRect().top + window.scrollY - topH - ribH - 6;
         window.scrollTo({ top: Math.max(0, y), behavior: "auto" });
@@ -25563,6 +25568,7 @@ table.bible-table.tbl-4col[data-tab-mode="general"] tbody tr {
   }
 
   window.addEventListener("resize", actualizarMedidasSticky);
+  window.addEventListener("scroll", actualizarMedidasSticky, { passive: true });
   var tmr = null;
   var mo = new MutationObserver(function() {
     clearTimeout(tmr);
