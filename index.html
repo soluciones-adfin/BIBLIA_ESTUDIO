@@ -24890,21 +24890,68 @@ document.addEventListener('click', function(ev) {
 #verse-bubble.mode-ps #vb-body .ps-inicio-rsvp-bar + .rsvp-trigger-bar {
   display: none !important;
 }
-section[id^="libro-"] > .chapter-ribbon {
+
+/* MODO AISLADO: Solo muestra el libro seleccionado para analisis */
+body.modo-analisis-libro-unico #book-content > section {
+  display: none !important;
+}
+body.modo-analisis-libro-unico #book-content > section.libro-analisis-activo {
+  display: block !important;
+}
+body.modo-analisis-libro-unico .back-toc-wrap {
+  display: none !important;
+}
+
+.barra-salir-analisis-unico {
+  display: none;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 12px;
+  margin: 0 0 8px 0;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  border-radius: 8px;
+  font-size: 12px;
+  color: #1e3a8a;
+  font-weight: 700;
+}
+body.modo-analisis-libro-unico section.libro-analisis-activo .barra-salir-analisis-unico {
+  display: flex;
+}
+.btn-salir-analisis-unico {
+  background: #143f85;
+  color: #ffffff;
+  border: none;
+  border-radius: 6px;
+  padding: 4px 10px;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.btn-salir-analisis-unico:hover {
+  background: #1e40af;
+}
+
+/* NIVEL 1 STICKY: Cabecera azul del libro siempre fija arriba debajo de la barra superior */
+section.book-chapter > .chapter-ribbon {
   position: sticky !important;
   top: var(--book-sticky-top, 52px) !important;
-  z-index: 42 !important;
-  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.12) !important;
+  z-index: 45 !important;
+  box-shadow: 0 3px 8px rgba(15, 23, 42, 0.16) !important;
 }
-section[id^="libro-"] h2.sec-heading.is-collapsible.is-open {
+
+/* NIVEL 2 STICKY: Titulo de la seccion desplegada fijo justo debajo del titulo azul del libro */
+section.book-chapter h2.sec-heading.is-collapsible.is-open {
   position: sticky !important;
-  top: calc(var(--book-sticky-top, 52px) + var(--book-ribbon-h, 44px)) !important;
-  z-index: 40 !important;
-  background: #e2edfc !important;
+  top: calc(var(--book-sticky-top, 52px) + var(--book-ribbon-h, 46px)) !important;
+  z-index: 42 !important;
+  background: #dbeafe !important;
   border-left: 4px solid #143f85 !important;
   border-bottom: 1.5px solid #93c5fd !important;
   box-shadow: 0 3px 8px rgba(15, 23, 42, 0.12) !important;
 }
+
 .persp-nav-bar {
   display: flex; justify-content: space-between; align-items: center;
   gap: 8px; margin: 0 0 10px 0; padding: 6px 8px;
@@ -24945,15 +24992,16 @@ section[id^="libro-"] h2.sec-heading.is-collapsible.is-open {
     var topbar = document.querySelector(".topbar, #topbar, header.app-header");
     var topH = (topbar && topbar.offsetHeight > 0) ? topbar.offsetHeight : 52;
     document.documentElement.style.setProperty("--book-sticky-top", topH + "px");
-    var rib = document.querySelector('section[id^="libro-"] > .chapter-ribbon');
-    var ribH = (rib && rib.offsetHeight > 0) ? rib.offsetHeight : 44;
+    var rib = document.querySelector("section.book-chapter.libro-analisis-activo > .chapter-ribbon") ||
+              document.querySelector("section.book-chapter > .chapter-ribbon");
+    var ribH = (rib && rib.offsetHeight > 0) ? rib.offsetHeight : 46;
     document.documentElement.style.setProperty("--book-ribbon-h", ribH + "px");
     return topH;
   }
 
   function contraerSeccionesLibro(contenedor) {
     var scope = contenedor || document;
-    var headings = scope.querySelectorAll('section[id^="libro-"] h2.sec-heading');
+    var headings = scope.querySelectorAll("section.book-chapter h2.sec-heading");
     for (var i = 0; i < headings.length; i++) {
       var h = headings[i];
       h.classList.remove("is-open");
@@ -24964,28 +25012,85 @@ section[id^="libro-"] h2.sec-heading.is-collapsible.is-open {
     }
   }
 
+  function asegurarBarraSalida(secLibro) {
+    if (!secLibro || secLibro.querySelector(".barra-salir-analisis-unico")) return;
+    var bar = document.createElement("div");
+    bar.className = "barra-salir-analisis-unico";
+    var span = document.createElement("span");
+    span.textContent = "Vista enfocada en este libro (7 secciones)";
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "btn-salir-analisis-unico";
+    btn.textContent = "← Mostrar todos los libros";
+    btn.onclick = function(ev) {
+      ev.preventDefault();
+      ev.stopPropagation();
+      salirModoLibroUnico(secLibro);
+    };
+    bar.appendChild(span);
+    bar.appendChild(btn);
+    secLibro.insertBefore(bar, secLibro.firstChild);
+  }
+
+  function salirModoLibroUnico(secMantener) {
+    document.body.classList.remove("modo-analisis-libro-unico");
+    var prev = document.querySelectorAll("section.book-chapter.libro-analisis-activo");
+    for (var i = 0; i < prev.length; i++) {
+      prev[i].classList.remove("libro-analisis-activo");
+    }
+    if (secMantener) {
+      var topH = actualizarMedidasSticky();
+      var y = secMantener.getBoundingClientRect().top + window.scrollY - topH - 4;
+      window.scrollTo({ top: Math.max(0, y), behavior: "auto" });
+    }
+  }
+
+  /* Al pulsar Analisis en un libro: aislar ese libro, contraer sus 7 secciones y fijar arriba */
   window.__irFijoALibro = function(target) {
     if (!target) return;
+    var prev = document.querySelectorAll("section.book-chapter.libro-analisis-activo");
+    for (var i = 0; i < prev.length; i++) {
+      prev[i].classList.remove("libro-analisis-activo");
+    }
+    asegurarBarraSalida(target);
+    target.classList.add("libro-analisis-activo");
+    document.body.classList.add("modo-analisis-libro-unico");
+
     contraerSeccionesLibro(target);
     var topOffset = actualizarMedidasSticky();
     var posY = target.getBoundingClientRect().top + window.scrollY - topOffset - 4;
     window.scrollTo({ top: Math.max(0, posY), behavior: "auto" });
+
     setTimeout(function() {
       contraerSeccionesLibro(target);
+      actualizarMedidasSticky();
       var posY2 = target.getBoundingClientRect().top + window.scrollY - topOffset - 4;
       window.scrollTo({ top: Math.max(0, posY2), behavior: "auto" });
     }, 35);
   };
 
+  /* Si el usuario navega desde el indice lateral a otro elemento, restaurar vista normal */
   document.addEventListener("click", function(ev) {
-    var h = ev.target && ev.target.closest ? ev.target.closest('section[id^="libro-"] h2.sec-heading.is-collapsible') : null;
+    var sbLink = ev.target && ev.target.closest ? ev.target.closest("a.sb-item, a.toc-row") : null;
+    if (sbLink && document.body.classList.contains("modo-analisis-libro-unico")) {
+      document.body.classList.remove("modo-analisis-libro-unico");
+      var prev = document.querySelectorAll("section.book-chapter.libro-analisis-activo");
+      for (var i = 0; i < prev.length; i++) {
+        prev[i].classList.remove("libro-analisis-activo");
+      }
+    }
+  }, true);
+
+  /* Al contraer una seccion abierta desde su barra sticky, dejar el scroll en ese encabezado */
+  document.addEventListener("click", function(ev) {
+    var h = ev.target && ev.target.closest ? ev.target.closest("section.book-chapter h2.sec-heading.is-collapsible") : null;
     if (!h) return;
     var estabaAbierta = h.classList.contains("is-open");
     setTimeout(function() {
       actualizarMedidasSticky();
       if (estabaAbierta && !h.classList.contains("is-open")) {
         var topH = parseInt(getComputedStyle(document.documentElement).getPropertyValue("--book-sticky-top"), 10) || 52;
-        var ribH = parseInt(getComputedStyle(document.documentElement).getPropertyValue("--book-ribbon-h"), 10) || 44;
+        var ribH = parseInt(getComputedStyle(document.documentElement).getPropertyValue("--book-ribbon-h"), 10) || 46;
         var y = h.getBoundingClientRect().top + window.scrollY - topH - ribH - 6;
         window.scrollTo({ top: Math.max(0, y), behavior: "auto" });
       }
@@ -24995,7 +25100,7 @@ section[id^="libro-"] h2.sec-heading.is-collapsible.is-open {
   var inicialContraido = false;
   function asegurarContraidoInicial() {
     if (inicialContraido) return;
-    var colapsables = document.querySelectorAll('section[id^="libro-"] h2.sec-heading.is-collapsible');
+    var colapsables = document.querySelectorAll("section.book-chapter h2.sec-heading.is-collapsible");
     if (colapsables.length > 0) {
       contraerSeccionesLibro(document);
       inicialContraido = true;
