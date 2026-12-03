@@ -1,0 +1,72 @@
+window.__JW_DAILY_TEXT__ = {
+  "2026-11-30": {
+    "ref": "1 Tes. 5:13",
+    "verse": "Sean pacíficos unos con otros",
+    "comment": "Todos podemos poner nuestro granito de arena y hacer que el paraíso espiritual sea un ambiente en el que más personas quieran entrar. ¿Cómo? Imitando a Jehová. Él no arrastra a las personas en contra de su voluntad, sino que las atrae con bondad hacia él (Jer. 31:3; Juan 6:44). Quienes aprenden sobre Jehová y tienen un buen corazón no pueden evitar sentirse atraídos por su hermosa personalidad. ¿Qué cosas concretas podemos hacer para que nuestra personalidad también atraiga a las personas al paraíso espiritual? Una manera es tratando a los hermanos con amor y bondad. Queremos que la gente que vaya a nuestras reuniones diga lo mismo que los no creyentes que probablemente fueron a las reuniones de la antigua Corinto: “Dios de veras está entre ustedes” (1 Cor. 14:24, 25; Zac. 8:23). Por eso es tan importante que sigamos el consejo del texto de hoy. w24.04 24 párrs. 16, 17"
+  },
+  "2026-12-01": {
+    "ref": "Luc. 24:45",
+    "verse": "Les abrió la mente por completo para que captaran el significado de las Escrituras",
+    "comment": "Los discípulos de Jesús creían en la Palabra de Dios y se esforzaban por ponerla en práctica (Juan 17:6). Pero estaban confundidos y no entendían por qué Jesús había muerto como un delincuente. Él sabía que sus discípulos tenían un buen corazón, pero se daba cuenta de que les faltaba entender mejor las Escrituras (Luc. 9:44, 45; Juan 20:9). Por eso los ayudó a captar el significado de lo que leían. Analicemos lo que hizo cuando se les apareció a los dos discípulos que iban de camino a Emaús. Jesús no les dijo enseguida a esos dos hombres quién era él en realidad, sino que les hizo preguntas. ¿Por qué? Quizás quería darles la oportunidad de expresarle lo que pensaban y sentían. Y así lo hicieron. Le dijeron que esperaban que Jesús liberara a Israel de los romanos (Luc. 24:18-27). Él utilizó las Escrituras para ayudarlos a entender que se habían cumplido muchas profecías. Más tarde esa noche, Jesús se encontró con los otros discípulos y también les explicó el significado de esas profecías (Luc. 24:33-48). w24.10 14 párrs. 9, 10"
+  },
+  "2026-12-02": {
+    "ref": "Juan 8:28",
+    "verse": "No hago nada por mi cuenta, sino que digo lo que el Padre me enseñó",
+    "comment": "Jesús aprendió de su Padre celestial lo que tenía que hacer y decir. De manera similar, la organización de Jehová basa todos sus consejos y enseñanzas en la Palabra de Dios (2 Tim. 3:16, 17). Además, con frecuencia se nos recuerda que leamos la Biblia y pongamos en práctica lo que aprendemos. Estudiar la Palabra de Dios con la ayuda de nuestras publicaciones nos beneficia muchísimo. Por ejemplo, nos permite comparar lo que enseña la Biblia con las instrucciones que nos da la organización. Cuando vemos que esas instrucciones están basadas en las Escrituras, se fortalece nuestra confianza en la organización de Jehová (Rom. 12:2). Jesús predicó “las buenas noticias del Reino de Dios” (Luc. 4:43, 44). Además, les mandó a sus discípulos que hicieran lo mismo (Luc. 9:1, 2; 10:8, 9). En nuestros días, todos los que forman parte de la organización de Jehová predican el mensaje del Reino sin importar dónde vivan. w24.04 9 párrs. 5-7"
+  },
+  "2026-12-03": {
+    "ref": "Jos. 1:16",
+    "verse": "Haremos todo lo que nos has ordenado e iremos adonde sea que nos mandes",
+    "comment": "Confíe siempre en la guía de la organización de Jehová. En el antiguo Israel, Jehová se valió de Moisés y después de Josué para transmitirle instrucciones a su pueblo (Jos. 1:17). A los israelitas les iba bien cuando veían a esos hombres como representantes de Jehová. Siglos después, cuando se formó la congregación cristiana, la guía se daba a través de los 12 apóstoles (Hech. 8:14, 15). Más tarde, se les añadieron otros ancianos de Jerusalén. Como los hermanos seguían las instrucciones que les daban esos hombres fieles, “las congregaciones continuaron haciéndose firmes en la fe y creciendo día tras día” (Hech. 16:4, 5). En nuestros días, Jehová también nos bendice cuando seguimos la guía que nos da mediante su organización. w24.07 10 párr. 10"
+  },
+  "2026-12-04": {
+    "ref": "Hech. 13:22",
+    "verse": "He encontrado en David hijo de Jesé a un hombre que complace a mi corazón",
+    "comment": "Jehová amaba muchísimo al rey David. Lo describió con estas palabras: “Un hombre que complace a mi corazón”. Pero David cometió pecados muy graves, como el adulterio y el asesinato, y según la Ley de Moisés merecía morir (Lev. 20:10; Núm. 35:31). Sin embargo, Jehová, como es muy bueno, intervino y envió al profeta Natán para que hablara con él, a pesar de que David no había mostrado ninguna señal de que estaba arrepentido. Natán usó una comparación para llegarle al corazón a David. Entonces el rey comprendió que había pecado contra Jehová y se arrepintió (2 Sam. 12:1-14). Escribió un salmo muy emotivo que demuestra lo mal que se sintió (Sal. 51, encabezamiento). A lo largo de la historia, ese salmo ha consolado a muchísimas personas que han pecado y las ha motivado a arrepentirse. ¿Verdad que nos alegra que Jehová, con cariño, ayudara a su querido siervo David a arrepentirse? w24.08 10 párr. 9"
+  },
+  "2026-12-05": {
+    "ref": "Rom. 12:2",
+    "verse": "Comprueben por ustedes mismos cuál es la buena, agradable y perfecta voluntad de Dios",
+    "comment": "Muchos dirían que ser padres es un trabajo a tiempo completo. Por eso, si usted tiene hijos pequeños y está esforzándose por cultivar en ellos una fe fuerte, merece que lo felicitemos (Deut. 6:6, 7). Al ir creciendo, es probable que hagan preguntas importantes sobre nuestras creencias bíblicas, lo que incluye las normas sobre lo que está bien y lo que está mal. Puede que su primera reacción como padres sea pensar que sus hijos están perdiendo la fe, y por eso se preocupen. Pero lo cierto es que los niños tienen que hacer preguntas para formarse sus propias ideas (1 Cor. 13:11). Así que no hay que tenerles miedo a sus preguntas sinceras sobre nuestras creencias. Hay que verlas como oportunidades para enseñarles a pensar por sí mismos. w24.12 14 párrs. 1, 2"
+  },
+  "2026-12-06": {
+    "ref": "Heb. 10:39",
+    "verse": "Somos de los que tienen fe y conservan la vida",
+    "comment": "Los cristianos hebreos necesitarían tener una fe fuerte para sobrevivir a lo que pronto ocurriría en Judea (Heb. 10:37, 38). Jesús les había dicho a sus seguidores que, cuando vieran a Jerusalén rodeada de ejércitos acampados, huyeran a las montañas. Este consejo les aplicaba a todos los cristianos, tanto si vivían en Jerusalén como si vivían afuera de la ciudad, en el campo (Luc. 21:20-24). En ese entonces, ante el ataque de un ejército invasor, lo normal era que las personas buscaran refugiarse dentro de una ciudad amurallada, como era el caso de Jerusalén. Por eso, huir a las montañas parecía ilógico y requería mucha fe. Aquellos cristianos también tendrían que confiar en los hermanos que Jesús estaba utilizando para dirigir la congregación. Es probable que los hermanos responsables les dieran a todos instrucciones concretas sobre cuándo huir y cómo hacerlo (Heb. 13:17). w24.09 10 párrs. 9, 10"
+  },
+  "2026-12-07": {
+    "ref": "Efes. 4:8",
+    "verse": "Dio hombres como regalos",
+    "comment": "Mientras estuvo en la Tierra, Jesús atendió a la perfección la obra que su Padre le había encargado (Juan 17:4). Pero jamás pensó: “Si quiero que algo se haga bien, pues lo mejor es que lo haga yo”. Él capacitó a los demás. Jesús confiaba en sus discípulos. Por eso les dio la responsabilidad de predicar y enseñar las buenas noticias y de cuidar a las valiosas ovejas de Jehová. Les dio consejos directos a sus discípulos, pero lo hizo con amor. A algunos de ellos les costaba creer que él había resucitado, así que les dijo que dejaran de dudar (Luc. 24:25-27; Juan 20:27). Les aconsejó que se concentraran en ayudar a los siervos de Dios, y no en conseguir dinero (Juan 21:15). Les recordó que no debían fijarse en las responsabilidades que recibían otros (Juan 21:20-22). Y, como vio que tenían ideas equivocadas sobre el Reino, los corrigió y los ayudó a darle prioridad a la predicación (Hech. 1:6-8). w24.10 15, 16 párrs. 13, 14"
+  },
+  "2026-12-08": {
+    "ref": "Sal. 37:29",
+    "verse": "Los justos heredarán la tierra y vivirán en ella para siempre",
+    "comment": "La obediencia resulta en vida. Así como los israelitas estaban a las puertas de la Tierra Prometida, nosotros estamos a punto de entrar en el nuevo mundo que Dios ha prometido. Allí veremos la Tierra convertida en un paraíso (Is. 35:1; Luc. 23:43). El Diablo y sus demonios ya no estarán (Apoc. 20:2, 3). Nunca más la religión falsa alejará a la gente de Jehová (Apoc. 17:16). Tampoco habrá gobernantes humanos que opriman a la gente (Apoc. 19:19, 20). Y en ese Paraíso no habrá lugar para los rebeldes (Sal. 37:10, 11). Todo el mundo obedecerá las justas leyes de Jehová, que fomentan la unidad y la paz. Como resultado, el amor y la confianza reinarán entre todos (Is. 11:9). ¡Qué maravillosa perspectiva! Más aún, si obedecemos a Jehová, podremos seguir viviendo en esta Tierra paradisiaca no solo por cientos de años, sino por toda la eternidad (Juan 3:16). w24.11 9 párr. 7"
+  },
+  "2026-12-09": {
+    "ref": "Mat. 24:14",
+    "verse": "Las buenas noticias del Reino se predicarán en toda la tierra habitada para testimonio a todas las naciones",
+    "comment": "Las palabras del texto de hoy se están cumpliendo ahora más que nunca. Anunciamos el mensaje del Reino en más de 1.000 idiomas, y gracias a nuestro sitio de internet, jw.org, la mayoría de las personas del mundo tienen a su alcance las buenas noticias. Ahora bien, Jesús también les dijo a sus discípulos: “De ninguna manera van a terminar de recorrer todas las ciudades de Israel antes de que llegue el Hijo del Hombre”. Esto significa que no podrían predicarles a todas las personas antes de que él viniera (Mat. 10:23; 25:31-33). Hoy día, millones de personas viven en lugares donde no hay libertad para predicar. Además, cada minuto nacen cientos de bebés. Así que, aunque nos esforcemos por anunciar las buenas noticias “a toda nación, tribu, lengua y pueblo”, no vamos a conseguir llegarles a todas las personas del mundo antes de que venga el fin (Apoc. 14:6). w24.05 10 párrs. 6, 7"
+  },
+  "2026-12-10": {
+    "ref": "Mat. 19:6",
+    "verse": "Ya no son dos, sino una sola carne",
+    "comment": "Jesús usó las palabras para consolar a los demás y hacerlos sentir bien. Nunca les habló con dureza a sus discípulos (Luc. 8:47, 48). ¡Qué buen ejemplo para los esposos cristianos! Jesús les dijo a los esposos que fueran fieles a sus esposas. Citó de su Padre cuando dijo: “El hombre [...] se unirá a su esposa” (Mat. 19:4-6). El verbo griego que aquí se tradujo “se unirá a” literalmente significa “pegarse a”. Esto quiere decir que el lazo que hay entre un esposo y una esposa debería ser tan fuerte como si estuvieran unidos por un pegamento. Esta unión no puede romperse sin que los dos sufran. Un esposo que tiene una relación tan estrecha con su esposa rechazará cualquier tipo de pornografía. De inmediato apartará la “mirada de lo que no sirve para nada” (Sal. 119:37). Por decirlo así, hace un pacto con sus ojos para no mirar con pasión a ninguna mujer que no sea su esposa (Job 31:1). w25.01 10 párrs. 12, 13"
+  },
+  "2026-12-11": {
+    "ref": "Is. 55:7",
+    "verse": "Nuestro Dios perdonará generosamente",
+    "comment": "A veces es complicado saber qué nos quiere transmitir una persona al decirnos que nos perdona, porque no todas las personas entienden el perdón de la misma manera. ¡Qué diferente es Jehová! Ningún ser humano perdona como él. Un salmista le dijo: “En ti está el verdadero perdón, y así despiertas reverencia” (Sal. 130:4). En efecto, el perdón de Jehová es único y especial, es “el verdadero perdón”. Si queremos saber lo que es perdonar de verdad, tenemos que fijarnos en su ejemplo. En las Escrituras Hebreas a veces se usa una palabra que solo se refiere al perdón de Jehová, nunca al de los seres humanos. Cuando él perdona a alguien, borra por completo su pecado y le permite volver a tener una buena relación con él. Jehová perdona generosamente y por completo. ¡Qué impresionante! w25.02 8 párrs. 1-3"
+  },
+  "2026-12-12": {
+    "ref": "Hech. 10:42",
+    "verse": "Nos ordenó que le predicáramos al pueblo y que diéramos un testimonio completo",
+    "comment": "El éxito en la predicación no se mide en resultados. ¿Por qué? Porque lo que cuenta es hacer lo que Jehová y su Hijo nos piden: dar testimonio. Así que no nos preocupemos demasiado si no logramos hablar con nadie o si rechazan nuestro mensaje. Siempre podemos tener la satisfacción de haber complacido a nuestro Padre celestial (Prov. 27:11). También podemos compartir la alegría que sienten otros publicadores cuando encuentran a alguien que responde al mensaje. La Atalaya ha comparado nuestra obra a la búsqueda de un niño desaparecido. Son muchos los que lo buscan, y abarcan una sección tras otra. Cuando el niño finalmente aparece, no solo se alegra la persona que lo encuentra; se alegran todos. De igual modo, hacer discípulos es una labor de equipo. Todos somos necesarios para abarcar el territorio, y todos nos alegramos cuando alguien comienza a asistir a las reuniones. w24.04 18 párrs. 13, 14"
+  },
+  "2026-12-13": {
+    "ref": "Hech. 13:48",
+    "verse": "Todos los que tenían la actitud correcta para obtener vida eterna se hicieron creyentes",
+    "comment": "¡Nos esperan tiempos muy emocionantes! Deseamos que, con la bendición de Jehová, todavía haya muchas personas que acepten la verdad antes de que empiece la gran tribulación. Pero, además, nos entusiasma la posibilidad de que incluso durante la gran tribulación haya personas que abandonen el viejo mundo de Satanás y alaben con nosotros a Jehová. Mientras tanto, tenemos un trabajo que hacer. Tenemos el privilegio de participar en una obra única en la historia, la de predicar las buenas noticias del Reino de Dios en toda la Tierra. Y, al mismo tiempo, tenemos que seguir advirtiéndole a la gente que el fin de este sistema malvado se acerca a toda velocidad. Como sentimos tanto amor por las buenas noticias, por la gente y sobre todo por Jehová y su nombre, seguiremos predicando con urgencia y entusiasmo hasta que Jehová diga: “¡Basta ya!”. w24.05 19 párrs. 14-16"
+  }
+};
