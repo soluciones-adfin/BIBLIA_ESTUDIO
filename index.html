@@ -2298,6 +2298,57 @@ window.__b64ToBytesFast = async function(b64) {
     font-size: 14px !important;
   }
 </style>
+<style id="custom-verse-tools-toggle-css">
+  /* 1. Numero de versiculo mas grande, claro y facil de pinchar */
+  #vb-body .vb-vnum {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    min-width: 24px;
+    height: 24px;
+    padding: 0 6px;
+    margin-right: 7px !important;
+    font-size: 14.5px !important;
+    font-weight: 800 !important;
+    line-height: 1 !important;
+    vertical-align: baseline !important;
+    color: #103774 !important;
+    background: #E8F0FC;
+    border: 1px solid #C5D8F5;
+    border-radius: 6px;
+    cursor: pointer !important;
+    user-select: none;
+    transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease, transform 0.1s ease;
+  }
+  #vb-body .vb-vnum:hover {
+    background: #D6E5FB;
+    border-color: #1B52A4;
+  }
+  #vb-body .vb-vnum.is-vtools-open {
+    background: #144187 !important;
+    color: #FFFFFF !important;
+    border-color: #0E3168 !important;
+    box-shadow: 0 1px 4px rgba(20, 65, 135, 0.28);
+  }
+
+  /* 2. Ocultar barra de herramientas de cada versiculo por defecto */
+  #vb-body .vb-vtools-bar {
+    display: none !important;
+    margin-top: 6px;
+    margin-bottom: 10px;
+  }
+  /* Mostrarla al pinchar el numero del versiculo o si tiene alguna herramienta activa (.open) */
+  #vb-body .vb-vtools-bar.is-visible,
+  #vb-body .vb-vtools-bar:has(button.open) {
+    display: flex !important;
+    flex-wrap: wrap;
+    animation: vtoolsFadeIn 0.14s ease-out;
+  }
+  @keyframes vtoolsFadeIn {
+    from { opacity: 0; transform: translateY(-2px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+</style>
 </head>
 <body>
 
@@ -26137,6 +26188,36 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
     parchearApertura();
   }
   setTimeout(parchearApertura, 300);
+})();
+</script>
+<script id="custom-verse-tools-toggle-js">
+(function() {
+  document.addEventListener('click', function(ev) {
+    var vnum = ev.target && ev.target.closest ? ev.target.closest('#vb-body .vb-vnum') : null;
+    if (!vnum) return;
+
+    var pVerse = vnum.closest('p.vb-verse-item');
+    if (!pVerse) return;
+
+    ev.preventDefault();
+    ev.stopPropagation();
+
+    var vk = pVerse.getAttribute('data-verse-p');
+    var vbBody = document.getElementById('vb-body');
+    var bar = null;
+
+    if (vk && vbBody) {
+      bar = vbBody.querySelector('.vb-vtools-bar[data-vtools-for="' + vk + '"]');
+    }
+    if (!bar && pVerse.nextElementSibling && pVerse.nextElementSibling.classList.contains('vb-vtools-bar')) {
+      bar = pVerse.nextElementSibling;
+    }
+    if (!bar) return;
+
+    var willShow = !bar.classList.contains('is-visible');
+    bar.classList.toggle('is-visible', willShow);
+    vnum.classList.toggle('is-vtools-open', willShow);
+  }, true);
 })();
 </script>
 </body>
