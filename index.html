@@ -2226,6 +2226,78 @@ window.__b64ToBytesFast = async function(b64) {
   }
 };
 </script>
+<style id="custom-reading-font-sizes">
+  /* 1. Biblia de Estudio (Burbuja de versiculos, notas y Perspicacia) */
+  #vb-body {
+    font-size: 16.5px !important;
+    line-height: 1.68 !important;
+  }
+  #vb-body .vb-verse-item {
+    font-size: 16.5px !important;
+    line-height: 1.68 !important;
+  }
+  #vb-body .vb-vnum {
+    font-size: 12.2px !important;
+  }
+  #vb-body .vb-note-box {
+    font-size: 15px !important;
+    line-height: 1.62 !important;
+  }
+  #verse-bubble.mode-persp #vb-body,
+  #verse-bubble.mode-strong #vb-body {
+    font-size: 15.8px !important;
+    line-height: 1.65 !important;
+  }
+
+  /* 2. "Sacale provecho al libro de [Nombre del libro]" y Puntos Sobresalientes */
+  .book-chapter p,
+  .book-chapter li,
+  .ps-article p,
+  .ps-article li {
+    font-size: 15.8px !important;
+    line-height: 1.66 !important;
+  }
+  .book-chapter table.bible-table td,
+  .ps-article table.bible-table td {
+    font-size: 14.8px !important;
+    line-height: 1.56 !important;
+  }
+  .book-chapter table.bible-table th,
+  .ps-article table.bible-table th {
+    font-size: 13.5px !important;
+  }
+</style>
+<style id="custom-reflex-font-sizes">
+  /* Ampliacion de fuente exclusiva para "Sacale provecho al libro de..." (.vb-reflex-*) */
+  .vb-reflex-wrap {
+    font-size: 16.5px !important;
+    line-height: 1.65 !important;
+  }
+  .vb-reflex-banner-title {
+    font-size: 19px !important;
+    line-height: 1.35 !important;
+  }
+  .vb-reflex-banner-sub {
+    font-size: 15px !important;
+    line-height: 1.55 !important;
+  }
+  .vb-reflex-sec-head {
+    font-size: 15.5px !important;
+    line-height: 1.4 !important;
+  }
+  .vb-reflex-q-item {
+    font-size: 16.8px !important;
+    line-height: 1.68 !important;
+    padding: 12px 14px !important;
+  }
+  .vb-reflex-q-item a {
+    font-size: 16.8px !important;
+  }
+  .vb-reflex-footer,
+  .vb-reflex-ext-link {
+    font-size: 14px !important;
+  }
+</style>
 </head>
 <body>
 
@@ -21228,10 +21300,10 @@ function closeBubble() {
           ? '<button id="' + toggleId + '" type="button" data-dt-toggle="' + panelId + '" aria-expanded="false" title="Expandir o contraer comentario" style="background:#f1f5f9;color:#143f85;border:1px solid #cbd5e1;border-radius:6px;width:26px;height:26px;display:inline-flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;cursor:pointer;flex-shrink:0;line-height:1;">▸</button>'
           : '';
         var comPanel = item.comment
-          ? '<div id="' + panelId + '" style="display:none;font-size:13px;line-height:1.6;color:#334155;margin-top:8px;padding:10px 12px;background:#f8fafc;border-radius:6px;border:1px solid #cbd5e1;">' + escapeHtml(item.comment) + '</div>'
+          ? '<div id="' + panelId + '" style="display:none;font-size:15.4px;line-height:1.65;color:#1e293b;margin-top:10px;padding:12px 14px;background:#f8fafc;border-radius:6px;border:1px solid #cbd5e1;">' + escapeHtml(item.comment) + '</div>'
           : '';
         body =
-          '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;font-size:13.8px;line-height:1.6;color:#0f172a;">' +
+          '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;font-size:16.2px;line-height:1.65;color:#0f172a;">' +
             '<div style="flex:1;min-width:0;">' + refH + verseBold + '</div>' +
             arrowBtn +
           '</div>' + comPanel;
