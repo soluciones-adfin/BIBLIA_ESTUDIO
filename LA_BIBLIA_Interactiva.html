@@ -2725,6 +2725,34 @@ window.__b64ToBytesFast = async function(b64) {
     background: #DCFCE7; border-color: #86EFAC; color: #166534;
   }
 </style>
+<!-- PERF_OPT_START -->
+<style>
+  /* Evita calcular layout y pintura de libros/secciones fuera de pantalla */
+  #book-content [id^="libro-"],
+  #book-content [id^="teo-"],
+  #book-content .book-section,
+  #book-content .teo-section {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 900px;
+  }
+
+  /* Suaviza el desplazamiento y aísla capas de scroll */
+  #main-shell,
+  #sidebar,
+  #sb-list {
+    contain: layout style;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* Evita reflows costosos en tarjetas y acordeones */
+  .accordion-body,
+  .card,
+  details {
+    contain: content;
+  }
+</style>
+<!-- PERF_OPT_END -->
+
 </head>
 <body>
 
