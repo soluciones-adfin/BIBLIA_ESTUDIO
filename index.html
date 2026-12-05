@@ -29413,6 +29413,16 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
     }
   }
 
+  /* SWI_OPEN_CAPTURE_GUARD */
+  document.addEventListener('click', function(ev) {
+    var openBtn = ev.target && ev.target.closest ? ev.target.closest('#swi-open-index-btn, [data-swi-open-code]') : null;
+    if (!openBtn) return;
+    ev.preventDefault();
+    ev.stopImmediatePropagation();
+    var code = openBtn.getAttribute('data-swi-open-code');
+    if (code) openStrongWordIndexView(code);
+  }, true);
+
   /* SWI_BACK_CAPTURE_GUARD */
   document.addEventListener('click', function(ev) {
     var backBtn = ev.target && ev.target.closest ? ev.target.closest('#swi-back-study-btn') : null;
@@ -29754,16 +29764,25 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
       if (clickedEl && clickedEl.id !== 'mobile-sidebar-return-fab' && clickedEl.id !== 'swi-mob-sidebar-btn' && clickedEl.id !== 'vb-back') {
         var txt = (clickedEl.textContent || '').trim().toLowerCase();
         var href = (clickedEl.getAttribute('href') || '').toLowerCase();
+        var isInsideStrong = !!(
+          clickedEl.closest('.swi-trigger-card, #strong-word-index-view, .vb-strong-wrap, [data-swi-open-code]') ||
+          clickedEl.id === 'swi-open-index-btn'
+        );
+        if (isInsideStrong) return;
+
         var isInSidebar = !!clickedEl.closest('#sidebar, .sidebar, #sb-panel-book, #sb-list');
         var isInBubbleNav = !!clickedEl.closest('#verse-bubble');
-        var isAnalisisTrigger = (
-          txt === 'análisis' ||
-          txt === 'analisis' ||
-          txt.indexOf('análisis') === 0 ||
-          txt.indexOf('analisis') === 0 ||
-          href.indexOf('#teo-') === 0 ||
-          href.indexOf('analisis') !== -1 ||
-          href.indexOf('análisis') !== -1
+        var isAnalisisTrigger = !isInsideStrong && (
+          clickedEl.hasAttribute('data-go-book-analysis') ||
+          (isInSidebar && (
+            txt === 'análisis' ||
+            txt === 'analisis' ||
+            txt.indexOf('análisis') === 0 ||
+            txt.indexOf('analisis') === 0 ||
+            href.indexOf('#teo-') === 0 ||
+            href.indexOf('analisis') !== -1 ||
+            href.indexOf('análisis') !== -1
+          ))
         );
 
         if (isAnalisisTrigger && (isInSidebar || isInBubbleNav)) {
@@ -29794,36 +29813,6 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
       }
     }
   });
-
-  // Interceptar en móvil (<= 1080px) el botón "📑 ANÁLISIS" ([data-go-book-analysis]) dentro de la burbuja de Biblia
-  document.addEventListener('click', function(ev) {
-    if (window.innerWidth > 1080) return;
-    var analysisBtn = ev.target && ev.target.closest ? ev.target.closest('[data-go-book-analysis]') : null;
-    if (!analysisBtn) return;
-
-    var activeSwi = document.getElementById('strong-word-index-view');
-    if (activeSwi) closeStrongWordIndexView();
-
-    if (typeof window.__setSidebarOpen === 'function') {
-      setTimeout(function() { window.__setSidebarOpen(false); }, 20);
-    }
-
-    var bbl = document.getElementById('verse-bubble');
-    if (bbl && bbl.classList.contains('open')) {
-      bbl.classList.add('swi-suspended');
-    }
-
-    var fab = document.getElementById('mobile-sidebar-return-fab');
-    if (!fab) {
-      showMobileSidebarFab(true);
-      fab = document.getElementById('mobile-sidebar-return-fab');
-    }
-    if (fab) {
-      fab.innerHTML = '← Volver a Biblia';
-      fab.setAttribute('data-return-bubble', '1');
-      fab.classList.add('is-visible');
-    }
-  }, true);
 
   // Retorno desde el botón flotante móvil hacia la burbuja suspendida (Biblia / Strong) o hacia el panel lateral
   document.addEventListener('click', function(ev) {
