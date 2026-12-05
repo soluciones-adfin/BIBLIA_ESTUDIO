@@ -20172,17 +20172,20 @@ function buildTheologyHtml(db, vk, filterSrc, qText) {
     setTimeout(function() { el.classList.remove('ps-study-flash'); }, 4500);
   }
 
-  window.__syncBubbleBack = syncBackButton;
-  function syncBackButton() {
+function syncBackButton() {
     if (typeof refreshStudyPanel === 'function') refreshStudyPanel();
     if (navStack.length > 0) {
       var top = navStack[navStack.length - 1];
-      vbBack.style.display = 'inline-block';
-      vbBack.innerHTML = '&larr; Volver a ' + escapeHtml(top.label);
+      vbBack.style.setProperty('display', 'inline-flex', 'important');
+      vbBack.style.setProperty('visibility', 'visible', 'important');
+      vbBack.style.setProperty('opacity', '1', 'important');
+      vbBack.style.setProperty('pointer-events', 'auto', 'important');
+      vbBack.innerHTML = '← Volver a ' + escapeHtml(top.label);
     } else {
       vbBack.style.display = 'none';
     }
   }
+  window.__syncBubbleBack = syncBackButton;
 
   // =========================================================================
   // BIBLE VERSE RENDERER (TNM 2019 + STRONG SUPERSCRIPTS + HEB/GRK STRIP + DUFF GRAMMAR)
@@ -29043,10 +29046,11 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
   }
     #vb-back, .vb-back-btn {
     position: relative !important;
-    z-index: 30 !important;
+    z-index: 40 !important;
     pointer-events: auto !important;
     touch-action: manipulation !important;
     cursor: pointer !important;
+    flex-shrink: 0 !important;
   }
   .swi-load-more-wrap {
     text-align: center;
@@ -29768,7 +29772,37 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
     }
   });
 
-  // Retorno desde el botón flotante móvil hacia la burbuja suspendida o hacia el panel lateral
+  // Interceptar en móvil (<= 1080px) el botón "📑 ANÁLISIS" ([data-go-book-analysis]) dentro de la burbuja de Biblia
+  document.addEventListener('click', function(ev) {
+    if (window.innerWidth > 1080) return;
+    var analysisBtn = ev.target && ev.target.closest ? ev.target.closest('[data-go-book-analysis]') : null;
+    if (!analysisBtn) return;
+
+    var activeSwi = document.getElementById('strong-word-index-view');
+    if (activeSwi) closeStrongWordIndexView();
+
+    if (typeof window.__setSidebarOpen === 'function') {
+      setTimeout(function() { window.__setSidebarOpen(false); }, 20);
+    }
+
+    var bbl = document.getElementById('verse-bubble');
+    if (bbl && bbl.classList.contains('open')) {
+      bbl.classList.add('swi-suspended');
+    }
+
+    var fab = document.getElementById('mobile-sidebar-return-fab');
+    if (!fab) {
+      showMobileSidebarFab(true);
+      fab = document.getElementById('mobile-sidebar-return-fab');
+    }
+    if (fab) {
+      fab.innerHTML = '← Volver a Biblia';
+      fab.setAttribute('data-return-bubble', '1');
+      fab.classList.add('is-visible');
+    }
+  }, true);
+
+  // Retorno desde el botón flotante móvil hacia la burbuja suspendida (Biblia / Strong) o hacia el panel lateral
   document.addEventListener('click', function(ev) {
     var fabBtn = ev.target && ev.target.closest ? ev.target.closest('#mobile-sidebar-return-fab') : null;
     if (!fabBtn) return;
