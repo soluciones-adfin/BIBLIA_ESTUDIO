@@ -31620,9 +31620,12 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
   .ms-dest-highlight {
     background: #fde047 !important;
     color: #7c2d12 !important;
-    padding: 1px 4px;
-    border-radius: 4px;
-    font-weight: 800;
+    border: 2px solid #ea580c !important;
+    padding: 1px 5px !important;
+    border-radius: 5px !important;
+    font-weight: 800 !important;
+    box-shadow: 0 0 0 3px rgba(251, 146, 60, 0.35) !important;
+    display: inline !important;
   }
   .ms-jump-btn {
     padding: 6px 11px;
@@ -31684,29 +31687,221 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
     }
   }
 
-  function highlightInElement(root, term) {
-    if (!root || !term) return null;
+  function normalizeTxt(s) {
+    return String(s || '')
+      .toLowerCase()
+      .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+      .replace(/[^a-z0-9]+/g, ' ')
+      .trim();
+  }
+
+  function clearDestHighlights(root) {
+    if (!root || !root.querySelectorAll) return;
     var olds = root.querySelectorAll('.ms-dest-highlight');
     for (var i = 0; i < olds.length; i++) {
       var m = olds[i], p = m.parentNode;
-      if (p) { p.replaceChild(document.createTextNode(m.textContent), m); p.normalize(); }
+      if (p) {
+        p.replaceChild(document.createTextNode(m.textContent), m);
+        p.normalize();
+      }
     }
-    var re;
-    try {
-      re = new RegExp('(' + String(term).replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'i');
-    } catch (e) { return null; }
-    var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
-    var node, firstHit = null;
-    while ((node = walker.nextNode())) {
-      if (!node.nodeValue || !re.test(node.nodeValue)) continue;
-      if (node.parentElement && /^(SCRIPT|STYLE|MARK)$/i.test(node.parentElement.tagName)) continue;
-      var span = document.createElement('span');
-      span.innerHTML = esc(node.nodeValue).replace(re, '<mark class="ms-dest-highlight">$1</mark>');
-      node.parentNode.replaceChild(span, node);
-      if (!firstHit) firstHit = span.querySelector('.ms-dest-highlight');
-      break;
+  }
+
+  function buildFlexibleRegex(term) {
+    var clean = String(term || '').trim();
+    if (!clean) return null;
+    var escaped = clean.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s+');
+    try { return new RegExp('(' + escaped + ')', 'gi'); } catch (e) { return null; }
+  }
+
+  function highlightNodesList(nodes, term) {
+    var re = buildFlexibleRegex(term);
+    if (!re) return null;
+    var firstHit = null;
+
+    function runPass(regex) {
+      var hits = 0;
+      for (var n = 0; n < nodes.length; n++) {
+        var rootNode = nodes[n];
+        if (!rootNode) continue;
+        var textNodes = [];
+        if (rootNode.nodeType === 3) {
+          textNodes.push(rootNode);
+        } else if (rootNode.nodeType === 1) {
+          var walker = document.createTreeWalker(rootNode, NodeFilter.SHOW_TEXT, null);
+          var tn;
+          while ((tn = walker.nextNode())) {
+            if (!tn.nodeValue || !tn.nodeValue.trim()) continue;
+            var pe = tn.parentElement;
+            if (pe && /^(SCRIPT|STYLE|MARK|TEXTAREA|INPUT)$/i.test(pe.tagName)) continue;
+            regex.lastIndex = 0;
+            if (regex.test(tn.nodeValue)) textNodes.push(tn);
+          }
+        }
+        for (var i = 0; i < textNodes.length; i++) {
+          var node = textNodes[i];
+          var val = node.nodeValue;
+          regex.lastIndex = 0;
+          if (!regex.test(val)) continue;
+          regex.lastIndex = 0;
+          var frag = document.createDocumentFragment();
+          var lastIdx = 0, match;
+          while ((match = regex.exec(val)) !== null) {
+            if (match.index > lastIdx) {
+              frag.appendChild(document.createTextNode(val.slice(lastIdx, match.index)));
+            }
+            var mk = document.createElement('mark');
+            mk.className = 'ms-dest-highlight';
+            mk.textContent = match[0];
+            frag.appendChild(mk);
+            if (!firstHit) firstHit = mk;
+            hits++;
+            lastIdx = match.index + match[0].length;
+            if (match[0].length === 0) break;
+          }
+          if (lastIdx < val.length) {
+            frag.appendChild(document.createTextNode(val.slice(lastIdx)));
+          }
+          if (node.parentNode) node.parentNode.replaceChild(frag, node);
+        }
+      }
+      return hits;
+    }
+
+    var count = runPass(re);
+    // Respaldo si una etiqueta HTML (ej. <strong>) partió una frase en dos: resaltar la palabra más distintiva
+    if (count === 0) {
+      var words = String(term || '').trim().split(/\s+/).filter(function(w) { return w.length >= 4; });
+      words.sort(function(a, b) { return b.length - a.length; });
+      if (words.length) {
+        var reFallback = buildFlexibleRegex(words[0]);
+        if (reFallback) runPass(reFallback);
+      }
     }
     return firstHit;
+  }
+
+  function highlightInElement(root, term) {
+    if (!root || !term) return null;
+    clearDestHighlights(root);
+    return highlightNodesList([root], term);
+  }
+
+  // Espera a que un contenedor asíncrono (Perspicacia, Zona de Estudio, Kittel, Chávez, Wallace, Duff, Teología)
+  // termine de renderizar su contenido y entonces marca en color el término y centra la vista.
+  function highlightWhenReady(selector, term) {
+    if (!term) return;
+    var tries = 0;
+    var lastTextLen = -1;
+    var iv = setInterval(function() {
+      tries++;
+      var root = document.querySelector(selector);
+      if (root) {
+        var txt = (root.textContent || '').trim();
+        if (txt.length > 20 && (txt.length === lastTextLen || tries >= 4)) {
+          var hit = highlightInElement(root, term);
+          if (hit) {
+            clearInterval(iv);
+            setTimeout(function() {
+              try { hit.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {}
+            }, 80);
+            return;
+          }
+        }
+        lastTextLen = txt.length;
+      }
+      if (tries >= 28) clearInterval(iv);
+    }, 140);
+  }
+
+  // Localiza y despliega la subsección exacta (ej. "7. CRÍTICA TEXTUAL" o "6. LECCIONES:") dentro de un libro
+  function openBookSubsectionAndHighlight(bookEl, subTitle, term) {
+    if (!bookEl) return;
+    clearDestHighlights(bookEl);
+
+    var targetHeading = null;
+    var normSub = normalizeTxt(subTitle);
+
+    if (normSub) {
+      var headings = bookEl.querySelectorAll('h2.sec-heading, h2, h3, h4, summary');
+      for (var i = 0; i < headings.length; i++) {
+        var ht = normalizeTxt(headings[i].textContent);
+        if (!ht) continue;
+        if (ht === normSub || ht.indexOf(normSub) !== -1 || normSub.indexOf(ht) !== -1) {
+          targetHeading = headings[i];
+          break;
+        }
+      }
+      // Si la app tiene botones/pestañas de navegación de subsecciones dentro del libro, pulsar el botón correspondiente
+      var subBtns = bookEl.querySelectorAll('button, a[data-sub], .sub-nav-btn, .book-sub-btn, .toc-sub-btn');
+      for (var b = 0; b < subBtns.length; b++) {
+        var bt = normalizeTxt(subBtns[b].textContent);
+        if (bt && (bt === normSub || bt.indexOf(normSub) !== -1 || normSub.indexOf(bt) !== -1)) {
+          try { subBtns[b].click(); } catch (e) {}
+          break;
+        }
+      }
+    }
+
+    if (targetHeading) {
+      // 1. Si está dentro de un <details>, abrirlo
+      var det = targetHeading.closest('details');
+      if (det) det.open = true;
+
+      // 2. Si el encabezado actúa como acordeón colapsado, hacer clic para desplegarlo
+      var nextEl = targetHeading.nextElementSibling;
+      var isCollapsed =
+        targetHeading.getAttribute('aria-expanded') === 'false' ||
+        targetHeading.classList.contains('collapsed') ||
+        targetHeading.classList.contains('is-collapsed') ||
+        (targetHeading.parentElement && (
+          targetHeading.parentElement.classList.contains('collapsed') ||
+          targetHeading.parentElement.classList.contains('is-collapsed')
+        )) ||
+        (nextEl && (
+          nextEl.style.display === 'none' ||
+          nextEl.classList.contains('collapsed') ||
+          window.getComputedStyle(nextEl).display === 'none'
+        ));
+
+      if (isCollapsed) {
+        try { targetHeading.click(); } catch (e) {}
+      }
+
+      // 3. Reunir los nodos que pertenecen exclusivamente a esta subsección (hasta el siguiente h2)
+      var subNodes = [];
+      if (det) {
+        subNodes.push(det);
+      } else {
+        var cur = targetHeading.nextElementSibling;
+        // Si el acordeón envolvió el contenido en un único contenedor hermano, usarlo
+        if (cur && cur.matches && cur.matches('.sec-body, .accordion-body, .sec-content, .collapsible-body, div')) {
+          if (cur.style.display === 'none') cur.style.display = 'block';
+          subNodes.push(cur);
+        } else {
+          while (cur && !cur.matches('h2.sec-heading, h2')) {
+            if (cur.style && cur.style.display === 'none') cur.style.display = '';
+            subNodes.push(cur);
+            cur = cur.nextElementSibling;
+          }
+        }
+      }
+
+      setTimeout(function() {
+        var hit = subNodes.length ? highlightNodesList(subNodes, term) : null;
+        if (!hit) hit = highlightInElement(bookEl, term);
+        if (hit) {
+          hit.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        } else {
+          targetHeading.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      }, 150);
+    } else {
+      setTimeout(function() {
+        var hit = highlightInElement(bookEl, term);
+        if (hit) hit.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }, 150);
+    }
   }
 
   function getDb() {
@@ -31719,7 +31914,7 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
       mod.id = 'ms-catalog-modal';
       mod.innerHTML =
         '<div class="ms-hdr">' +
-          '<div><div class="ms-hdr-title">📜 Catálogo de Manuscritos Bíblicos <span style="font-size:11px;opacity:0.8;">v3</span></div>' +
+          '<div><div class="ms-hdr-title">📜 Catálogo de Manuscritos Bíblicos <span style="font-size:11px;opacity:0.8;">v4</span></div>' +
           '<div class="ms-hdr-sub" id="ms-stats">Cargando catálogo...</div></div>' +
           '<button type="button" class="ms-btn-ghost" id="ms-close-btn">← Volver</button>' +
         '</div>' +
@@ -31836,6 +32031,7 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
     var nav = ref.nav;
     var q = ref.q || '';
 
+    // 1. Perspicacia
     if (nav.t === 'it') {
       var a = document.createElement('a');
       a.className = 'jw-persp';
@@ -31849,35 +32045,45 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
         a.click();
         a.remove();
       }
+      highlightWhenReady('#verse-bubble', q);
       return;
     }
 
+    // 2. Zona de Estudio
     if (nav.t === 'sz') {
       var fnSz = (typeof window.openStudyArticle === 'function') ? window.openStudyArticle : null;
       if (fnSz) {
         var sb = document.querySelector('.sidebar.open, #sidebar.open');
         if (sb) sb.classList.remove('open');
         fnSz(nav.bookId, nav.tocIdx || 0, q, false);
+        highlightWhenReady('#zona-estudio-sheet-body, #zona-estudio-reader', q);
       }
       return;
     }
 
+    // 3. Wallace (Gramática Griega)
     if (nav.t === 'wallace') {
       if (typeof openWallaceBubbleAt === 'function') openWallaceBubbleAt(null, nav.page || 1, q);
       else if (typeof window.openWallaceBubble === 'function') window.openWallaceBubble(nav.page || 1, q);
+      highlightWhenReady('#verse-bubble', q);
       return;
     }
 
+    // 4. Duff (Griego del NT)
     if (nav.t === 'duff' && typeof openDuffBubble === 'function') {
       openDuffBubble(null, nav.page || 1, false);
+      highlightWhenReady('#verse-bubble', q);
       return;
     }
 
+    // 5. Obras Teológicas
     if (nav.t === 'theo' && typeof window.openTheoBookBubble === 'function') {
       window.openTheoBookBubble(nav.key, nav.ref || '');
+      highlightWhenReady('#verse-bubble', q);
       return;
     }
 
+    // 6. Análisis Bíblico (abriendo la subsección exacta: Crítica Textual, Lecciones, etc.), Temas Teológicos y Puntos Sobresalientes
     if (nav.t === 'sec') {
       var bc = document.getElementById('book-content');
       if (bc) bc.classList.remove('is-study-zone-mode');
@@ -31889,13 +32095,13 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
           el.scrollIntoView({ behavior: 'smooth', block: 'start' });
         }
         setTimeout(function() {
-          var hit = highlightInElement(el, q);
-          if (hit) hit.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          openBookSubsectionAndHighlight(el, nav.sub || '', q);
         }, 120);
       }
       return;
     }
 
+    // 7. Diccionario Teológico de Kittel
     if (nav.t === 'kittel' && window.__KITTEL_GRK_DB__ && window.__KITTEL_GRK_DB__.entries[nav.id]) {
       var btnK = document.createElement('button');
       btnK.setAttribute('data-kittel-open-id', String(nav.id));
@@ -31903,9 +32109,11 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
       document.body.appendChild(btnK);
       btnK.click();
       btnK.remove();
+      highlightWhenReady('#kittel-entry-body', q);
       return;
     }
 
+    // 8. Diccionario de Hebreo Bíblico — Moisés Chávez
     if (nav.t === 'chavez' && nav.strong) {
       var btnC = document.createElement('button');
       btnC.setAttribute('data-chavez-open-code', String(nav.strong));
@@ -31913,6 +32121,7 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
       document.body.appendChild(btnC);
       btnC.click();
       btnC.remove();
+      highlightWhenReady('#chavez-entry-body', q);
     }
   }
 
