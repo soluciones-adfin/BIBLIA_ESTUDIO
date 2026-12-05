@@ -20172,6 +20172,7 @@ function buildTheologyHtml(db, vk, filterSrc, qText) {
     setTimeout(function() { el.classList.remove('ps-study-flash'); }, 4500);
   }
 
+  window.__syncBubbleBack = syncBackButton;
   function syncBackButton() {
     if (typeof refreshStudyPanel === 'function') refreshStudyPanel();
     if (navStack.length > 0) {
@@ -29040,6 +29041,13 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
       cursor: pointer;
     }
   }
+    #vb-back, .vb-back-btn {
+    position: relative !important;
+    z-index: 30 !important;
+    pointer-events: auto !important;
+    touch-action: manipulation !important;
+    cursor: pointer !important;
+  }
   .swi-load-more-wrap {
     text-align: center;
     padding: 14px;
@@ -29379,7 +29387,11 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
       lastStudyContext = null;
       window.scrollTo({ top: ctx.scrollY || 0, behavior: 'auto' });
       if (ctx.wasBubbleOpen && bubble) {
+        bubble.classList.remove('swi-suspended');
         bubble.classList.add('open');
+        if (typeof window.__syncBubbleBack === 'function') {
+          window.__syncBubbleBack();
+        }
       }
     }
   }
@@ -29706,8 +29718,73 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
       ev.preventDefault();
       ev.stopPropagation();
       closeStrongWordIndexView();
+      return;
+    }
+
+    // Detección en móvil (<= 1080px) al pulsar "Análisis" o enlaces hacia secciones de análisis
+    if (window.innerWidth <= 1080) {
+      var clickedEl = ev.target && ev.target.closest ? ev.target.closest('a, button') : null;
+      if (clickedEl && clickedEl.id !== 'mobile-sidebar-return-fab' && clickedEl.id !== 'swi-mob-sidebar-btn' && clickedEl.id !== 'vb-back') {
+        var txt = (clickedEl.textContent || '').trim().toLowerCase();
+        var href = (clickedEl.getAttribute('href') || '').toLowerCase();
+        var isInSidebar = !!clickedEl.closest('#sidebar, .sidebar, #sb-panel-book, #sb-list');
+        var isInBubbleNav = !!clickedEl.closest('#verse-bubble');
+        var isAnalisisTrigger = (
+          txt === 'análisis' ||
+          txt === 'analisis' ||
+          txt.indexOf('análisis') === 0 ||
+          txt.indexOf('analisis') === 0 ||
+          href.indexOf('#teo-') === 0 ||
+          href.indexOf('analisis') !== -1 ||
+          href.indexOf('análisis') !== -1
+        );
+
+        if (isAnalisisTrigger && (isInSidebar || isInBubbleNav)) {
+          var activeSwi = document.getElementById('strong-word-index-view');
+          if (activeSwi) closeStrongWordIndexView();
+
+          if (typeof window.__setSidebarOpen === 'function') {
+            setTimeout(function() { window.__setSidebarOpen(false); }, 20);
+          }
+
+          var bbl = document.getElementById('verse-bubble');
+          var bubbleWasOpen = !!(bbl && bbl.classList.contains('open') && !bbl.classList.contains('swi-suspended'));
+          if (bubbleWasOpen && isInBubbleNav) {
+            bbl.classList.add('swi-suspended');
+          }
+
+          var fab = document.getElementById('mobile-sidebar-return-fab');
+          if (!fab) {
+            showMobileSidebarFab(true);
+            fab = document.getElementById('mobile-sidebar-return-fab');
+          }
+          if (fab) {
+            fab.innerHTML = (bubbleWasOpen && isInBubbleNav) ? '← Volver al panel' : '☰ Panel lateral';
+            fab.setAttribute('data-return-bubble', (bubbleWasOpen && isInBubbleNav) ? '1' : '0');
+            fab.classList.add('is-visible');
+          }
+        }
+      }
     }
   });
+
+  // Retorno desde el botón flotante móvil hacia la burbuja suspendida o hacia el panel lateral
+  document.addEventListener('click', function(ev) {
+    var fabBtn = ev.target && ev.target.closest ? ev.target.closest('#mobile-sidebar-return-fab') : null;
+    if (!fabBtn) return;
+    if (fabBtn.getAttribute('data-return-bubble') === '1') {
+      ev.preventDefault();
+      ev.stopImmediatePropagation();
+      fabBtn.classList.remove('is-visible');
+      fabBtn.removeAttribute('data-return-bubble');
+      var bbl = document.getElementById('verse-bubble');
+      if (bbl) {
+        bbl.classList.remove('swi-suspended');
+        bbl.classList.add('open');
+        if (typeof window.__syncBubbleBack === 'function') window.__syncBubbleBack();
+      }
+    }
+  }, true);
 })();
 </script>
 <!-- STRONG_WORD_INDEX_END -->
