@@ -28068,94 +28068,206 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
     background: #DBEAFE;
     border-color: #3B82F6;
   }
-  body.sz-reading-mode .sz-reading-toggle-btn {
+
+  /* Visor de pantalla completa real para Modo Lectura */
+  #sz-fullscreen-reader {
+    --sz-fs-size: 20px;
+    display: none;
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: 99999;
+    background: #FCFBF7;
+    color: #1C1917;
+    flex-direction: column;
+    overflow: hidden;
+    font-family: Georgia, "Times New Roman", serif;
+  }
+  #sz-fullscreen-reader.is-open {
+    display: flex;
+  }
+
+  .sz-fs-topbar {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 28px;
     background: #143F85;
     color: #FFFFFF;
-    border-color: #143F85;
+    border-bottom: 2px solid #D97706;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
   }
-  body.sz-reading-mode .sz-reading-toggle-btn:hover {
-    background: #0F2E63;
+  .sz-fs-title {
+    font-size: 14px;
+    font-weight: 800;
+    letter-spacing: 0.2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    flex: 1;
+    min-width: 0;
+  }
+  .sz-fs-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  .sz-fs-btn {
+    background: rgba(255, 255, 255, 0.14);
+    color: #FFFFFF;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    border-radius: 7px;
+    padding: 5px 11px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.14s ease;
+  }
+  .sz-fs-btn:hover {
+    background: rgba(255, 255, 255, 0.26);
+  }
+  .sz-fs-btn-exit {
+    background: #FACC15;
+    color: #0F172A;
+    border-color: #EAB308;
+    font-weight: 800;
+  }
+  .sz-fs-btn-exit:hover {
+    background: #FDE047;
   }
 
-  /* Ocultar barra lateral izquierda en Modo Lectura */
-  body.sz-reading-mode .sz-sidebar-hidden {
-    display: none !important;
+  .sz-fs-body {
+    flex: 1;
+    overflow-y: auto;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 28px 48px 64px 48px;
+    font-size: var(--sz-fs-size) !important;
+    line-height: 1.85 !important;
+    color: #1C1917;
   }
-
-  /* Expandir y centrar el área de lectura */
-  body.sz-reading-mode .sz-main-expanded {
-    margin-left: 0 !important;
-    width: 100% !important;
+  .sz-fs-body * {
     max-width: 100% !important;
-    background: #F4F1EA !important;
   }
-
-  body.sz-reading-mode #zona-estudio-sheet-body,
-  body.sz-reading-mode .sz-reader-surface {
-    max-width: 820px !important;
-    margin: 0 auto !important;
-    background: #FCFBF7 !important;
-    padding: 24px 32px !important;
-    border-radius: 12px !important;
-    box-shadow: 0 4px 20px rgba(15, 23, 42, 0.07) !important;
-    font-size: 18.5px !important;
+  /* Escalar todo el cuerpo del texto aunque tenga font-size en línea */
+  .sz-fs-body p,
+  .sz-fs-body div,
+  .sz-fs-body span,
+  .sz-fs-body li,
+  .sz-fs-body blockquote,
+  .sz-fs-body a {
+    font-size: var(--sz-fs-size) !important;
     line-height: 1.85 !important;
-    color: #1C1917 !important;
   }
-
-  body.sz-reading-mode #zona-estudio-sheet-body p,
-  body.sz-reading-mode .sz-reader-surface p {
-    font-size: 18.5px !important;
-    line-height: 1.85 !important;
-    margin-bottom: 1.15em !important;
+  /* Mantener encabezado del artículo y etiquetas de página proporcionados */
+  .sz-fs-body h1,
+  .sz-fs-body h2,
+  .sz-fs-body h3,
+  .sz-fs-body [style*="background:#143f85"],
+  .sz-fs-body [style*="background: #143f85"],
+  .sz-fs-body [style*="background:#143f85"] *,
+  .sz-fs-body [style*="background: #143f85"] * {
+    font-size: calc(var(--sz-fs-size) * 1.1) !important;
+    line-height: 1.4 !important;
+  }
+  .sz-fs-body .rsvp-trigger-bar,
+  .sz-fs-body .sz-reading-toggle-btn {
+    display: none !important;
   }
 </style>
 
+<div id="sz-fullscreen-reader" role="dialog" aria-modal="true" aria-label="Modo lectura pantalla completa">
+  <div class="sz-fs-topbar">
+    <div class="sz-fs-title" id="sz-fs-title">Modo lectura</div>
+    <div class="sz-fs-actions">
+      <button type="button" class="sz-fs-btn" id="sz-fs-font-dec" title="Reducir tamaño de letra">A−</button>
+      <button type="button" class="sz-fs-btn" id="sz-fs-font-inc" title="Aumentar tamaño de letra">A+</button>
+      <button type="button" class="sz-fs-btn" id="sz-fs-native-btn" title="Pantalla completa del navegador (F11)">⛶ Pantalla completa</button>
+      <button type="button" class="sz-fs-btn sz-fs-btn-exit" id="sz-fs-exit-btn" title="Salir del modo lectura (Esc)">✕ Salir modo lectura</button>
+    </div>
+  </div>
+  <div class="sz-fs-body" id="sz-fs-body"></div>
+</div>
+
 <script>
 (function() {
-  var sidebarEl = null;
-  var mainEl = null;
+  var currentFontPx = 20;
 
-  function resolveLayoutElements() {
-    var drawer = document.getElementById('sz-books-drawer');
-    if (drawer && !sidebarEl) {
-      var cur = drawer.parentElement;
-      while (cur && cur !== document.body) {
-        var st = window.getComputedStyle(cur);
-        if (cur.tagName === 'ASIDE' || cur.tagName === 'NAV' ||
-            (parseInt(st.width, 10) > 180 && parseInt(st.width, 10) < 420 && cur.nextElementSibling)) {
-          sidebarEl = cur;
-          mainEl = cur.nextElementSibling;
-          break;
-        }
-        cur = cur.parentElement;
+  function applyReaderFontSize() {
+    var overlay = document.getElementById('sz-fullscreen-reader');
+    if (overlay) {
+      overlay.style.setProperty('--sz-fs-size', currentFontPx + 'px');
+    }
+  }
+
+  function findArticleContainer(fromBtn) {
+    var root = document.getElementById('zona-estudio-sheet-body');
+    if (root) {
+      var bar = fromBtn ? fromBtn.closest('.rsvp-trigger-bar') : root.querySelector('.rsvp-trigger-bar');
+      if (bar && bar.nextElementSibling) {
+        return bar.nextElementSibling;
       }
+      return root;
     }
+    var barFallback = fromBtn ? fromBtn.closest('.rsvp-trigger-bar') : null;
+    if (barFallback && barFallback.nextElementSibling) return barFallback.nextElementSibling;
+    return barFallback ? barFallback.parentElement : null;
   }
 
-  function updateButtonLabels() {
-    var active = document.body.classList.contains('sz-reading-mode');
-    var btns = document.querySelectorAll('.sz-reading-toggle-btn');
-    for (var i = 0; i < btns.length; i++) {
-      btns[i].innerHTML = active ? '✕ Salir modo lectura' : '📖 Modo lectura';
-      btns[i].title = active ? 'Restaurar vista normal con barra lateral (Esc)' : 'Ocultar barra lateral y centrar texto para lectura cómoda';
+  function extractArticleTitle(articleEl) {
+    if (!articleEl) return 'Zona de Estudio — Modo lectura';
+    var hdr = articleEl.querySelector('h1, h2, h3, [style*="background:#143f85"], [style*="background: #143f85"]');
+    if (hdr && hdr.textContent.trim()) {
+      return hdr.textContent.replace(/\s+/g, ' ').trim();
     }
+    var sheetTitle = document.querySelector('#zona-estudio-sheet-body h1, #zona-estudio-sheet-body h2');
+    if (sheetTitle && sheetTitle.textContent.trim()) {
+      return sheetTitle.textContent.replace(/\s+/g, ' ').trim();
+    }
+    return 'Zona de Estudio — Modo lectura';
   }
 
-  function setReadingMode(enable) {
-    resolveLayoutElements();
-    document.body.classList.toggle('sz-reading-mode', !!enable);
-    if (sidebarEl) sidebarEl.classList.toggle('sz-sidebar-hidden', !!enable);
-    if (mainEl) mainEl.classList.toggle('sz-main-expanded', !!enable);
-    updateButtonLabels();
+  function openFullScreenReader(triggerBtn) {
+    var overlay = document.getElementById('sz-fullscreen-reader');
+    var fsBody = document.getElementById('sz-fs-body');
+    var fsTitle = document.getElementById('sz-fs-title');
+    if (!overlay || !fsBody) return;
+
+    var sourceEl = findArticleContainer(triggerBtn);
+    if (!sourceEl) return;
+
+    var clone = sourceEl.cloneNode(true);
+    var removeEls = clone.querySelectorAll('.rsvp-trigger-bar, .sz-reading-toggle-btn');
+    for (var i = 0; i < removeEls.length; i++) removeEls[i].remove();
+
+    fsTitle.textContent = extractArticleTitle(clone);
+    fsBody.innerHTML = '';
+    fsBody.appendChild(clone);
+    applyReaderFontSize();
+    fsBody.scrollTop = 0;
+
+    overlay.classList.add('is-open');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeFullScreenReader() {
+    var overlay = document.getElementById('sz-fullscreen-reader');
+    if (!overlay) return;
+    overlay.classList.remove('is-open');
+    document.body.style.overflow = '';
+    if (document.fullscreenElement && document.exitFullscreen) {
+      document.exitFullscreen().catch(function() {});
+    }
   }
 
   function injectReadingModeButtons() {
-    // Buscar las barras RSVP dentro de Zona de Estudio
     var szRoot = document.getElementById('zona-estudio-sheet-body') || document;
     var bars = szRoot.querySelectorAll('.rsvp-trigger-bar');
 
-    // Si aún no está dentro de #zona-estudio-sheet-body, detectar por la cabecera azul con "← Volver a la Biblia"
     if (!bars.length) {
       var allBtns = document.querySelectorAll('button');
       for (var b = 0; b < allBtns.length; b++) {
@@ -28175,34 +28287,55 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
       var readBtn = document.createElement('button');
       readBtn.type = 'button';
       readBtn.className = 'sz-reading-toggle-btn';
-      readBtn.innerHTML = document.body.classList.contains('sz-reading-mode') ? '✕ Salir modo lectura' : '📖 Modo lectura';
+      readBtn.innerHTML = '📖 Modo lectura';
+      readBtn.title = 'Abrir artículo a pantalla completa';
 
-      readBtn.addEventListener('click', function(ev) {
-        ev.preventDefault();
-        ev.stopPropagation();
-        var isNow = !document.body.classList.contains('sz-reading-mode');
-        setReadingMode(isNow);
-      });
+      (function(btnRef) {
+        btnRef.addEventListener('click', function(ev) {
+          ev.preventDefault();
+          ev.stopPropagation();
+          openFullScreenReader(btnRef);
+        });
+      })(readBtn);
 
       bar.insertBefore(readBtn, bar.firstChild);
-
-      // Marcar el contenedor de texto hermano para aplicar estilos de lectura
-      var contentBox = bar.parentElement;
-      if (contentBox) contentBox.classList.add('sz-reader-surface');
     }
   }
 
-  // Salir del modo lectura al presionar Escape o volver a la Biblia
-  document.addEventListener('keydown', function(ev) {
-    if (ev.key === 'Escape' && document.body.classList.contains('sz-reading-mode')) {
-      setReadingMode(false);
+  document.addEventListener('click', function(ev) {
+    var t = ev.target;
+    if (!t) return;
+    if (t.id === 'sz-fs-exit-btn' || (t.closest && t.closest('#sz-fs-exit-btn'))) {
+      ev.preventDefault();
+      closeFullScreenReader();
+      return;
+    }
+    if (t.id === 'sz-fs-font-inc' || (t.closest && t.closest('#sz-fs-font-inc'))) {
+      currentFontPx = Math.min(34, currentFontPx + 2);
+      applyReaderFontSize();
+      return;
+    }
+    if (t.id === 'sz-fs-font-dec' || (t.closest && t.closest('#sz-fs-font-dec'))) {
+      currentFontPx = Math.max(14, currentFontPx - 2);
+      applyReaderFontSize();
+      return;
+    }
+    if (t.id === 'sz-fs-native-btn' || (t.closest && t.closest('#sz-fs-native-btn'))) {
+      var ov = document.getElementById('sz-fullscreen-reader');
+      if (!document.fullscreenElement && ov && ov.requestFullscreen) {
+        ov.requestFullscreen().catch(function() {});
+      } else if (document.fullscreenElement && document.exitFullscreen) {
+        document.exitFullscreen().catch(function() {});
+      }
     }
   });
 
-  document.addEventListener('click', function(ev) {
-    var btn = ev.target && ev.target.closest ? ev.target.closest('button, a') : null;
-    if (btn && (btn.textContent || '').indexOf('Volver a la Biblia') !== -1) {
-      setReadingMode(false);
+  document.addEventListener('keydown', function(ev) {
+    if (ev.key === 'Escape') {
+      var ov = document.getElementById('sz-fullscreen-reader');
+      if (ov && ov.classList.contains('is-open')) {
+        closeFullScreenReader();
+      }
     }
   });
 
