@@ -20590,6 +20590,9 @@ function syncBackButton() {
     if (typeof window.__hydrateStrongIndexTrigger === 'function') {
       window.__hydrateStrongIndexTrigger(code);
     }
+    if (typeof window.__appendChavezStrongButton === 'function') {
+      window.__appendChavezStrongButton(code, vbBody);
+    }
     vbBody.scrollTop = (restoreScrollTop !== undefined && restoreScrollTop !== null) ? restoreScrollTop : 0;
     currentPlainCopyText = copyLines.join('\n');
     resetCopyBtn();
@@ -21492,7 +21495,7 @@ window.__getOverlayStackDepth = function() {
 function closeBubble() {
     /* SWI_MOBILE_SUSPEND_GUARD */
     var _swiBblGuard = document.getElementById('verse-bubble');
-    if (window.innerWidth <= 1080 && _swiBblGuard && _swiBblGuard.classList.contains('swi-suspended')) return;
+    if (_swiBblGuard && _swiBblGuard.classList.contains('swi-suspended')) return;
 
     if (!bubble.classList.contains('open')) return;
     if (overlayBubbleStack.length > 0) {
@@ -28745,6 +28748,20 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
   }
 
   /* Vista central del Índice Exhaustivo de Palabras en #book-content */
+  /* SWI_OVERRIDE_MODES_CSS */
+  body.swi-active #book-content > section:not(#strong-word-index-view),
+  body.swi-active.modo-analisis-libro-unico #book-content > section:not(#strong-word-index-view),
+  body.swi-active #book-content.is-study-zone-mode > section:not(#strong-word-index-view) {
+    display: none !important;
+  }
+  body.swi-active #book-content > #strong-word-index-view,
+  body.swi-active.modo-analisis-libro-unico #book-content > #strong-word-index-view,
+  body.swi-active #book-content.is-study-zone-mode > #strong-word-index-view {
+    display: block !important;
+  }
+  body.swi-active #mobile-sidebar-return-fab {
+    display: none !important;
+  }
   #strong-word-index-view {
     max-width: 1040px;
     margin: 18px auto 48px auto;
@@ -29381,6 +29398,7 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
   function closeStrongWordIndexView() {
     var view = document.getElementById('strong-word-index-view');
     if (view) view.remove();
+    document.body.classList.remove('swi-active');
 
     var bookContent = document.getElementById('book-content');
     if (bookContent) {
@@ -29462,6 +29480,7 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
       var verses = data.verses;
       var NWT_DB = window.__NWT_ES__ || {};
 
+      document.body.classList.add('swi-active');
       var kids = bookContent.children;
       for (var i = 0; i < kids.length; i++) {
         if (kids[i].id === 'strong-word-index-view') continue;
@@ -29669,6 +29688,7 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
       var activeSwi = document.getElementById('strong-word-index-view');
       if (activeSwi) {
         activeSwi.remove();
+        document.body.classList.remove('swi-active');
         var bc = document.getElementById('book-content');
         if (bc) {
           var hk = bc.querySelectorAll('[data-swi-hidden="1"]');
@@ -29845,6 +29865,721 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
 })();
 </script>
 <!-- STRONG_WORD_INDEX_END -->
+
+<!-- === MÓDULO DICCIONARIO DE HEBREO BÍBLICO — MOISÉS CHÁVEZ === -->
+<script src="chavez_hebreo_db.js" defer></script>
+<style id="chavez-dict-styles">
+  .chavez-strong-card {
+    margin-top: 12px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #f8fafc 0%, #eff6ff 100%);
+    border: 1px solid #bfdbfe;
+  }
+  .chavez-strong-meta {
+    font-size: 12px;
+    color: #334155;
+    margin-bottom: 8px;
+  }
+  .chavez-strong-btn {
+    width: 100%;
+    padding: 9px 12px;
+    border: none;
+    border-radius: 8px;
+    background: #1e3a8a;
+    color: #ffffff;
+    font-weight: 700;
+    font-size: 13px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+  .chavez-strong-btn:hover { background: #1d4ed8; }
+
+  #chavez-entry-modal, #chavez-full-modal, #chavez-reading-modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 99990;
+    background: rgba(15, 23, 42, 0.62);
+    align-items: center;
+    justify-content: center;
+    padding: 14px;
+    box-sizing: border-box;
+  }
+  #chavez-full-modal { z-index: 99992; padding: 0; background: #f8fafc; }
+  #chavez-reading-modal { z-index: 99998; padding: 0; background: #FCFBF7; color: #1C1917; font-family: Georgia, "Times New Roman", serif; }
+  #chavez-entry-modal.is-open, #chavez-full-modal.is-open, #chavez-reading-modal.is-open { display: flex; }
+
+  .chavez-box {
+    width: min(680px, 100%);
+    max-height: 88vh;
+    background: #ffffff;
+    border-radius: 14px;
+    box-shadow: 0 20px 50px rgba(15, 23, 42, 0.35);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .chavez-hdr {
+    background: linear-gradient(135deg, #1e293b 0%, #1e3a8a 100%);
+    color: #ffffff;
+    padding: 12px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+  .chavez-hdr-title { font-weight: 800; font-size: 15px; line-height: 1.25; }
+  .chavez-hdr-sub { font-size: 11.5px; color: #cbd5e1; margin-top: 2px; }
+  .chavez-btn-ghost {
+    background: rgba(255,255,255,0.14);
+    color: #fff;
+    border: 1px solid rgba(255,255,255,0.28);
+    border-radius: 7px;
+    padding: 6px 10px;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .chavez-btn-ghost:hover { background: rgba(255,255,255,0.26); }
+
+  .chavez-body {
+    padding: 16px;
+    overflow-y: auto;
+    font-size: 15px;
+    line-height: 1.65;
+    color: #0f172a;
+  }
+  .chavez-entry-card {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 14px;
+    margin-bottom: 12px;
+  }
+  .chavez-entry-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .chavez-lemma {
+    font-size: 22px;
+    font-weight: 800;
+    color: #1e3a8a;
+    direction: rtl;
+  }
+  .chavez-badge {
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 6px;
+    background: #dbeafe;
+    color: #1e40af;
+  }
+  .chavez-badge-ar { background: #fef3c7; color: #92400e; }
+  .chavez-bhs-note {
+    font-size: 12px;
+    color: #64748b;
+    background: #f1f5f9;
+    padding: 1px 5px;
+    border-radius: 4px;
+  }
+  .chavez-footer {
+    padding: 12px 14px;
+    border-top: 1px solid #e2e8f0;
+    background: #f8fafc;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: space-between;
+    align-items: center;
+    flex-shrink: 0;
+  }
+
+  /* Diccionario completo */
+  .chavez-full-shell {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+  }
+  .chavez-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 10px 14px;
+    background: #ffffff;
+    border-bottom: 1px solid #e2e8f0;
+    align-items: center;
+    flex-shrink: 0;
+  }
+  .chavez-search {
+    flex: 1 1 220px;
+    padding: 8px 11px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 14px;
+  }
+  .chavez-tool-btn {
+    padding: 7px 11px;
+    border-radius: 8px;
+    border: 1px solid #cbd5e1;
+    background: #eff6ff;
+    color: #1e3a8a;
+    font-weight: 700;
+    font-size: 12.5px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .chavez-tool-btn:hover { background: #dbeafe; }
+  .chavez-tool-btn.is-active { background: #1d4ed8; color: #ffffff; border-color: #1d4ed8; }
+
+  .chavez-letters {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    gap: 4px;
+    padding: 6px 14px;
+    background: #f1f5f9;
+    border-bottom: 1px solid #e2e8f0;
+    flex-shrink: 0;
+  }
+  .chavez-letter-btn {
+    padding: 4px 9px;
+    border-radius: 6px;
+    border: 1px solid #cbd5e1;
+    background: #ffffff;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .chavez-letter-btn.is-active { background: #1e3a8a; color: #ffffff; border-color: #1e3a8a; }
+
+  .chavez-list-wrap {
+    flex: 1;
+    overflow-y: auto;
+    padding: 14px;
+    max-width: 960px;
+    width: 100%;
+    margin: 0 auto;
+    box-sizing: border-box;
+  }
+  .chavez-load-more {
+    display: block;
+    margin: 12px auto 24px;
+    padding: 9px 18px;
+    border-radius: 8px;
+    border: 1px solid #1e3a8a;
+    background: #ffffff;
+    color: #1e3a8a;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  /* Modo Lectura */
+  .chavez-read-shell {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+  }
+  .chavez-read-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 10px 16px;
+    border-bottom: 1px solid #e7e5e4;
+    background: #f5f5f4;
+    font-family: system-ui, -apple-system, sans-serif;
+  }
+  .chavez-read-content {
+    flex: 1;
+    overflow-y: auto;
+    max-width: 780px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 28px 20px 60px;
+    box-sizing: border-box;
+    font-size: var(--chavez-read-size, 20px);
+    line-height: 1.8;
+  }
+</style>
+
+<script id="chavez-dict-module">
+(function() {
+  var HEB_LETTERS = ['Todas','א','ב','ג','ד','ה','ו','ז','ח','ט','י','כ','ל','מ','נ','ס','ע','פ','צ','ק','ר','ש','ת'];
+  var state = {
+    query: '',
+    letter: 'Todas',
+    limit: 60,
+    filtered: [],
+    currentCode: '',
+    ttsSpeaking: false,
+    readSize: 20
+  };
+
+  function esc(s) {
+    return String(s || '').replace(/&/g,'&').replace(/</g,'<').replace(/>/g,'>').replace(/"/g,'"');
+  }
+
+  function formatBodyHtml(body) {
+    var safe = esc(body || '');
+    safe = safe.replace(/\[BHS ([^\]]+)\]/g, '<span class="chavez-bhs-note" title="Numeración hebrea BHS (cita principal adaptada a Biblia de Estudio TNM)">[BHS $1]</span>');
+    return safe;
+  }
+
+  function getDb() {
+    return window.__CHAVEZ_HEB_DB__ || null;
+  }
+
+  function stripHebNiqqud(s) {
+    return String(s || '').replace(/[\u0591-\u05C7]/g, '');
+  }
+
+  function getEntriesForStrong(code) {
+    var db = getDb();
+    if (!db || !db.byStrong || !code) return [];
+    var norm = String(code).toUpperCase().trim();
+    var ids = db.byStrong[norm] || [];
+    return ids.map(function(i) { return db.entries[i]; }).filter(Boolean);
+  }
+
+  function ensureModals() {
+    if (!document.getElementById('chavez-entry-modal')) {
+      var m1 = document.createElement('div');
+      m1.id = 'chavez-entry-modal';
+      m1.innerHTML =
+        '<div class="chavez-box" role="dialog" aria-modal="true" aria-label="Diccionario de Moisés Chávez">' +
+          '<div class="chavez-hdr">' +
+            '<div><div class="chavez-hdr-title" id="chavez-entry-title">Diccionario de Hebreo — Moisés Chávez</div>' +
+            '<div class="chavez-hdr-sub">Citas adaptadas a la numeración de la Biblia de Estudio (TNM)</div></div>' +
+            '<button type="button" class="chavez-btn-ghost" id="chavez-entry-close">← Volver a Strong</button>' +
+          '</div>' +
+          '<div class="chavez-body" id="chavez-entry-body"></div>' +
+          '<div class="chavez-footer">' +
+            '<div style="display:flex;gap:6px;flex-wrap:wrap;">' +
+              '<button type="button" class="chavez-tool-btn" id="chavez-entry-rsvp">⚡ Lectura rápida</button>' +
+              '<button type="button" class="chavez-tool-btn" id="chavez-entry-tts">🔊 Audio</button>' +
+              '<button type="button" class="chavez-tool-btn" id="chavez-entry-read">📖 Modo Lectura</button>' +
+            '</div>' +
+            '<button type="button" class="chavez-strong-btn" style="width:auto;" id="chavez-open-full-btn">📚 Abrir Diccionario Completo</button>' +
+          '</div>' +
+        '</div>';
+      document.body.appendChild(m1);
+    }
+
+    if (!document.getElementById('chavez-full-modal')) {
+      var m2 = document.createElement('div');
+      m2.id = 'chavez-full-modal';
+      m2.innerHTML =
+        '<div class="chavez-full-shell" role="dialog" aria-modal="true" aria-label="Diccionario Completo de Moisés Chávez">' +
+          '<div class="chavez-hdr">' +
+            '<div><div class="chavez-hdr-title">📚 Diccionario de Hebreo Bíblico — Moisés Chávez</div>' +
+            '<div class="chavez-hdr-sub" id="chavez-full-stats">Cargando...</div></div>' +
+            '<button type="button" class="chavez-btn-ghost" id="chavez-full-close">← Volver</button>' +
+          '</div>' +
+          '<div class="chavez-toolbar">' +
+            '<input type="search" class="chavez-search" id="chavez-search-input" placeholder="Buscar por palabra en español, hebreo o Strong (ej. H319, padre, fin)..." />' +
+            '<button type="button" class="chavez-tool-btn" id="chavez-full-rsvp">⚡ Lectura rápida</button>' +
+            '<button type="button" class="chavez-tool-btn" id="chavez-full-tts">🔊 Audio</button>' +
+            '<button type="button" class="chavez-tool-btn" id="chavez-full-read">📖 Modo Lectura</button>' +
+          '</div>' +
+          '<div class="chavez-letters" id="chavez-letters-bar"></div>' +
+          '<div class="chavez-list-wrap" id="chavez-full-list"></div>' +
+        '</div>';
+      document.body.appendChild(m2);
+    }
+
+    if (!document.getElementById('chavez-reading-modal')) {
+      var m3 = document.createElement('div');
+      m3.id = 'chavez-reading-modal';
+      m3.innerHTML =
+        '<div class="chavez-read-shell">' +
+          '<div class="chavez-read-bar">' +
+            '<strong id="chavez-read-title">Modo Lectura — Moisés Chávez</strong>' +
+            '<div style="display:flex;gap:6px;align-items:center;">' +
+              '<button type="button" class="chavez-tool-btn" id="chavez-read-dec">A-</button>' +
+              '<button type="button" class="chavez-tool-btn" id="chavez-read-inc">A+</button>' +
+              '<button type="button" class="chavez-tool-btn" id="chavez-read-tts">🔊 Audio</button>' +
+              '<button type="button" class="chavez-tool-btn" id="chavez-read-close">✕ Cerrar</button>' +
+            '</div>' +
+          '</div>' +
+          '<div class="chavez-read-content" id="chavez-read-content"></div>' +
+        '</div>';
+      document.body.appendChild(m3);
+    }
+  }
+
+  function stopTts() {
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
+    }
+    state.ttsSpeaking = false;
+    ['chavez-entry-tts', 'chavez-full-tts', 'chavez-read-tts'].forEach(function(id) {
+      var b = document.getElementById(id);
+      if (b) { b.classList.remove('is-active'); b.textContent = '🔊 Audio'; }
+    });
+  }
+
+  function toggleTts(text, btnId) {
+    if (!('speechSynthesis' in window)) {
+      alert('Tu navegador no soporta síntesis de voz.');
+      return;
+    }
+    if (state.ttsSpeaking) {
+      stopTts();
+      return;
+    }
+    var clean = String(text || '').replace(/\s+/g, ' ').trim();
+    if (!clean) return;
+    stopTts();
+    var utt = new SpeechSynthesisUtterance(clean.slice(0, 12000));
+    utt.lang = 'es-ES';
+    utt.rate = 1.0;
+    utt.onend = stopTts;
+    utt.onerror = stopTts;
+    state.ttsSpeaking = true;
+    var b = document.getElementById(btnId);
+    if (b) { b.classList.add('is-active'); b.textContent = '⏹ Detener'; }
+    window.speechSynthesis.speak(utt);
+  }
+
+  function openReadingMode(title, htmlContent, plainText) {
+    ensureModals();
+    var m = document.getElementById('chavez-reading-modal');
+    var t = document.getElementById('chavez-read-title');
+    var c = document.getElementById('chavez-read-content');
+    t.textContent = title || 'Modo Lectura — Diccionario Moisés Chávez';
+    c.innerHTML = htmlContent;
+    c.setAttribute('data-plain', plainText || '');
+    c.style.setProperty('--chavez-read-size', state.readSize + 'px');
+    m.classList.add('is-open');
+  }
+
+  function renderEntryCardHtml(ent) {
+    var badges = '';
+    if (ent.strong) badges += '<span class="chavez-badge">Strong ' + esc(ent.strong) + '</span>';
+    if (ent.ar) badges += '<span class="chavez-badge chavez-badge-ar">Arameo</span>';
+    if (ent.page) badges += '<span class="chavez-badge" style="background:#f1f5f9;color:#475569;">Pág. ' + esc(ent.page) + '</span>';
+    return (
+      '<article class="chavez-entry-card">' +
+        '<div class="chavez-entry-head">' +
+          '<span class="chavez-lemma">' + esc(ent.lemma) + '</span>' + badges +
+        '</div>' +
+        '<div>' + formatBodyHtml(ent.body) + '</div>' +
+      '</article>'
+    );
+  }
+
+  function getVisibleEntriesPlain(list) {
+    return list.map(function(e) {
+      return (e.strong ? 'Strong ' + e.strong + '. ' : '') + (e.body || '');
+    }).join('\n\n');
+  }
+
+  function openChavezEntryModal(code) {
+    ensureModals();
+    stopTts();
+    state.currentCode = code;
+    var entries = getEntriesForStrong(code);
+    var m = document.getElementById('chavez-entry-modal');
+    var title = document.getElementById('chavez-entry-title');
+    var body = document.getElementById('chavez-entry-body');
+    title.textContent = 'Diccionario de Moisés Chávez — ' + code;
+    if (!entries.length) {
+      body.innerHTML = '<p>No se encontró una entrada numerada directamente para <strong>' + esc(code) + '</strong>. Puedes buscarla en el Diccionario Completo.</p>';
+    } else {
+      body.innerHTML = entries.map(renderEntryCardHtml).join('');
+    }
+    m.classList.add('is-open');
+  }
+
+  function renderLettersBar() {
+    var bar = document.getElementById('chavez-letters-bar');
+    if (!bar) return;
+    bar.innerHTML = HEB_LETTERS.map(function(l) {
+      var act = (state.letter === l) ? ' is-active' : '';
+      return '<button type="button" class="chavez-letter-btn' + act + '" data-chavez-letter="' + esc(l) + '">' + esc(l) + '</button>';
+    }).join('');
+  }
+
+  function applyFullFilter() {
+    var db = getDb();
+    if (!db || !db.entries) return;
+    var q = state.query.trim().toLowerCase();
+    var qNoNiq = stripHebNiqqud(q);
+    var letSel = state.letter;
+
+    state.filtered = db.entries.filter(function(e) {
+      if (letSel !== 'Todas') {
+        var firstHeb = stripHebNiqqud(e.lemma || '').trim().charAt(0);
+        if (firstHeb !== letSel) return false;
+      }
+      if (!q) return true;
+      if (e.strong && (e.strong.toLowerCase() === q || e.strong.toLowerCase() === 'h' + q)) return true;
+      if (e.body && e.body.toLowerCase().indexOf(q) !== -1) return true;
+      if (e.lemma && stripHebNiqqud(e.lemma).indexOf(qNoNiq) !== -1) return true;
+      return false;
+    });
+
+    var stats = document.getElementById('chavez-full-stats');
+    if (stats) {
+      stats.textContent = state.filtered.length + ' entradas mostradas (de ' + db.entries.length + ') · Citas adaptadas a Biblia de Estudio (TNM)';
+    }
+
+    var listEl = document.getElementById('chavez-full-list');
+    if (!listEl) return;
+    var slice = state.filtered.slice(0, state.limit);
+    var html = slice.map(renderEntryCardHtml).join('');
+    if (state.filtered.length > state.limit) {
+      html += '<button type="button" class="chavez-load-more" id="chavez-load-more-btn">Cargar más entradas (' + (state.filtered.length - state.limit) + ' restantes)</button>';
+    }
+    if (!slice.length) {
+      html = '<p style="text-align:center;color:#64748b;padding:24px;">No se encontraron entradas con ese criterio.</p>';
+    }
+    listEl.innerHTML = html;
+  }
+
+  function openFullDictionary(initialQuery) {
+    ensureModals();
+    stopTts();
+    state.query = initialQuery || '';
+    state.letter = 'Todas';
+    state.limit = 60;
+    var inp = document.getElementById('chavez-search-input');
+    if (inp) inp.value = state.query;
+    renderLettersBar();
+    applyFullFilter();
+    document.getElementById('chavez-full-modal').classList.add('is-open');
+  }
+
+  // Gancho llamado desde el render de la burbuja Strong
+  window.__appendChavezStrongButton = function(code, vbBody) {
+    if (!code || String(code).charAt(0).toUpperCase() !== 'H' || !vbBody) return;
+    var entries = getEntriesForStrong(code);
+    if (!entries.length) return;
+    var old = vbBody.querySelector('.chavez-strong-card');
+    if (old) old.remove();
+
+    var card = document.createElement('div');
+    card.className = 'chavez-strong-card';
+    card.innerHTML =
+      '<div class="chavez-strong-meta">Diccionario de Hebreo Bíblico — Moisés Chávez (' + entries.length + (entries.length === 1 ? ' entrada' : ' entradas') + ' · TNM)</div>' +
+      '<button type="button" class="chavez-strong-btn" data-chavez-open-code="' + esc(code) + '">📖 Ver en Diccionario de Moisés Chávez (' + esc(code) + ')</button>';
+    vbBody.appendChild(card);
+  };
+
+  // Delegación aislada en fase de captura para evitar cualquier cruce con Análisis o cierre de burbuja
+  document.addEventListener('click', function(ev) {
+    var t = ev.target;
+    if (!t || !t.closest) return;
+
+    var openBtn = t.closest('[data-chavez-open-code]');
+    if (openBtn) {
+      ev.preventDefault();
+      ev.stopImmediatePropagation();
+      openChavezEntryModal(openBtn.getAttribute('data-chavez-open-code'));
+      return;
+    }
+
+    if (t.closest('#chavez-entry-close')) {
+      ev.preventDefault(); ev.stopImmediatePropagation();
+      stopTts();
+      document.getElementById('chavez-entry-modal').classList.remove('is-open');
+      return;
+    }
+
+    if (t.closest('#chavez-open-full-btn')) {
+      ev.preventDefault(); ev.stopImmediatePropagation();
+      openFullDictionary('');
+      return;
+    }
+
+    if (t.closest('#chavez-full-close')) {
+      ev.preventDefault(); ev.stopImmediatePropagation();
+      stopTts();
+      document.getElementById('chavez-full-modal').classList.remove('is-open');
+      return;
+    }
+
+    var letBtn = t.closest('[data-chavez-letter]');
+    if (letBtn) {
+      ev.preventDefault(); ev.stopImmediatePropagation();
+      state.letter = letBtn.getAttribute('data-chavez-letter');
+      state.limit = 60;
+      renderLettersBar();
+      applyFullFilter();
+      return;
+    }
+
+    if (t.closest('#chavez-load-more-btn')) {
+      ev.preventDefault(); ev.stopImmediatePropagation();
+      state.limit += 80;
+      applyFullFilter();
+      return;
+    }
+
+    // Lectura Rápida (RSVP)
+    if (t.closest('#chavez-entry-rsvp')) {
+      ev.preventDefault(); ev.stopImmediatePropagation();
+      var txt = getVisibleEntriesPlain(getEntriesForStrong(state.currentCode));
+      if (typeof window.openRsvpReader === 'function') window.openRsvpReader('Moisés Chávez — ' + state.currentCode, txt);
+      return;
+    }
+    if (t.closest('#chavez-full-rsvp')) {
+      ev.preventDefault(); ev.stopImmediatePropagation();
+      var txtFull = getVisibleEntriesPlain(state.filtered.slice(0, state.limit));
+      if (typeof window.openRsvpReader === 'function') window.openRsvpReader('Diccionario Moisés Chávez', txtFull);
+      return;
+    }
+
+    // Audio (TTS)
+    if (t.closest('#chavez-entry-tts')) {
+      ev.preventDefault(); ev.stopImmediatePropagation();
+      toggleTts(getVisibleEntriesPlain(getEntriesForStrong(state.currentCode)), 'chavez-entry-tts');
+      return;
+    }
+    if (t.closest('#chavez-full-tts')) {
+      ev.preventDefault(); ev.stopImmediatePropagation();
+      toggleTts(getVisibleEntriesPlain(state.filtered.slice(0, 30)), 'chavez-full-tts');
+      return;
+    }
+    if (t.closest('#chavez-read-tts')) {
+      ev.preventDefault(); ev.stopImmediatePropagation();
+      var rc = document.getElementById('chavez-read-content');
+      toggleTts(rc ? rc.getAttribute('data-plain') : '', 'chavez-read-tts');
+      return;
+    }
+
+    // Modo Lectura
+    if (t.closest('#chavez-entry-read')) {
+      ev.preventDefault(); ev.stopImmediatePropagation();
+      var ents = getEntriesForStrong(state.currentCode);
+      openReadingMode('Moisés Chávez — ' + state.currentCode, ents.map(renderEntryCardHtml).join(''), getVisibleEntriesPlain(ents));
+      return;
+    }
+    if (t.closest('#chavez-full-read')) {
+      ev.preventDefault(); ev.stopImmediatePropagation();
+      var vis = state.filtered.slice(0, state.limit);
+      openReadingMode('Diccionario de Hebreo — Moisés Chávez', vis.map(renderEntryCardHtml).join(''), getVisibleEntriesPlain(vis));
+      return;
+    }
+    if (t.closest('#chavez-read-close')) {
+      ev.preventDefault(); ev.stopImmediatePropagation();
+      stopTts();
+      document.getElementById('chavez-reading-modal').classList.remove('is-open');
+      return;
+    }
+    if (t.closest('#chavez-read-inc')) {
+      ev.preventDefault(); ev.stopImmediatePropagation();
+      state.readSize = Math.min(32, state.readSize + 2);
+      document.getElementById('chavez-read-content').style.setProperty('--chavez-read-size', state.readSize + 'px');
+      return;
+    }
+    if (t.closest('#chavez-read-dec')) {
+      ev.preventDefault(); ev.stopImmediatePropagation();
+      state.readSize = Math.max(14, state.readSize - 2);
+      document.getElementById('chavez-read-content').style.setProperty('--chavez-read-size', state.readSize + 'px');
+      return;
+    }
+  }, true);
+
+  document.addEventListener('input', function(ev) {
+    if (ev.target && ev.target.id === 'chavez-search-input') {
+      state.query = ev.target.value || '';
+      state.limit = 60;
+      applyFullFilter();
+    }
+  });
+})();
+</script>
+
+
+<script id="global-cascade-nav-controller">
+(function() {
+  // Cierre ordenado en cascada: siempre cierra la capa superior sin romper las inferiores
+  function stepBackCascade() {
+    // 1. Modo Lectura de Moisés Chávez
+    var chRead = document.getElementById('chavez-reading-modal');
+    if (chRead && chRead.classList.contains('is-open')) {
+      var btn = document.getElementById('chavez-read-close');
+      if (btn) btn.click(); else chRead.classList.remove('is-open');
+      return true;
+    }
+    // 2. Diccionario Completo de Moisés Chávez
+    var chFull = document.getElementById('chavez-full-modal');
+    if (chFull && chFull.classList.contains('is-open')) {
+      var btnF = document.getElementById('chavez-full-close');
+      if (btnF) btnF.click(); else chFull.classList.remove('is-open');
+      return true;
+    }
+    // 3. Ficha individual de Moisés Chávez
+    var chEntry = document.getElementById('chavez-entry-modal');
+    if (chEntry && chEntry.classList.contains('is-open')) {
+      var btnE = document.getElementById('chavez-entry-close');
+      if (btnE) btnE.click(); else chEntry.classList.remove('is-open');
+      return true;
+    }
+    // 4. Índice de palabras Strong (vuelve a Strong y restaura Análisis dedicado / Zona de Estudio)
+    var swiView = document.getElementById('strong-word-index-view');
+    if (swiView) {
+      var swiBack = document.getElementById('swi-back-study-btn');
+      if (swiBack) swiBack.click();
+      return true;
+    }
+    // 5. Burbuja activa: retrocede en navStack o cierra la burbuja
+    var bbl = document.getElementById('verse-bubble');
+    if (bbl && bbl.classList.contains('open') && !bbl.classList.contains('swi-suspended')) {
+      var vbBack = document.getElementById('vb-back');
+      if (vbBack && vbBack.style.display !== 'none' && !vbBack.disabled && vbBack.offsetParent !== null) {
+        vbBack.click();
+        return true;
+      }
+      var vbClose = document.getElementById('vb-close');
+      if (vbClose) { vbClose.click(); return true; }
+    }
+    // 6. En móvil: botón flotante de retorno a Biblia / panel
+    var fab = document.getElementById('mobile-sidebar-return-fab');
+    if (fab && fab.classList.contains('is-visible')) {
+      fab.click();
+      return true;
+    }
+    return false;
+  }
+
+  // En PC: tecla Escape retrocede un nivel en la cascada
+  document.addEventListener('keydown', function(ev) {
+    if (ev.key === 'Escape') {
+      if (stepBackCascade()) {
+        ev.preventDefault();
+        ev.stopPropagation();
+      }
+    }
+  }, true);
+
+  // Asegurar que al abrir Análisis dedicado desde Strong/Biblia, si había un Índice de palabras abierto, se limpie swi-active
+  document.addEventListener('click', function(ev) {
+    var btn = ev.target && ev.target.closest ? ev.target.closest('button[data-go-book-analysis]') : null;
+    if (btn) {
+      document.body.classList.remove('swi-active');
+    }
+  }, true);
+
+  window.__stepBackCascade = stepBackCascade;
+})();
+</script>
+
 </body>
 
 </html>
