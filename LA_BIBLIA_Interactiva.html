@@ -30533,6 +30533,13 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
 (function() {
   // Cierre ordenado en cascada: siempre cierra la capa superior sin romper las inferiores
   function stepBackCascade() {
+    // 0d. Catálogo de Manuscritos Bíblicos
+    var msMod = document.getElementById('ms-catalog-modal');
+    if (msMod && msMod.classList.contains('is-open')) {
+      var msClose = document.getElementById('ms-close-btn');
+      if (msClose) msClose.click(); else msMod.classList.remove('is-open');
+      return true;
+    }
     // 0a. Modo Lectura de Kittel
     var ktRead = document.getElementById('kittel-reading-modal');
     if (ktRead && ktRead.classList.contains('is-open')) {
@@ -31420,6 +31427,480 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
       analysisBaseDepth = null;
     }
   }, true);
+})();
+</script>
+
+
+<!-- === MÓDULO CATÁLOGO DE MANUSCRITOS BÍBLICOS + CRUCE CON OBRAS === -->
+<script src="manuscritos_biblicos_db.js" defer></script>
+<style id="manuscritos-catalog-styles">
+  #ms-fab-btn {
+    position: fixed;
+    right: 14px;
+    bottom: 66px;
+    z-index: 9500;
+    background: linear-gradient(135deg, #1e293b 0%, #7c2d12 100%);
+    color: #fff;
+    border: 1px solid rgba(255,255,255,0.25);
+    border-radius: 999px;
+    padding: 8px 13px;
+    font-size: 12.5px;
+    font-weight: 700;
+    box-shadow: 0 6px 18px rgba(15,23,42,0.28);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  #ms-fab-btn:hover { filter: brightness(1.1); }
+  #ms-catalog-modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 99994;
+    background: #f8fafc;
+    flex-direction: column;
+  }
+  #ms-catalog-modal.is-open { display: flex; }
+  .ms-hdr {
+    background: linear-gradient(135deg, #1e293b 0%, #7c2d12 100%);
+    color: #fff;
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+  .ms-hdr-title { font-size: 16px; font-weight: 800; }
+  .ms-hdr-sub { font-size: 11.5px; color: #fed7aa; margin-top: 2px; }
+  .ms-btn-ghost {
+    background: rgba(255,255,255,0.16);
+    color: #fff;
+    border: 1px solid rgba(255,255,255,0.3);
+    border-radius: 8px;
+    padding: 6px 12px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .ms-controls {
+    padding: 10px 14px;
+    background: #fff;
+    border-bottom: 1px solid #e2e8f0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    flex-shrink: 0;
+  }
+  .ms-search {
+    flex: 1 1 240px;
+    padding: 8px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 14px;
+  }
+  .ms-cats {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding: 8px 14px;
+    background: #f1f5f9;
+    border-bottom: 1px solid #e2e8f0;
+    flex-shrink: 0;
+  }
+  .ms-cat-btn {
+    padding: 5px 10px;
+    border-radius: 999px;
+    border: 1px solid #cbd5e1;
+    background: #fff;
+    color: #334155;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .ms-cat-btn.is-active { background: #7c2d12; color: #fff; border-color: #7c2d12; }
+  .ms-list {
+    flex: 1;
+    overflow-y: auto;
+    padding: 14px;
+    max-width: 980px;
+    width: 100%;
+    margin: 0 auto;
+    box-sizing: border-box;
+    -webkit-overflow-scrolling: touch;
+  }
+  .ms-card {
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin-bottom: 12px;
+    box-shadow: 0 2px 6px rgba(15,23,42,0.04);
+    content-visibility: auto;
+    contain-intrinsic-size: 1px 160px;
+  }
+  .ms-card-top {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+  .ms-card-name { font-size: 15.5px; font-weight: 800; color: #0f172a; }
+  .ms-badges { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 8px; }
+  .ms-badge {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 6px;
+    background: #f1f5f9;
+    color: #334155;
+  }
+  .ms-badge-cite { background: #ffedd5; color: #9a3412; }
+  .ms-sec-line { font-size: 13.5px; color: #334155; margin-bottom: 8px; }
+  .ms-refs-box {
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px dashed #cbd5e1;
+  }
+  .ms-ref-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 10px;
+    margin-bottom: 6px;
+    border-radius: 8px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+  }
+  .ms-ref-info { flex: 1 1 260px; font-size: 12.5px; color: #1e293b; }
+  .ms-ref-src { font-weight: 800; color: #7c2d12; font-size: 11.5px; }
+  .ms-ref-snip { color: #475569; font-size: 12px; margin-top: 2px; line-height: 1.45; }
+  .ms-jump-btn {
+    padding: 6px 11px;
+    border-radius: 7px;
+    border: none;
+    background: #0f4c81;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .ms-jump-btn:hover { background: #0369a1; }
+  .ms-load-more {
+    display: block;
+    margin: 14px auto 28px;
+    padding: 9px 18px;
+    border-radius: 8px;
+    border: 1px solid #7c2d12;
+    background: #fff;
+    color: #7c2d12;
+    font-weight: 700;
+    cursor: pointer;
+  }
+</style>
+
+<script id="manuscritos-catalog-module">
+(function() {
+  var CATS = [
+    'Solo citados en mi app',
+    'Todos',
+    'AT — Rollos del Mar Muerto',
+    'AT — Masorético',
+    'AT — Septuaginta (LXX)',
+    'NT — Papiros',
+    'NT — Unciales (Mayúsculos)',
+    'NT — Minúsculos',
+    'NT — Leccionarios'
+  ];
+  var state = {
+    cat: 'Solo citados en mi app',
+    query: '',
+    limit: 40,
+    filtered: [],
+    expandedRefs: {}
+  };
+
+  function esc(s) {
+    return String(s || '').replace(/&/g,'&').replace(/</g,'<').replace(/>/g,'>').replace(/"/g,'"');
+  }
+
+  function getDb() {
+    return window.__MANUSCRITOS_DB__ || null;
+  }
+
+  function ensureUi() {
+    if (!document.getElementById('ms-fab-btn')) {
+      var fab = document.createElement('button');
+      fab.id = 'ms-fab-btn';
+      fab.type = 'button';
+      fab.title = 'Catálogo de Manuscritos Bíblicos y citas en tus obras';
+      fab.innerHTML = '📜 Manuscritos';
+      document.body.appendChild(fab);
+    }
+    if (!document.getElementById('ms-catalog-modal')) {
+      var mod = document.createElement('div');
+      mod.id = 'ms-catalog-modal';
+      mod.innerHTML =
+        '<div class="ms-hdr">' +
+          '<div><div class="ms-hdr-title">📜 Catálogo de Manuscritos Bíblicos</div>' +
+          '<div class="ms-hdr-sub" id="ms-stats">Cargando catálogo...</div></div>' +
+          '<button type="button" class="ms-btn-ghost" id="ms-close-btn">← Volver</button>' +
+        '</div>' +
+        '<div class="ms-controls">' +
+          '<input type="search" class="ms-search" id="ms-search-input" placeholder="Buscar código, nombre o libro bíblico (ej. P52, Sinaítico, Leningrado, Isaías, Juan)..." />' +
+        '</div>' +
+        '<div class="ms-cats" id="ms-cats-bar"></div>' +
+        '<div class="ms-list" id="ms-list-wrap"></div>';
+      document.body.appendChild(mod);
+    }
+  }
+
+  function renderCats() {
+    var bar = document.getElementById('ms-cats-bar');
+    if (!bar) return;
+    bar.innerHTML = CATS.map(function(c) {
+      var act = state.cat === c ? ' is-active' : '';
+      return '<button type="button" class="ms-cat-btn' + act + '" data-ms-cat="' + esc(c) + '">' + esc(c) + '</button>';
+    }).join('');
+  }
+
+  function renderCard(m) {
+    var refsHtml = '';
+    if (m.refs && m.refs.length) {
+      var isExp = !!state.expandedRefs[m.id];
+      var shown = isExp ? m.refs : m.refs.slice(0, 3);
+      var rows = shown.map(function(r, ri) {
+        return (
+          '<div class="ms-ref-row">' +
+            '<div class="ms-ref-info">' +
+              '<div class="ms-ref-src">' + esc(r.src) + ' · ' + esc(r.title) + '</div>' +
+              '<div class="ms-ref-snip">' + esc(r.snip) + '</div>' +
+            '</div>' +
+            '<button type="button" class="ms-jump-btn" data-ms-jump="' + m.id + ':' + ri + '">Ir a la cita →</button>' +
+          '</div>'
+        );
+      }).join('');
+      var moreBtn = (!isExp && m.refs.length > 3)
+        ? '<button type="button" class="ms-cat-btn" style="margin-top:4px;" data-ms-expand="' + m.id + '">Ver las ' + m.refs.length + ' obras citadas (' + m.refTotal + ' menciones totales)</button>'
+        : '';
+      refsHtml = '<div class="ms-refs-box">' + rows + moreBtn + '</div>';
+    }
+
+    var ntvmrLink = m.docId
+      ? '<a href="https://ntvmr.uni-muenster.de/liste/?ID=' + m.docId + '" target="_blank" rel="noopener" class="ms-badge" style="text-decoration:none;background:#e0f2fe;color:#0369a1;">🔗 Ficha INTF/NTVMR</a>'
+      : '';
+
+    return (
+      '<article class="ms-card">' +
+        '<div class="ms-card-top">' +
+          '<div class="ms-card-name">' + esc(m.name) + '</div>' +
+          '<span class="ms-badge">Código: ' + esc(m.code) + '</span>' +
+        '</div>' +
+        '<div class="ms-badges">' +
+          '<span class="ms-badge">' + esc(m.cat) + '</span>' +
+          '<span class="ms-badge">Datación: ' + esc(m.date) + '</span>' +
+          '<span class="ms-badge">' + esc(m.lang) + '</span>' +
+          '<span class="ms-badge">' + esc(m.src) + '</span>' +
+          (m.refTotal > 0 ? '<span class="ms-badge ms-badge-cite">📌 ' + m.refTotal + ' citas en tu app</span>' : '') +
+          ntvmrLink +
+        '</div>' +
+        '<div class="ms-sec-line"><strong>Sección bíblica:</strong> ' + esc(m.sec) + '</div>' +
+        refsHtml +
+      '</article>'
+    );
+  }
+
+  function applyFilter() {
+    var db = getDb();
+    if (!db || !db.items) return;
+    var q = state.query.trim().toLowerCase();
+    var cat = state.cat;
+
+    state.filtered = db.items.filter(function(m) {
+      if (cat === 'Solo citados en mi app' && !(m.refTotal > 0)) return false;
+      if (cat !== 'Todos' && cat !== 'Solo citados en mi app' && m.cat !== cat) return false;
+      if (!q) return true;
+      var hay = (m.code + ' ' + m.name + ' ' + m.sec + ' ' + m.cat + ' ' + m.date + ' ' + m.src).toLowerCase();
+      return hay.indexOf(q) !== -1;
+    });
+
+    var stats = document.getElementById('ms-stats');
+    if (stats && db.meta) {
+      stats.textContent = state.filtered.length + ' manuscritos mostrados (de ' + db.meta.total + ') · ' +
+        db.meta.citedCount + ' citados en tus obras (' + db.meta.totalCitations + ' menciones)';
+    }
+
+    var wrap = document.getElementById('ms-list-wrap');
+    if (!wrap) return;
+    var slice = state.filtered.slice(0, state.limit);
+    var html = slice.map(renderCard).join('');
+    if (state.filtered.length > state.limit) {
+      html += '<button type="button" class="ms-load-more" id="ms-load-more-btn">Cargar más manuscritos (' + (state.filtered.length - state.limit) + ' restantes)</button>';
+    }
+    if (!slice.length) {
+      html = '<p style="text-align:center;color:#64748b;padding:24px;">No se encontraron manuscritos con ese filtro.</p>';
+    }
+    wrap.innerHTML = html;
+  }
+
+  function jumpToCitation(msId, refIdx) {
+    var db = getDb();
+    if (!db || !db.items[msId]) return;
+    var ref = db.items[msId].refs[refIdx];
+    if (!ref || !ref.nav) return;
+
+    // Cerrar el catálogo para mostrar el destino limpio
+    var mod = document.getElementById('ms-catalog-modal');
+    if (mod) mod.classList.remove('is-open');
+
+    var nav = ref.nav;
+    var q = ref.q || '';
+
+    // 1. Perspicacia
+    if (nav.t === 'it') {
+      var a = document.createElement('a');
+      a.className = 'jw-persp';
+      a.setAttribute('data-it-id', nav.id);
+      a.href = '#it-' + nav.id;
+      if (typeof openPerspicaciaBubble === 'function') {
+        openPerspicaciaBubble(a, { id: String(nav.id), q: q });
+      } else {
+        a.style.display = 'none';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+      }
+      return;
+    }
+
+    // 2. Zona de Estudio
+    if (nav.t === 'sz' && typeof openStudyArticle === 'function') {
+      openStudyArticle(nav.bookId, nav.tocIdx || 0, q, false);
+      return;
+    }
+
+    // 3. Wallace (Griego)
+    if (nav.t === 'wallace') {
+      if (typeof openWallaceBubbleAt === 'function') openWallaceBubbleAt(null, nav.page || 1, q);
+      else if (typeof window.openWallaceBubble === 'function') window.openWallaceBubble(nav.page || 1, q);
+      return;
+    }
+
+    // 4. Duff (Griego)
+    if (nav.t === 'duff' && typeof openDuffBubble === 'function') {
+      openDuffBubble(null, nav.page || 1, false);
+      return;
+    }
+
+    // 5. Obras Teológicas
+    if (nav.t === 'theo' && typeof window.openTheoBookBubble === 'function') {
+      window.openTheoBookBubble(nav.key, nav.ref || '');
+      return;
+    }
+
+    // 6. Secciones HTML directas (Temas Teológicos / Puntos Sobresalientes)
+    if (nav.t === 'sec') {
+      var el = document.getElementById(nav.id);
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+      return;
+    }
+
+    // 7. Diccionario Kittel
+    if (nav.t === 'kittel' && window.__KITTEL_GRK_DB__ && window.__KITTEL_GRK_DB__.entries[nav.id]) {
+      var btnK = document.createElement('button');
+      btnK.setAttribute('data-kittel-open-id', String(nav.id));
+      btnK.style.display = 'none';
+      document.body.appendChild(btnK);
+      btnK.click();
+      btnK.remove();
+      return;
+    }
+
+    // 8. Diccionario Moisés Chávez
+    if (nav.t === 'chavez' && nav.strong) {
+      var btnC = document.createElement('button');
+      btnC.setAttribute('data-chavez-open-code', String(nav.strong));
+      btnC.style.display = 'none';
+      document.body.appendChild(btnC);
+      btnC.click();
+      btnC.remove();
+    }
+  }
+
+  window.openManuscritosModal = function() {
+    ensureUi();
+    renderCats();
+    applyFilter();
+    document.getElementById('ms-catalog-modal').classList.add('is-open');
+  };
+
+  document.addEventListener('DOMContentLoaded', ensureUi);
+  if (document.readyState !== 'loading') ensureUi();
+
+  document.addEventListener('click', function(ev) {
+    var t = ev.target;
+    if (!t || !t.closest) return;
+
+    if (t.closest('#ms-fab-btn')) {
+      ev.preventDefault(); ev.stopImmediatePropagation();
+      window.openManuscritosModal();
+      return;
+    }
+    if (t.closest('#ms-close-btn')) {
+      ev.preventDefault(); ev.stopImmediatePropagation();
+      document.getElementById('ms-catalog-modal').classList.remove('is-open');
+      return;
+    }
+    var catBtn = t.closest('[data-ms-cat]');
+    if (catBtn) {
+      ev.preventDefault(); ev.stopImmediatePropagation();
+      state.cat = catBtn.getAttribute('data-ms-cat');
+      state.limit = 40;
+      renderCats();
+      applyFilter();
+      return;
+    }
+    if (t.closest('#ms-load-more-btn')) {
+      ev.preventDefault(); ev.stopImmediatePropagation();
+      state.limit += 40;
+      applyFilter();
+      return;
+    }
+    var expBtn = t.closest('[data-ms-expand]');
+    if (expBtn) {
+      ev.preventDefault(); ev.stopImmediatePropagation();
+      var mid = parseInt(expBtn.getAttribute('data-ms-expand'), 10);
+      state.expandedRefs[mid] = true;
+      applyFilter();
+      return;
+    }
+    var jmpBtn = t.closest('[data-ms-jump]');
+    if (jmpBtn) {
+      ev.preventDefault(); ev.stopImmediatePropagation();
+      var parts = jmpBtn.getAttribute('data-ms-jump').split(':');
+      jumpToCitation(parseInt(parts[0], 10), parseInt(parts[1], 10));
+    }
+  }, true);
+
+  var _msTimer = null;
+  document.addEventListener('input', function(ev) {
+    if (ev.target && ev.target.id === 'ms-search-input') {
+      state.query = ev.target.value || '';
+      state.limit = 40;
+      clearTimeout(_msTimer);
+      _msTimer = setTimeout(applyFilter, 140);
+    }
+  });
 })();
 </script>
 
