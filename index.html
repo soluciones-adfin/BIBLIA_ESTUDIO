@@ -31473,10 +31473,10 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
   #ms-catalog-modal {
     display: none;
     position: fixed;
-    inset: 0;
+    top: 0; left: 0; right: 0; bottom: 0;
     width: 100vw;
-    height: 100dvh;
-    z-index: 99994;
+    height: 100vh;
+    z-index: 99995;
     background: #f8fafc !important;
     color: #0f172a !important;
     flex-direction: column;
@@ -31496,9 +31496,9 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
   .ms-hdr-title { font-size: 16px; font-weight: 800; color: #fff !important; }
   .ms-hdr-sub { font-size: 11.5px; color: #fed7aa !important; margin-top: 2px; }
   .ms-btn-ghost {
-    background: rgba(255,255,255,0.16) !important;
+    background: rgba(255,255,255,0.18) !important;
     color: #fff !important;
-    border: 1px solid rgba(255,255,255,0.3) !important;
+    border: 1px solid rgba(255,255,255,0.35) !important;
     border-radius: 8px;
     padding: 6px 12px;
     font-size: 13px;
@@ -31510,13 +31510,13 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
     background: #fff !important;
     border-bottom: 1px solid #e2e8f0;
     display: flex;
-    flex-wrap: wrap;
     gap: 8px;
     align-items: center;
     flex: 0 0 auto;
   }
   .ms-search {
-    flex: 1 1 240px;
+    flex: 1 1 auto;
+    width: 100%;
     padding: 8px 12px;
     border: 1px solid #cbd5e1;
     border-radius: 8px;
@@ -31547,7 +31547,7 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
   .ms-cat-btn.is-active { background: #7c2d12 !important; color: #fff !important; border-color: #7c2d12 !important; }
   .ms-list {
     flex: 1 1 auto;
-    min-height: 0;
+    min-height: 200px;
     overflow-y: auto;
     padding: 14px;
     max-width: 980px;
@@ -31560,9 +31560,10 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
     display: block !important;
     visibility: visible !important;
     opacity: 1 !important;
+    position: relative !important;
     background: #ffffff !important;
     color: #0f172a !important;
-    border: 1px solid #cbd5e1;
+    border: 1px solid #cbd5e1 !important;
     border-radius: 12px;
     padding: 14px 16px;
     margin-bottom: 12px;
@@ -31634,7 +31635,6 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
     cursor: pointer;
     white-space: nowrap;
   }
-  .ms-jump-btn:hover { background: #0369a1 !important; }
   .ms-load-more {
     display: block;
     margin: 14px auto 28px;
@@ -31673,25 +31673,53 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
     return String(s || '').replace(/&/g,'&').replace(/</g,'<').replace(/>/g,'>').replace(/"/g,'"');
   }
 
+  function highlightTerm(text, term) {
+    var safe = esc(text);
+    if (!term) return safe;
+    var safeTerm = esc(term).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    try {
+      return safe.replace(new RegExp('(' + safeTerm + ')', 'gi'), '<mark class="ms-hit">$1</mark>');
+    } catch (e) {
+      return safe;
+    }
+  }
+
+  function highlightInElement(root, term) {
+    if (!root || !term) return null;
+    var olds = root.querySelectorAll('.ms-dest-highlight');
+    for (var i = 0; i < olds.length; i++) {
+      var m = olds[i], p = m.parentNode;
+      if (p) { p.replaceChild(document.createTextNode(m.textContent), m); p.normalize(); }
+    }
+    var re;
+    try {
+      re = new RegExp('(' + String(term).replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'i');
+    } catch (e) { return null; }
+    var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
+    var node, firstHit = null;
+    while ((node = walker.nextNode())) {
+      if (!node.nodeValue || !re.test(node.nodeValue)) continue;
+      if (node.parentElement && /^(SCRIPT|STYLE|MARK)$/i.test(node.parentElement.tagName)) continue;
+      var span = document.createElement('span');
+      span.innerHTML = esc(node.nodeValue).replace(re, '<mark class="ms-dest-highlight">$1</mark>');
+      node.parentNode.replaceChild(span, node);
+      if (!firstHit) firstHit = span.querySelector('.ms-dest-highlight');
+      break;
+    }
+    return firstHit;
+  }
+
   function getDb() {
     return window.__MANUSCRITOS_DB__ || null;
   }
 
   function ensureUi() {
-    if (!document.getElementById('ms-fab-btn')) {
-      var fab = document.createElement('button');
-      fab.id = 'ms-fab-btn';
-      fab.type = 'button';
-      fab.title = 'Catálogo de Manuscritos Bíblicos y citas en tus obras';
-      fab.innerHTML = '📜 Manuscritos';
-      document.body.appendChild(fab);
-    }
     if (!document.getElementById('ms-catalog-modal')) {
       var mod = document.createElement('div');
       mod.id = 'ms-catalog-modal';
       mod.innerHTML =
         '<div class="ms-hdr">' +
-          '<div><div class="ms-hdr-title">📜 Catálogo de Manuscritos Bíblicos</div>' +
+          '<div><div class="ms-hdr-title">📜 Catálogo de Manuscritos Bíblicos <span style="font-size:11px;opacity:0.8;">v3</span></div>' +
           '<div class="ms-hdr-sub" id="ms-stats">Cargando catálogo...</div></div>' +
           '<button type="button" class="ms-btn-ghost" id="ms-close-btn">← Volver</button>' +
         '</div>' +
@@ -31714,49 +31742,53 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
   }
 
   function renderCard(m) {
-    var refsHtml = '';
-    if (m.refs && m.refs.length) {
-      var isExp = !!state.expandedRefs[m.id];
-      var shown = isExp ? m.refs : m.refs.slice(0, 3);
-      var rows = shown.map(function(r, ri) {
-        return (
-          '<div class="ms-ref-row">' +
-            '<div class="ms-ref-info">' +
-              '<div class="ms-ref-src">' + esc(r.src) + ' · ' + esc(r.title) + '</div>' +
-              '<div class="ms-ref-snip">' + highlightTerm(r.snip, r.q) + '</div>' +
-            '</div>' +
-            '<button type="button" class="ms-jump-btn" data-ms-jump="' + m.id + ':' + ri + '">Ir a la cita →</button>' +
-          '</div>'
-        );
-      }).join('');
-      var moreBtn = (!isExp && m.refs.length > 3)
-        ? '<button type="button" class="ms-cat-btn" style="margin-top:4px;" data-ms-expand="' + m.id + '">Ver las ' + m.refs.length + ' obras citadas (' + m.refTotal + ' menciones totales)</button>'
+    try {
+      var refsHtml = '';
+      if (m.refs && m.refs.length) {
+        var isExp = !!state.expandedRefs[m.id];
+        var shown = isExp ? m.refs : m.refs.slice(0, 3);
+        var rows = shown.map(function(r, ri) {
+          return (
+            '<div class="ms-ref-row">' +
+              '<div class="ms-ref-info">' +
+                '<div class="ms-ref-src">' + esc(r.src) + ' · ' + esc(r.title) + '</div>' +
+                '<div class="ms-ref-snip">' + highlightTerm(r.snip, r.q) + '</div>' +
+              '</div>' +
+              '<button type="button" class="ms-jump-btn" data-ms-jump="' + m.id + ':' + ri + '">Ir a la cita →</button>' +
+            '</div>'
+          );
+        }).join('');
+        var moreBtn = (!isExp && m.refs.length > 3)
+          ? '<button type="button" class="ms-cat-btn" style="margin-top:4px;" data-ms-expand="' + m.id + '">Ver las ' + m.refs.length + ' obras citadas (' + m.refTotal + ' menciones totales)</button>'
+          : '';
+        refsHtml = '<div class="ms-refs-box">' + rows + moreBtn + '</div>';
+      }
+
+      var ntvmrLink = m.docId
+        ? '<a href="https://ntvmr.uni-muenster.de/liste/?ID=' + m.docId + '" target="_blank" rel="noopener" class="ms-badge" style="text-decoration:none;background:#e0f2fe !important;color:#0369a1 !important;">🔗 Ficha INTF/NTVMR</a>'
         : '';
-      refsHtml = '<div class="ms-refs-box">' + rows + moreBtn + '</div>';
+
+      return (
+        '<div class="ms-card">' +
+          '<div class="ms-card-top">' +
+            '<div class="ms-card-name">' + esc(m.name) + '</div>' +
+            '<span class="ms-badge">Código: ' + esc(m.code) + '</span>' +
+          '</div>' +
+          '<div class="ms-badges">' +
+            '<span class="ms-badge">' + esc(m.cat) + '</span>' +
+            '<span class="ms-badge">Datación: ' + esc(m.date) + '</span>' +
+            '<span class="ms-badge">' + esc(m.lang) + '</span>' +
+            '<span class="ms-badge">' + esc(m.src) + '</span>' +
+            (m.refTotal > 0 ? '<span class="ms-badge ms-badge-cite">📌 ' + m.refTotal + ' citas en tu app</span>' : '') +
+            ntvmrLink +
+          '</div>' +
+          '<div class="ms-sec-line"><strong>Sección bíblica:</strong> ' + esc(m.sec) + '</div>' +
+          refsHtml +
+        '</div>'
+      );
+    } catch (err) {
+      return '<div class="ms-card"><strong>' + esc(m && m.name) + '</strong> (' + esc(err.message) + ')</div>';
     }
-
-    var ntvmrLink = m.docId
-      ? '<a href="https://ntvmr.uni-muenster.de/liste/?ID=' + m.docId + '" target="_blank" rel="noopener" class="ms-badge" style="text-decoration:none;background:#e0f2fe;color:#0369a1;">🔗 Ficha INTF/NTVMR</a>'
-      : '';
-
-    return (
-      '<div class="ms-card">' +
-        '<div class="ms-card-top">' +
-          '<div class="ms-card-name">' + esc(m.name) + '</div>' +
-          '<span class="ms-badge">Código: ' + esc(m.code) + '</span>' +
-        '</div>' +
-        '<div class="ms-badges">' +
-          '<span class="ms-badge">' + esc(m.cat) + '</span>' +
-          '<span class="ms-badge">Datación: ' + esc(m.date) + '</span>' +
-          '<span class="ms-badge">' + esc(m.lang) + '</span>' +
-          '<span class="ms-badge">' + esc(m.src) + '</span>' +
-          (m.refTotal > 0 ? '<span class="ms-badge ms-badge-cite">📌 ' + m.refTotal + ' citas en tu app</span>' : '') +
-          ntvmrLink +
-        '</div>' +
-        '<div class="ms-sec-line"><strong>Sección bíblica:</strong> ' + esc(m.sec) + '</div>' +
-        refsHtml +
-      '</div>'
-    );
   }
 
   function applyFilter() {
@@ -31782,14 +31814,14 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
     var wrap = document.getElementById('ms-list-wrap');
     if (!wrap) return;
     var slice = state.filtered.slice(0, state.limit);
-    var html = slice.map(renderCard).join('');
+    var out = slice.map(renderCard).join('');
     if (state.filtered.length > state.limit) {
-      html += '<button type="button" class="ms-load-more" id="ms-load-more-btn">Cargar más manuscritos (' + (state.filtered.length - state.limit) + ' restantes)</button>';
+      out += '<button type="button" class="ms-load-more" id="ms-load-more-btn">Cargar más manuscritos (' + (state.filtered.length - state.limit) + ' restantes)</button>';
     }
     if (!slice.length) {
-      html = '<p style="text-align:center;color:#64748b;padding:24px;">No se encontraron manuscritos con ese filtro.</p>';
+      out = '<p style="text-align:center;color:#64748b;padding:24px;">No se encontraron manuscritos con ese filtro.</p>';
     }
-    wrap.innerHTML = html;
+    wrap.innerHTML = out;
   }
 
   function jumpToCitation(msId, refIdx) {
@@ -31798,14 +31830,12 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
     var ref = db.items[msId].refs[refIdx];
     if (!ref || !ref.nav) return;
 
-    // Cerrar el catálogo para mostrar el destino limpio
     var mod = document.getElementById('ms-catalog-modal');
     if (mod) mod.classList.remove('is-open');
 
     var nav = ref.nav;
     var q = ref.q || '';
 
-    // 1. Perspicacia
     if (nav.t === 'it') {
       var a = document.createElement('a');
       a.className = 'jw-persp';
@@ -31822,11 +31852,9 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
       return;
     }
 
-    // 2. Zona de Estudio
     if (nav.t === 'sz') {
-      var fnSz = (typeof window.openStudyArticle === 'function') ? window.openStudyArticle : (typeof openStudyArticle === 'function' ? openStudyArticle : null);
+      var fnSz = (typeof window.openStudyArticle === 'function') ? window.openStudyArticle : null;
       if (fnSz) {
-        // Cerrar sidebar en móvil si está abierto
         var sb = document.querySelector('.sidebar.open, #sidebar.open');
         if (sb) sb.classList.remove('open');
         fnSz(nav.bookId, nav.tocIdx || 0, q, false);
@@ -31834,26 +31862,22 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
       return;
     }
 
-    // 3. Wallace (Griego)
     if (nav.t === 'wallace') {
       if (typeof openWallaceBubbleAt === 'function') openWallaceBubbleAt(null, nav.page || 1, q);
       else if (typeof window.openWallaceBubble === 'function') window.openWallaceBubble(nav.page || 1, q);
       return;
     }
 
-    // 4. Duff (Griego)
     if (nav.t === 'duff' && typeof openDuffBubble === 'function') {
       openDuffBubble(null, nav.page || 1, false);
       return;
     }
 
-    // 5. Obras Teológicas
     if (nav.t === 'theo' && typeof window.openTheoBookBubble === 'function') {
       window.openTheoBookBubble(nav.key, nav.ref || '');
       return;
     }
 
-    // 6. Secciones HTML directas (Análisis Bíblico, Temas Teológicos, Puntos Sobresalientes)
     if (nav.t === 'sec') {
       var bc = document.getElementById('book-content');
       if (bc) bc.classList.remove('is-study-zone-mode');
@@ -31872,7 +31896,6 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
       return;
     }
 
-    // 7. Diccionario Kittel
     if (nav.t === 'kittel' && window.__KITTEL_GRK_DB__ && window.__KITTEL_GRK_DB__.entries[nav.id]) {
       var btnK = document.createElement('button');
       btnK.setAttribute('data-kittel-open-id', String(nav.id));
@@ -31883,7 +31906,6 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
       return;
     }
 
-    // 8. Diccionario Moisés Chávez
     if (nav.t === 'chavez' && nav.strong) {
       var btnC = document.createElement('button');
       btnC.setAttribute('data-chavez-open-code', String(nav.strong));
@@ -31915,18 +31937,9 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
     }
   };
 
-  document.addEventListener('DOMContentLoaded', ensureUi);
-  if (document.readyState !== 'loading') ensureUi();
-
   document.addEventListener('click', function(ev) {
     var t = ev.target;
     if (!t || !t.closest) return;
-
-    if (t.closest('#ms-fab-btn') || t.closest('#sz-open-manuscritos-btn')) {
-      ev.preventDefault(); ev.stopImmediatePropagation();
-      window.openManuscritosModal();
-      return;
-    }
     if (t.closest('#ms-close-btn')) {
       ev.preventDefault(); ev.stopImmediatePropagation();
       document.getElementById('ms-catalog-modal').classList.remove('is-open');
