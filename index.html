@@ -20593,6 +20593,9 @@ function syncBackButton() {
     if (typeof window.__appendChavezStrongButton === 'function') {
       window.__appendChavezStrongButton(code, vbBody);
     }
+    if (typeof window.__appendKittelStrongButton === 'function') {
+      window.__appendKittelStrongButton(code, vbBody);
+    }
     vbBody.scrollTop = (restoreScrollTop !== undefined && restoreScrollTop !== null) ? restoreScrollTop : 0;
     currentPlainCopyText = copyLines.join('\n');
     resetCopyBtn();
@@ -30147,12 +30150,22 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
     return String(s || '').replace(/[\u0591-\u05C7]/g, '');
   }
 
-  function getEntriesForStrong(code) {
+  function resolveStrongInfo(code) {
     var db = getDb();
-    if (!db || !db.byStrong || !code) return [];
+    if (!db || !code) return { entries: [], rootCode: '' };
     var norm = String(code).toUpperCase().trim();
-    var ids = db.byStrong[norm] || [];
-    return ids.map(function(i) { return db.entries[i]; }).filter(Boolean);
+    var ids = (db.byStrong && db.byStrong[norm]) || null;
+    if (ids && ids.length) {
+      return { entries: ids.map(function(i) { return db.entries[i]; }).filter(Boolean), rootCode: '' };
+    }
+    var r = db.byStrongRoot && db.byStrongRoot[norm];
+    if (r && r.ids && r.ids.length) {
+      return { entries: r.ids.map(function(i) { return db.entries[i]; }).filter(Boolean), rootCode: r.root || '' };
+    }
+    return { entries: [], rootCode: '' };
+  }
+  function getEntriesForStrong(code) {
+    return resolveStrongInfo(code).entries;
   }
 
   function ensureModals() {
@@ -30367,16 +30380,24 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
   // Gancho llamado desde el render de la burbuja Strong
   window.__appendChavezStrongButton = function(code, vbBody) {
     if (!code || String(code).charAt(0).toUpperCase() !== 'H' || !vbBody) return;
-    var entries = getEntriesForStrong(code);
-    if (!entries.length) return;
+    var info = resolveStrongInfo(code);
+    if (!info.entries.length) return;
     var old = vbBody.querySelector('.chavez-strong-card');
     if (old) old.remove();
+
+    var isRoot = !!info.rootCode;
+    var metaTxt = isRoot
+      ? ('Diccionario de Hebreo — Moisés Chávez (raíz relacionada ' + esc(info.rootCode) + ' · TNM)')
+      : ('Diccionario de Hebreo Bíblico — Moisés Chávez (' + info.entries.length + (info.entries.length === 1 ? ' entrada' : ' entradas') + ' · TNM)');
+    var btnTxt = isRoot
+      ? ('📖 Ver raíz ' + esc(info.rootCode) + ' en Moisés Chávez')
+      : ('📖 Ver en Diccionario de Moisés Chávez (' + esc(code) + ')');
 
     var card = document.createElement('div');
     card.className = 'chavez-strong-card';
     card.innerHTML =
-      '<div class="chavez-strong-meta">Diccionario de Hebreo Bíblico — Moisés Chávez (' + entries.length + (entries.length === 1 ? ' entrada' : ' entradas') + ' · TNM)</div>' +
-      '<button type="button" class="chavez-strong-btn" data-chavez-open-code="' + esc(code) + '">📖 Ver en Diccionario de Moisés Chávez (' + esc(code) + ')</button>';
+      '<div class="chavez-strong-meta">' + metaTxt + '</div>' +
+      '<button type="button" class="chavez-strong-btn" data-chavez-open-code="' + esc(code) + '">' + btnTxt + '</button>';
     vbBody.appendChild(card);
   };
 
@@ -30495,11 +30516,13 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
     }
   }, true);
 
+  var _chTimer = null;
   document.addEventListener('input', function(ev) {
     if (ev.target && ev.target.id === 'chavez-search-input') {
       state.query = ev.target.value || '';
       state.limit = 60;
-      applyFullFilter();
+      clearTimeout(_chTimer);
+      _chTimer = setTimeout(applyFullFilter, 140);
     }
   });
 })();
@@ -30510,6 +30533,27 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
 (function() {
   // Cierre ordenado en cascada: siempre cierra la capa superior sin romper las inferiores
   function stepBackCascade() {
+    // 0a. Modo Lectura de Kittel
+    var ktRead = document.getElementById('kittel-reading-modal');
+    if (ktRead && ktRead.classList.contains('is-open')) {
+      var kBtnR = document.getElementById('kittel-read-close');
+      if (kBtnR) kBtnR.click(); else ktRead.classList.remove('is-open');
+      return true;
+    }
+    // 0b. Diccionario Completo de Kittel
+    var ktFull = document.getElementById('kittel-full-modal');
+    if (ktFull && ktFull.classList.contains('is-open')) {
+      var kBtnF = document.getElementById('kittel-full-close');
+      if (kBtnF) kBtnF.click(); else ktFull.classList.remove('is-open');
+      return true;
+    }
+    // 0c. Ficha individual de Kittel
+    var ktEntry = document.getElementById('kittel-entry-modal');
+    if (ktEntry && ktEntry.classList.contains('is-open')) {
+      var kBtnE = document.getElementById('kittel-entry-close');
+      if (kBtnE) kBtnE.click(); else ktEntry.classList.remove('is-open');
+      return true;
+    }
     // 1. Modo Lectura de Moisés Chávez
     var chRead = document.getElementById('chavez-reading-modal');
     if (chRead && chRead.classList.contains('is-open')) {
@@ -30580,6 +30624,731 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
 })();
 </script>
 
+
+<!-- === MÓDULO DICCIONARIO TEOLÓGICO DEL NUEVO TESTAMENTO — KITTEL === -->
+<script src="kittel_griego_db.js" defer></script>
+<style id="kittel-dict-styles">
+  .kittel-strong-card {
+    margin-top: 12px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #f8fafc 0%, #f0f9ff 100%);
+    border: 1px solid #bae6fd;
+  }
+  .kittel-strong-meta {
+    font-size: 12px;
+    color: #334155;
+    margin-bottom: 8px;
+  }
+  .kittel-strong-btn {
+    width: 100%;
+    padding: 9px 12px;
+    border: none;
+    border-radius: 8px;
+    background: #0f4c81;
+    color: #ffffff;
+    font-weight: 700;
+    font-size: 13px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+  .kittel-strong-btn:hover { background: #0369a1; }
+
+  #kittel-entry-modal, #kittel-full-modal, #kittel-reading-modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 99991;
+    background: rgba(15, 23, 42, 0.64);
+    align-items: center;
+    justify-content: center;
+    padding: 14px;
+    box-sizing: border-box;
+  }
+  #kittel-full-modal { z-index: 99993; padding: 0; background: #f8fafc; }
+  #kittel-reading-modal { z-index: 99999; padding: 0; background: #FCFBF7; color: #1C1917; font-family: Georgia, "Times New Roman", serif; }
+  #kittel-entry-modal.is-open, #kittel-full-modal.is-open, #kittel-reading-modal.is-open { display: flex; }
+
+  .kittel-box {
+    width: min(760px, 100%);
+    max-height: 88vh;
+    background: #ffffff;
+    border-radius: 14px;
+    box-shadow: 0 20px 50px rgba(15, 23, 42, 0.35);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .kittel-hdr {
+    background: linear-gradient(135deg, #0f172a 0%, #0f4c81 100%);
+    color: #ffffff;
+    padding: 12px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+  .kittel-hdr-title { font-weight: 800; font-size: 15px; line-height: 1.25; }
+  .kittel-hdr-sub { font-size: 11.5px; color: #bae6fd; margin-top: 2px; }
+  .kittel-btn-ghost {
+    background: rgba(255,255,255,0.14);
+    color: #fff;
+    border: 1px solid rgba(255,255,255,0.28);
+    border-radius: 7px;
+    padding: 6px 10px;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .kittel-btn-ghost:hover { background: rgba(255,255,255,0.26); }
+
+  .kittel-body {
+    padding: 16px;
+    overflow-y: auto;
+    font-size: 15px;
+    line-height: 1.68;
+    color: #0f172a;
+  }
+  .kittel-entry-card {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 14px 16px;
+    margin-bottom: 14px;
+  }
+  .kittel-entry-title {
+    font-size: 17px;
+    font-weight: 800;
+    color: #0f4c81;
+    margin-bottom: 8px;
+    line-height: 1.4;
+  }
+  .kittel-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+  .kittel-badge {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 6px;
+    background: #e0f2fe;
+    color: #0369a1;
+  }
+  .kittel-para {
+    margin: 0 0 10px 0;
+    text-align: justify;
+  }
+  .kittel-footer {
+    padding: 12px 14px;
+    border-top: 1px solid #e2e8f0;
+    background: #f8fafc;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: space-between;
+    align-items: center;
+    flex-shrink: 0;
+  }
+
+  /* Diccionario completo */
+  .kittel-full-shell {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+  }
+  .kittel-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 10px 14px;
+    background: #ffffff;
+    border-bottom: 1px solid #e2e8f0;
+    align-items: center;
+    flex-shrink: 0;
+  }
+  .kittel-search {
+    flex: 1 1 220px;
+    padding: 8px 11px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 14px;
+  }
+  .kittel-tool-btn {
+    padding: 7px 11px;
+    border-radius: 8px;
+    border: 1px solid #cbd5e1;
+    background: #f0f9ff;
+    color: #0f4c81;
+    font-weight: 700;
+    font-size: 12.5px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .kittel-tool-btn:hover { background: #e0f2fe; }
+  .kittel-tool-btn.is-active { background: #0369a1; color: #ffffff; border-color: #0369a1; }
+
+  .kittel-letters {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    gap: 4px;
+    padding: 6px 14px;
+    background: #f1f5f9;
+    border-bottom: 1px solid #e2e8f0;
+    flex-shrink: 0;
+  }
+  .kittel-letter-btn {
+    padding: 4px 9px;
+    border-radius: 6px;
+    border: 1px solid #cbd5e1;
+    background: #ffffff;
+    font-size: 13.5px;
+    font-weight: 700;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .kittel-letter-btn.is-active { background: #0f4c81; color: #ffffff; border-color: #0f4c81; }
+
+  .kittel-list-wrap {
+    flex: 1;
+    overflow-y: auto;
+    padding: 14px;
+    max-width: 960px;
+    width: 100%;
+    margin: 0 auto;
+    box-sizing: border-box;
+  }
+  .kittel-expand-btn {
+    margin-top: 6px;
+    padding: 6px 12px;
+    border-radius: 7px;
+    border: 1px solid #0f4c81;
+    background: #ffffff;
+    color: #0f4c81;
+    font-weight: 700;
+    font-size: 12.5px;
+    cursor: pointer;
+  }
+  .kittel-expand-btn:hover { background: #f0f9ff; }
+  .kittel-load-more {
+    display: block;
+    margin: 12px auto 24px;
+    padding: 9px 18px;
+    border-radius: 8px;
+    border: 1px solid #0f4c81;
+    background: #ffffff;
+    color: #0f4c81;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  /* Modo Lectura */
+  .kittel-read-shell {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+  }
+  .kittel-read-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 10px 16px;
+    border-bottom: 1px solid #e7e5e4;
+    background: #f5f5f4;
+    font-family: system-ui, -apple-system, sans-serif;
+  }
+  .kittel-read-content {
+    flex: 1;
+    overflow-y: auto;
+    max-width: 780px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 28px 20px 60px;
+    box-sizing: border-box;
+    font-size: var(--kittel-read-size, 20px);
+    line-height: 1.82;
+  }
+</style>
+
+<script id="kittel-dict-module">
+(function() {
+  var GRK_LETTERS = ['Todas','α','β','γ','δ','ε','ζ','η','θ','ι','κ','λ','μ','ν','ξ','ο','π','ρ','σ','τ','υ','φ','χ','ψ','ω'];
+  var state = {
+    query: '',
+    letter: 'Todas',
+    limit: 30,
+    filtered: [],
+    currentCode: '',
+    currentEntries: [],
+    ttsSpeaking: false,
+    readSize: 20
+  };
+
+  function esc(s) {
+    return String(s || '').replace(/&/g,'&').replace(/</g,'<').replace(/>/g,'>').replace(/"/g,'"');
+  }
+
+  function normGrk(s) {
+    return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ς/g, 'σ');
+  }
+
+  function getDb() {
+    return window.__KITTEL_GRK_DB__ || null;
+  }
+
+  function resolveStrongInfo(code) {
+    var db = getDb();
+    if (!db || !code) return { entries: [], rootCode: '' };
+    var norm = String(code).toUpperCase().trim();
+    var ids = (db.byStrong && db.byStrong[norm]) || null;
+    if (ids && ids.length) {
+      return { entries: ids.map(function(i) { return db.entries[i]; }).filter(Boolean), rootCode: '' };
+    }
+    var r = db.byStrongRoot && db.byStrongRoot[norm];
+    if (r && r.ids && r.ids.length) {
+      return { entries: r.ids.map(function(i) { return db.entries[i]; }).filter(Boolean), rootCode: r.root || '' };
+    }
+    return { entries: [], rootCode: '' };
+  }
+  function getEntriesForStrong(code) {
+    return resolveStrongInfo(code).entries;
+  }
+
+  function formatParasHtml(body, maxChars) {
+    var txt = String(body || '');
+    var truncated = false;
+    if (maxChars && txt.length > maxChars) {
+      txt = txt.slice(0, maxChars) + '...';
+      truncated = true;
+    }
+    var parts = txt.split(/\n{2,}/).map(function(p) { return p.trim(); }).filter(Boolean);
+    return {
+      html: parts.map(function(p) { return '<p class="kittel-para">' + esc(p) + '</p>'; }).join(''),
+      truncated: truncated
+    };
+  }
+
+  function renderArticleHtml(ent, previewMode) {
+    var badges = '';
+    if (ent.strongs && ent.strongs.length) {
+      var shown = ent.strongs.slice(0, 10);
+      badges += shown.map(function(c) { return '<span class="kittel-badge">' + esc(c) + '</span>'; }).join('');
+      if (ent.strongs.length > 10) {
+        badges += '<span class="kittel-badge">+' + (ent.strongs.length - 10) + ' más</span>';
+      }
+    }
+    if (ent.page) {
+      badges += '<span class="kittel-badge" style="background:#f1f5f9;color:#475569;">Pág. ' + esc(ent.page) + '</span>';
+    }
+    var formatted = formatParasHtml(ent.body, previewMode ? 650 : 0);
+    var expandBtn = (previewMode && formatted.truncated)
+      ? '<button type="button" class="kittel-expand-btn" data-kittel-open-id="' + ent.id + '">📖 Leer artículo completo (' + Math.ceil((ent.body || '').length / 1000) + 'k caracteres)</button>'
+      : '';
+
+    return (
+      '<article class="kittel-entry-card">' +
+        '<div class="kittel-entry-title">' + esc(ent.title) + '</div>' +
+        '<div class="kittel-badges">' + badges + '</div>' +
+        '<div>' + formatted.html + '</div>' +
+        expandBtn +
+      '</article>'
+    );
+  }
+
+  function getEntriesPlain(list) {
+    return list.map(function(e) {
+      return (e.title || '') + '.\n' + (e.body || '');
+    }).join('\n\n');
+  }
+
+  function ensureModals() {
+    if (!document.getElementById('kittel-entry-modal')) {
+      var m1 = document.createElement('div');
+      m1.id = 'kittel-entry-modal';
+      m1.innerHTML =
+        '<div class="kittel-box" role="dialog" aria-modal="true" aria-label="Diccionario Teológico de Kittel">' +
+          '<div class="kittel-hdr">' +
+            '<div><div class="kittel-hdr-title" id="kittel-entry-title">Diccionario Teológico — Kittel</div>' +
+            '<div class="kittel-hdr-sub">Compendio del Diccionario Teológico del Nuevo Testamento (TDNT)</div></div>' +
+            '<button type="button" class="kittel-btn-ghost" id="kittel-entry-close">← Volver</button>' +
+          '</div>' +
+          '<div class="kittel-body" id="kittel-entry-body"></div>' +
+          '<div class="kittel-footer">' +
+            '<div style="display:flex;gap:6px;flex-wrap:wrap;">' +
+              '<button type="button" class="kittel-tool-btn" id="kittel-entry-rsvp">⚡ Lectura rápida</button>' +
+              '<button type="button" class="kittel-tool-btn" id="kittel-entry-tts">🔊 Audio</button>' +
+              '<button type="button" class="kittel-tool-btn" id="kittel-entry-read">📖 Modo Lectura</button>' +
+            '</div>' +
+            '<button type="button" class="kittel-strong-btn" style="width:auto;" id="kittel-open-full-btn">📚 Abrir Diccionario Completo</button>' +
+          '</div>' +
+        '</div>';
+      document.body.appendChild(m1);
+    }
+
+    if (!document.getElementById('kittel-full-modal')) {
+      var m2 = document.createElement('div');
+      m2.id = 'kittel-full-modal';
+      m2.innerHTML =
+        '<div class="kittel-full-shell" role="dialog" aria-modal="true" aria-label="Diccionario Completo de Kittel">' +
+          '<div class="kittel-hdr">' +
+            '<div><div class="kittel-hdr-title">📘 Diccionario Teológico del NT — Kittel</div>' +
+            '<div class="kittel-hdr-sub" id="kittel-full-stats">Cargando...</div></div>' +
+            '<button type="button" class="kittel-btn-ghost" id="kittel-full-close">← Volver</button>' +
+          '</div>' +
+          '<div class="kittel-toolbar">' +
+            '<input type="search" class="kittel-search" id="kittel-search-input" placeholder="Buscar en español, griego o Strong (ej. G26, amor, λόγος)..." />' +
+            '<button type="button" class="kittel-tool-btn" id="kittel-full-rsvp">⚡ Lectura rápida</button>' +
+            '<button type="button" class="kittel-tool-btn" id="kittel-full-tts">🔊 Audio</button>' +
+            '<button type="button" class="kittel-tool-btn" id="kittel-full-read">📖 Modo Lectura</button>' +
+          '</div>' +
+          '<div class="kittel-letters" id="kittel-letters-bar"></div>' +
+          '<div class="kittel-list-wrap" id="kittel-full-list"></div>' +
+        '</div>';
+      document.body.appendChild(m2);
+    }
+
+    if (!document.getElementById('kittel-reading-modal')) {
+      var m3 = document.createElement('div');
+      m3.id = 'kittel-reading-modal';
+      m3.innerHTML =
+        '<div class="kittel-read-shell">' +
+          '<div class="kittel-read-bar">' +
+            '<strong id="kittel-read-title">Modo Lectura — Kittel</strong>' +
+            '<div style="display:flex;gap:6px;align-items:center;">' +
+              '<button type="button" class="kittel-tool-btn" id="kittel-read-dec">A-</button>' +
+              '<button type="button" class="kittel-tool-btn" id="kittel-read-inc">A+</button>' +
+              '<button type="button" class="kittel-tool-btn" id="kittel-read-tts">🔊 Audio</button>' +
+              '<button type="button" class="kittel-tool-btn" id="kittel-read-close">✕ Cerrar</button>' +
+            '</div>' +
+          '</div>' +
+          '<div class="kittel-read-content" id="kittel-read-content"></div>' +
+        '</div>';
+      document.body.appendChild(m3);
+    }
+  }
+
+  function stopTts() {
+    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    state.ttsSpeaking = false;
+    ['kittel-entry-tts', 'kittel-full-tts', 'kittel-read-tts'].forEach(function(id) {
+      var b = document.getElementById(id);
+      if (b) { b.classList.remove('is-active'); b.textContent = '🔊 Audio'; }
+    });
+  }
+
+  function toggleTts(text, btnId) {
+    if (!('speechSynthesis' in window)) {
+      alert('Tu navegador no soporta síntesis de voz.');
+      return;
+    }
+    if (state.ttsSpeaking) { stopTts(); return; }
+    var clean = String(text || '').replace(/\s+/g, ' ').trim();
+    if (!clean) return;
+    stopTts();
+    var utt = new SpeechSynthesisUtterance(clean.slice(0, 14000));
+    utt.lang = 'es-ES';
+    utt.rate = 1.0;
+    utt.onend = stopTts;
+    utt.onerror = stopTts;
+    state.ttsSpeaking = true;
+    var b = document.getElementById(btnId);
+    if (b) { b.classList.add('is-active'); b.textContent = '⏹ Detener'; }
+    window.speechSynthesis.speak(utt);
+  }
+
+  function openReadingMode(title, htmlContent, plainText) {
+    ensureModals();
+    var m = document.getElementById('kittel-reading-modal');
+    var t = document.getElementById('kittel-read-title');
+    var c = document.getElementById('kittel-read-content');
+    t.textContent = title || 'Modo Lectura — Diccionario Kittel';
+    c.innerHTML = htmlContent;
+    c.setAttribute('data-plain', plainText || '');
+    c.style.setProperty('--kittel-read-size', state.readSize + 'px');
+    m.classList.add('is-open');
+  }
+
+  function openKittelEntryModal(code, directEntry) {
+    ensureModals();
+    stopTts();
+    var entries = directEntry ? [directEntry] : getEntriesForStrong(code);
+    state.currentCode = code || (directEntry ? directEntry.title.slice(0, 40) : '');
+    state.currentEntries = entries;
+
+    var m = document.getElementById('kittel-entry-modal');
+    var title = document.getElementById('kittel-entry-title');
+    var body = document.getElementById('kittel-entry-body');
+    var closeBtn = document.getElementById('kittel-entry-close');
+
+    title.textContent = directEntry
+      ? ('Kittel — ' + directEntry.title.slice(0, 65))
+      : ('Diccionario Teológico de Kittel — ' + code);
+    if (closeBtn) closeBtn.textContent = directEntry ? '← Volver al diccionario' : '← Volver a Strong';
+
+    if (!entries.length) {
+      body.innerHTML = '<p>No se encontró un artículo enlazado directamente para <strong>' + esc(code) + '</strong>. Puedes buscarlo en el Diccionario Completo.</p>';
+    } else {
+      body.innerHTML = entries.map(function(e) { return renderArticleHtml(e, false); }).join('');
+    }
+    body.scrollTop = 0;
+    m.classList.add('is-open');
+  }
+
+  function renderLettersBar() {
+    var bar = document.getElementById('kittel-letters-bar');
+    if (!bar) return;
+    bar.innerHTML = GRK_LETTERS.map(function(l) {
+      var act = (state.letter === l) ? ' is-active' : '';
+      return '<button type="button" class="kittel-letter-btn' + act + '" data-kittel-letter="' + esc(l) + '">' + esc(l.toUpperCase()) + '</button>';
+    }).join('');
+  }
+
+  function applyFullFilter() {
+    var db = getDb();
+    if (!db || !db.entries) return;
+    var q = state.query.trim().toLowerCase();
+    var qGrk = normGrk(q);
+    var letSel = state.letter;
+
+    state.filtered = db.entries.filter(function(e) {
+      if (letSel !== 'Todas') {
+        var firstGrk = normGrk(e.title || '').replace(/[^α-ω]/g, '').charAt(0);
+        if (firstGrk !== letSel) return false;
+      }
+      if (!q) return true;
+      if (e.strongs && e.strongs.some(function(c) { return c.toLowerCase() === q || c.toLowerCase() === 'g' + q; })) return true;
+      if (e.title && (e.title.toLowerCase().indexOf(q) !== -1 || normGrk(e.title).indexOf(qGrk) !== -1)) return true;
+      if (e.body && e.body.toLowerCase().indexOf(q) !== -1) return true;
+      return false;
+    });
+
+    var stats = document.getElementById('kittel-full-stats');
+    if (stats) {
+      stats.textContent = state.filtered.length + ' artículos mostrados (de ' + db.entries.length + ') · ' + (db.meta ? db.meta.strongLinked : '') + ' códigos Strong G enlazados';
+    }
+
+    var listEl = document.getElementById('kittel-full-list');
+    if (!listEl) return;
+    var slice = state.filtered.slice(0, state.limit);
+    var html = slice.map(function(e) { return renderArticleHtml(e, true); }).join('');
+    if (state.filtered.length > state.limit) {
+      html += '<button type="button" class="kittel-load-more" id="kittel-load-more-btn">Cargar más artículos (' + (state.filtered.length - state.limit) + ' restantes)</button>';
+    }
+    if (!slice.length) {
+      html = '<p style="text-align:center;color:#64748b;padding:24px;">No se encontraron artículos con ese criterio.</p>';
+    }
+    listEl.innerHTML = html;
+  }
+
+  function openFullDictionary(initialQuery) {
+    ensureModals();
+    stopTts();
+    state.query = initialQuery || '';
+    state.letter = 'Todas';
+    state.limit = 30;
+    var inp = document.getElementById('kittel-search-input');
+    if (inp) inp.value = state.query;
+    renderLettersBar();
+    applyFullFilter();
+    document.getElementById('kittel-full-modal').classList.add('is-open');
+  }
+
+  // Gancho en burbuja Strong para códigos griegos (G...)
+  window.__appendKittelStrongButton = function(code, vbBody) {
+    if (!code || String(code).charAt(0).toUpperCase() !== 'G' || !vbBody) return;
+    var info = resolveStrongInfo(code);
+    if (!info.entries.length) return;
+    var old = vbBody.querySelector('.kittel-strong-card');
+    if (old) old.remove();
+
+    var isRoot = !!info.rootCode;
+    var metaTxt = isRoot
+      ? ('Diccionario Teológico — Kittel (familia/raíz ' + esc(info.rootCode) + ')')
+      : ('Diccionario Teológico del Nuevo Testamento — Kittel (' + info.entries.length + (info.entries.length === 1 ? ' artículo' : ' artículos') + ')');
+    var btnTxt = isRoot
+      ? ('📘 Ver familia ' + esc(info.rootCode) + ' en Kittel')
+      : ('📘 Ver en Diccionario Teológico de Kittel (' + esc(code) + ')');
+
+    var card = document.createElement('div');
+    card.className = 'kittel-strong-card';
+    card.innerHTML =
+      '<div class="kittel-strong-meta">' + metaTxt + '</div>' +
+      '<button type="button" class="kittel-strong-btn" data-kittel-open-code="' + esc(code) + '">' + btnTxt + '</button>';
+    vbBody.appendChild(card);
+  };
+
+  // Delegación aislada en fase de captura
+  document.addEventListener('click', function(ev) {
+    var t = ev.target;
+    if (!t || !t.closest) return;
+
+    var openBtn = t.closest('[data-kittel-open-code]');
+    if (openBtn) {
+      ev.preventDefault(); ev.stopImmediatePropagation();
+      openKittelEntryModal(openBtn.getAttribute('data-kittel-open-code'), null);
+      return;
+    }
+
+    var expandIdBtn = t.closest('[data-kittel-open-id]');
+    if (expandIdBtn) {
+      ev.preventDefault(); ev.stopImmediatePropagation();
+      var db = getDb();
+      var idx = parseInt(expandIdBtn.getAttribute('data-kittel-open-id'), 10);
+      if (db && db.entries && db.entries[idx]) {
+        openKittelEntryModal('', db.entries[idx]);
+      }
+      return;
+    }
+
+    if (t.closest('#kittel-entry-close')) {
+      ev.preventDefault(); ev.stopImmediatePropagation();
+      stopTts();
+      document.getElementById('kittel-entry-modal').classList.remove('is-open');
+      return;
+    }
+
+    if (t.closest('#kittel-open-full-btn')) {
+      ev.preventDefault(); ev.stopImmediatePropagation();
+      openFullDictionary('');
+      return;
+    }
+
+    if (t.closest('#kittel-full-close')) {
+      ev.preventDefault(); ev.stopImmediatePropagation();
+      stopTts();
+      document.getElementById('kittel-full-modal').classList.remove('is-open');
+      return;
+    }
+
+    var letBtn = t.closest('[data-kittel-letter]');
+    if (letBtn) {
+      ev.preventDefault(); ev.stopImmediatePropagation();
+      state.letter = letBtn.getAttribute('data-kittel-letter');
+      state.limit = 30;
+      renderLettersBar();
+      applyFullFilter();
+      return;
+    }
+
+    if (t.closest('#kittel-load-more-btn')) {
+      ev.preventDefault(); ev.stopImmediatePropagation();
+      state.limit += 30;
+      applyFullFilter();
+      return;
+    }
+
+    // Lectura Rápida (RSVP)
+    if (t.closest('#kittel-entry-rsvp')) {
+      ev.preventDefault(); ev.stopImmediatePropagation();
+      if (typeof window.openRsvpReader === 'function') {
+        window.openRsvpReader('Kittel — ' + state.currentCode, getEntriesPlain(state.currentEntries));
+      }
+      return;
+    }
+    if (t.closest('#kittel-full-rsvp')) {
+      ev.preventDefault(); ev.stopImmediatePropagation();
+      if (typeof window.openRsvpReader === 'function') {
+        window.openRsvpReader('Diccionario Kittel', getEntriesPlain(state.filtered.slice(0, 5)));
+      }
+      return;
+    }
+
+    // Audio (TTS)
+    if (t.closest('#kittel-entry-tts')) {
+      ev.preventDefault(); ev.stopImmediatePropagation();
+      toggleTts(getEntriesPlain(state.currentEntries), 'kittel-entry-tts');
+      return;
+    }
+    if (t.closest('#kittel-full-tts')) {
+      ev.preventDefault(); ev.stopImmediatePropagation();
+      toggleTts(getEntriesPlain(state.filtered.slice(0, 5)), 'kittel-full-tts');
+      return;
+    }
+    if (t.closest('#kittel-read-tts')) {
+      ev.preventDefault(); ev.stopImmediatePropagation();
+      var rc = document.getElementById('kittel-read-content');
+      toggleTts(rc ? rc.getAttribute('data-plain') : '', 'kittel-read-tts');
+      return;
+    }
+
+    // Modo Lectura
+    if (t.closest('#kittel-entry-read')) {
+      ev.preventDefault(); ev.stopImmediatePropagation();
+      openReadingMode(
+        'Kittel — ' + state.currentCode,
+        state.currentEntries.map(function(e) { return renderArticleHtml(e, false); }).join(''),
+        getEntriesPlain(state.currentEntries)
+      );
+      return;
+    }
+    if (t.closest('#kittel-full-read')) {
+      ev.preventDefault(); ev.stopImmediatePropagation();
+      var vis = state.filtered.slice(0, 10);
+      openReadingMode(
+        'Diccionario Teológico — Kittel',
+        vis.map(function(e) { return renderArticleHtml(e, false); }).join(''),
+        getEntriesPlain(vis)
+      );
+      return;
+    }
+    if (t.closest('#kittel-read-close')) {
+      ev.preventDefault(); ev.stopImmediatePropagation();
+      stopTts();
+      document.getElementById('kittel-reading-modal').classList.remove('is-open');
+      return;
+    }
+    if (t.closest('#kittel-read-inc')) {
+      ev.preventDefault(); ev.stopImmediatePropagation();
+      state.readSize = Math.min(32, state.readSize + 2);
+      document.getElementById('kittel-read-content').style.setProperty('--kittel-read-size', state.readSize + 'px');
+      return;
+    }
+    if (t.closest('#kittel-read-dec')) {
+      ev.preventDefault(); ev.stopImmediatePropagation();
+      state.readSize = Math.max(14, state.readSize - 2);
+      document.getElementById('kittel-read-content').style.setProperty('--kittel-read-size', state.readSize + 'px');
+      return;
+    }
+  }, true);
+
+  var _ktTimer = null;
+  document.addEventListener('input', function(ev) {
+    if (ev.target && ev.target.id === 'kittel-search-input') {
+      state.query = ev.target.value || '';
+      state.limit = 30;
+      clearTimeout(_ktTimer);
+      _ktTimer = setTimeout(applyFullFilter, 160);
+    }
+  });
+})();
+</script>
+
+
+<style id="app-perf-fluid-css">
+  .chavez-body, .chavez-list-wrap, .chavez-read-content,
+  .kittel-body, .kittel-list-wrap, .kittel-read-content,
+  #vb-body {
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+  }
+  .chavez-entry-card, .kittel-entry-card {
+    content-visibility: auto;
+    contain-intrinsic-size: 1px 180px;
+  }
+</style>
 </body>
 
 </html>
