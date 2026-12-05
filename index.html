@@ -30326,7 +30326,7 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
           '<span class="chavez-lemma">' + esc(ent.lemma) + '</span>' + badges +
         '</div>' +
         '<div>' + formatBodyHtml(ent.body) + '</div>' +
-      '</article>'
+      '</div>'
     );
   }
 
@@ -31006,7 +31006,7 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
         '<div class="kittel-badges">' + badges + '</div>' +
         '<div>' + formatted.html + '</div>' +
         expandBtn +
-      '</article>'
+      '</div>'
     );
   }
 
@@ -31469,66 +31469,36 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
 <!-- === MÓDULO CATÁLOGO DE MANUSCRITOS BÍBLICOS + CRUCE CON OBRAS === -->
 <script src="manuscritos_biblicos_db.js" defer></script>
 <style id="manuscritos-catalog-styles">
-  .ms-hit {
-    background: #fef08a;
-    color: #9a3412;
-    font-weight: 800;
-    padding: 0 4px;
-    border-radius: 4px;
-    box-shadow: inset 0 -1px 0 #f59e0b;
-  }
-  .ms-dest-highlight {
-    background: #fde047 !important;
-    color: #7c2d12 !important;
-    padding: 1px 4px;
-    border-radius: 4px;
-    font-weight: 800;
-  }
   #ms-fab-btn { display: none !important; }
-  #ms-fab-btn-disabled {
-    position: fixed;
-    right: 14px;
-    bottom: 66px;
-    z-index: 9500;
-    background: linear-gradient(135deg, #1e293b 0%, #7c2d12 100%);
-    color: #fff;
-    border: 1px solid rgba(255,255,255,0.25);
-    border-radius: 999px;
-    padding: 8px 13px;
-    font-size: 12.5px;
-    font-weight: 700;
-    box-shadow: 0 6px 18px rgba(15,23,42,0.28);
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-  }
-  #ms-fab-btn:hover { filter: brightness(1.1); }
   #ms-catalog-modal {
     display: none;
     position: fixed;
     inset: 0;
+    width: 100vw;
+    height: 100dvh;
     z-index: 99994;
-    background: #f8fafc;
+    background: #f8fafc !important;
+    color: #0f172a !important;
     flex-direction: column;
+    overflow: hidden;
   }
-  #ms-catalog-modal.is-open { display: flex; }
+  #ms-catalog-modal.is-open { display: flex !important; }
   .ms-hdr {
-    background: linear-gradient(135deg, #1e293b 0%, #7c2d12 100%);
-    color: #fff;
+    background: linear-gradient(135deg, #1e293b 0%, #7c2d12 100%) !important;
+    color: #fff !important;
     padding: 12px 16px;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 10px;
-    flex-shrink: 0;
+    flex: 0 0 auto;
   }
-  .ms-hdr-title { font-size: 16px; font-weight: 800; }
-  .ms-hdr-sub { font-size: 11.5px; color: #fed7aa; margin-top: 2px; }
+  .ms-hdr-title { font-size: 16px; font-weight: 800; color: #fff !important; }
+  .ms-hdr-sub { font-size: 11.5px; color: #fed7aa !important; margin-top: 2px; }
   .ms-btn-ghost {
-    background: rgba(255,255,255,0.16);
-    color: #fff;
-    border: 1px solid rgba(255,255,255,0.3);
+    background: rgba(255,255,255,0.16) !important;
+    color: #fff !important;
+    border: 1px solid rgba(255,255,255,0.3) !important;
     border-radius: 8px;
     padding: 6px 12px;
     font-size: 13px;
@@ -31537,13 +31507,13 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
   }
   .ms-controls {
     padding: 10px 14px;
-    background: #fff;
+    background: #fff !important;
     border-bottom: 1px solid #e2e8f0;
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
     align-items: center;
-    flex-shrink: 0;
+    flex: 0 0 auto;
   }
   .ms-search {
     flex: 1 1 240px;
@@ -31551,30 +31521,33 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
     border: 1px solid #cbd5e1;
     border-radius: 8px;
     font-size: 14px;
+    background: #fff !important;
+    color: #0f172a !important;
   }
   .ms-cats {
     display: flex;
     gap: 6px;
     overflow-x: auto;
     padding: 8px 14px;
-    background: #f1f5f9;
+    background: #f1f5f9 !important;
     border-bottom: 1px solid #e2e8f0;
-    flex-shrink: 0;
+    flex: 0 0 auto;
   }
   .ms-cat-btn {
     padding: 5px 10px;
     border-radius: 999px;
     border: 1px solid #cbd5e1;
-    background: #fff;
-    color: #334155;
+    background: #fff !important;
+    color: #334155 !important;
     font-size: 12px;
     font-weight: 700;
     cursor: pointer;
     white-space: nowrap;
   }
-  .ms-cat-btn.is-active { background: #7c2d12; color: #fff; border-color: #7c2d12; }
+  .ms-cat-btn.is-active { background: #7c2d12 !important; color: #fff !important; border-color: #7c2d12 !important; }
   .ms-list {
-    flex: 1;
+    flex: 1 1 auto;
+    min-height: 0;
     overflow-y: auto;
     padding: 14px;
     max-width: 980px;
@@ -31584,14 +31557,16 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
     -webkit-overflow-scrolling: touch;
   }
   .ms-card {
-    background: #fff;
-    border: 1px solid #e2e8f0;
+    display: block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    background: #ffffff !important;
+    color: #0f172a !important;
+    border: 1px solid #cbd5e1;
     border-radius: 12px;
     padding: 14px 16px;
     margin-bottom: 12px;
-    box-shadow: 0 2px 6px rgba(15,23,42,0.04);
-    content-visibility: auto;
-    contain-intrinsic-size: 1px 160px;
+    box-shadow: 0 2px 6px rgba(15,23,42,0.06);
   }
   .ms-card-top {
     display: flex;
@@ -31601,18 +31576,18 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
     gap: 8px;
     margin-bottom: 6px;
   }
-  .ms-card-name { font-size: 15.5px; font-weight: 800; color: #0f172a; }
+  .ms-card-name { font-size: 15.5px; font-weight: 800; color: #0f172a !important; }
   .ms-badges { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 8px; }
   .ms-badge {
     font-size: 11px;
     font-weight: 700;
     padding: 2px 8px;
     border-radius: 6px;
-    background: #f1f5f9;
-    color: #334155;
+    background: #f1f5f9 !important;
+    color: #334155 !important;
   }
-  .ms-badge-cite { background: #ffedd5; color: #9a3412; }
-  .ms-sec-line { font-size: 13.5px; color: #334155; margin-bottom: 8px; }
+  .ms-badge-cite { background: #ffedd5 !important; color: #9a3412 !important; }
+  .ms-sec-line { font-size: 13.5px; color: #334155 !important; margin-bottom: 8px; line-height: 1.45; }
   .ms-refs-box {
     margin-top: 10px;
     padding-top: 10px;
@@ -31627,32 +31602,47 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
     padding: 8px 10px;
     margin-bottom: 6px;
     border-radius: 8px;
-    background: #f8fafc;
+    background: #f8fafc !important;
     border: 1px solid #e2e8f0;
   }
-  .ms-ref-info { flex: 1 1 260px; font-size: 12.5px; color: #1e293b; }
-  .ms-ref-src { font-weight: 800; color: #7c2d12; font-size: 11.5px; }
-  .ms-ref-snip { color: #475569; font-size: 12px; margin-top: 2px; line-height: 1.45; }
+  .ms-ref-info { flex: 1 1 260px; font-size: 12.5px; color: #1e293b !important; }
+  .ms-ref-src { font-weight: 800; color: #7c2d12 !important; font-size: 11.5px; }
+  .ms-ref-snip { color: #334155 !important; font-size: 12px; margin-top: 3px; line-height: 1.45; }
+  .ms-hit {
+    background: #fef08a !important;
+    color: #9a3412 !important;
+    font-weight: 800;
+    padding: 0 4px;
+    border-radius: 4px;
+    box-shadow: inset 0 -1px 0 #f59e0b;
+  }
+  .ms-dest-highlight {
+    background: #fde047 !important;
+    color: #7c2d12 !important;
+    padding: 1px 4px;
+    border-radius: 4px;
+    font-weight: 800;
+  }
   .ms-jump-btn {
     padding: 6px 11px;
     border-radius: 7px;
     border: none;
-    background: #0f4c81;
-    color: #fff;
+    background: #0f4c81 !important;
+    color: #fff !important;
     font-size: 12px;
     font-weight: 700;
     cursor: pointer;
     white-space: nowrap;
   }
-  .ms-jump-btn:hover { background: #0369a1; }
+  .ms-jump-btn:hover { background: #0369a1 !important; }
   .ms-load-more {
     display: block;
     margin: 14px auto 28px;
     padding: 9px 18px;
     border-radius: 8px;
     border: 1px solid #7c2d12;
-    background: #fff;
-    color: #7c2d12;
+    background: #fff !important;
+    color: #7c2d12 !important;
     font-weight: 700;
     cursor: pointer;
   }
@@ -31750,7 +31740,7 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
       : '';
 
     return (
-      '<article class="ms-card">' +
+      '<div class="ms-card">' +
         '<div class="ms-card-top">' +
           '<div class="ms-card-name">' + esc(m.name) + '</div>' +
           '<span class="ms-badge">Código: ' + esc(m.code) + '</span>' +
@@ -31765,7 +31755,7 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
         '</div>' +
         '<div class="ms-sec-line"><strong>Sección bíblica:</strong> ' + esc(m.sec) + '</div>' +
         refsHtml +
-      '</article>'
+      '</div>'
     );
   }
 
