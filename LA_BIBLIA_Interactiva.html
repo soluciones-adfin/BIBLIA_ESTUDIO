@@ -3041,6 +3041,7 @@ window.__b64ToBytesFast = async function(b64) {
           <span id="sz-main-chevron" style="font-size:11px;opacity:0.8;">▸</span>
         </a>
         <div id="sz-books-drawer" style="display:none;padding:6px 6px 4px 8px;">
+          <div class="sz-book-node" id="sz-manuscritos-node" style="margin:3px 0 6px 0;"><button type="button" id="sz-open-manuscritos-btn" class="sz-pdf-btn" style="width:100%;text-align:left;display:flex;align-items:center;justify-content:space-between;gap:6px;padding:7px 9px;border-radius:7px;border:1px solid rgba(251,146,60,0.55);background:linear-gradient(135deg,rgba(124,45,18,0.28),rgba(30,41,59,0.22));color:inherit;font-size:12px;font-weight:800;cursor:pointer;"><span style="display:flex;align-items:center;gap:6px;min-width:0;"><span style="flex-shrink:0;">📜</span><span style="overflow:hidden;text-overflow:ellipsis;">MANUSCRITOS</span></span><span style="font-size:10.5px;opacity:0.85;flex-shrink:0;">Catálogo ▸</span></button></div>
           <div class="sz-book-node" data-sz-book-node="sz-1" style="margin:3px 0;"><button type="button" class="sz-pdf-btn" data-sz-toggle-book="sz-1" style="width:100%;text-align:left;display:flex;align-items:center;justify-content:space-between;gap:6px;padding:7px 9px;border-radius:7px;border:1px solid rgba(148,163,184,0.35);background:rgba(255,255,255,0.06);color:inherit;font-size:12px;font-weight:700;cursor:pointer;"><span style="display:flex;align-items:center;gap:6px;min-width:0;"><span style="flex-shrink:0;">📄</span><span style="overflow:hidden;text-overflow:ellipsis;">BIBLIA Y CANON</span></span><span style="font-size:10.5px;opacity:0.75;flex-shrink:0;">124p ▸</span></button><div class="sz-toc-list" data-sz-toc="sz-1" style="display:none;padding:4px 0 6px 10px;border-left:2px solid #38bdf8;margin:4px 0 4px 8px;"></div></div>
           <div class="sz-book-node" data-sz-book-node="sz-2" style="margin:3px 0;"><button type="button" class="sz-pdf-btn" data-sz-toggle-book="sz-2" style="width:100%;text-align:left;display:flex;align-items:center;justify-content:space-between;gap:6px;padding:7px 9px;border-radius:7px;border:1px solid rgba(148,163,184,0.35);background:rgba(255,255,255,0.06);color:inherit;font-size:12px;font-weight:700;cursor:pointer;"><span style="display:flex;align-items:center;gap:6px;min-width:0;"><span style="flex-shrink:0;">📄</span><span style="overflow:hidden;text-overflow:ellipsis;">CIENCIA</span></span><span style="font-size:10.5px;opacity:0.75;flex-shrink:0;">79p ▸</span></button><div class="sz-toc-list" data-sz-toc="sz-2" style="display:none;padding:4px 0 6px 10px;border-left:2px solid #38bdf8;margin:4px 0 4px 8px;"></div></div>
           <div class="sz-book-node" data-sz-book-node="sz-3" style="margin:3px 0;"><button type="button" class="sz-pdf-btn" data-sz-toggle-book="sz-3" style="width:100%;text-align:left;display:flex;align-items:center;justify-content:space-between;gap:6px;padding:7px 9px;border-radius:7px;border:1px solid rgba(148,163,184,0.35);background:rgba(255,255,255,0.06);color:inherit;font-size:12px;font-weight:700;cursor:pointer;"><span style="display:flex;align-items:center;gap:6px;min-width:0;"><span style="flex-shrink:0;">📄</span><span style="overflow:hidden;text-overflow:ellipsis;">ESPRITUALIDAD</span></span><span style="font-size:10.5px;opacity:0.75;flex-shrink:0;">62p ▸</span></button><div class="sz-toc-list" data-sz-toc="sz-3" style="display:none;padding:4px 0 6px 10px;border-left:2px solid #38bdf8;margin:4px 0 4px 8px;"></div></div>
@@ -24889,6 +24890,7 @@ document.addEventListener('click', function(ev) {
     slot.innerHTML = rows.join('');
   }
 
+  window.openStudyArticle = openStudyArticle;
   function openStudyArticle(bookId, tocIdxIn, qText, preserveScroll) {
     loadStudyZoneDb().then(function(db) {
       var book = findBook(db, bookId);
@@ -30135,6 +30137,39 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
   function esc(s) {
     return String(s || '').replace(/&/g,'&').replace(/</g,'<').replace(/>/g,'>').replace(/"/g,'"');
   }
+  function highlightTerm(text, term) {
+    var safe = esc(text);
+    if (!term) return safe;
+    var safeTerm = esc(term).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    try {
+      return safe.replace(new RegExp('(' + safeTerm + ')', 'gi'), '<mark class="ms-hit">$1</mark>');
+    } catch (e) {
+      return safe;
+    }
+  }
+  function highlightInElement(root, term) {
+    if (!root || !term) return null;
+    root.querySelectorAll('.ms-dest-highlight').forEach(function(m) {
+      var p = m.parentNode;
+      if (p) { p.replaceChild(document.createTextNode(m.textContent), m); p.normalize(); }
+    });
+    var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
+    var re;
+    try {
+      re = new RegExp('(' + term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'i');
+    } catch (e) { return null; }
+    var node, firstHit = null;
+    while ((node = walker.nextNode())) {
+      if (!node.nodeValue || !re.test(node.nodeValue)) continue;
+      if (node.parentElement && /^(SCRIPT|STYLE|MARK)$/i.test(node.parentElement.tagName)) continue;
+      var span = document.createElement('span');
+      span.innerHTML = esc(node.nodeValue).replace(re, '<mark class="ms-dest-highlight">$1</mark>');
+      node.parentNode.replaceChild(span, node);
+      if (!firstHit) firstHit = span.querySelector('.ms-dest-highlight');
+      break;
+    }
+    return firstHit;
+  }
 
   function formatBodyHtml(body) {
     var safe = esc(body || '');
@@ -31434,7 +31469,23 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
 <!-- === MÓDULO CATÁLOGO DE MANUSCRITOS BÍBLICOS + CRUCE CON OBRAS === -->
 <script src="manuscritos_biblicos_db.js" defer></script>
 <style id="manuscritos-catalog-styles">
-  #ms-fab-btn {
+  .ms-hit {
+    background: #fef08a;
+    color: #9a3412;
+    font-weight: 800;
+    padding: 0 4px;
+    border-radius: 4px;
+    box-shadow: inset 0 -1px 0 #f59e0b;
+  }
+  .ms-dest-highlight {
+    background: #fde047 !important;
+    color: #7c2d12 !important;
+    padding: 1px 4px;
+    border-radius: 4px;
+    font-weight: 800;
+  }
+  #ms-fab-btn { display: none !important; }
+  #ms-fab-btn-disabled {
     position: fixed;
     right: 14px;
     bottom: 66px;
@@ -31682,7 +31733,7 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
           '<div class="ms-ref-row">' +
             '<div class="ms-ref-info">' +
               '<div class="ms-ref-src">' + esc(r.src) + ' · ' + esc(r.title) + '</div>' +
-              '<div class="ms-ref-snip">' + esc(r.snip) + '</div>' +
+              '<div class="ms-ref-snip">' + highlightTerm(r.snip, r.q) + '</div>' +
             '</div>' +
             '<button type="button" class="ms-jump-btn" data-ms-jump="' + m.id + ':' + ri + '">Ir a la cita →</button>' +
           '</div>'
@@ -31782,8 +31833,14 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
     }
 
     // 2. Zona de Estudio
-    if (nav.t === 'sz' && typeof openStudyArticle === 'function') {
-      openStudyArticle(nav.bookId, nav.tocIdx || 0, q, false);
+    if (nav.t === 'sz') {
+      var fnSz = (typeof window.openStudyArticle === 'function') ? window.openStudyArticle : (typeof openStudyArticle === 'function' ? openStudyArticle : null);
+      if (fnSz) {
+        // Cerrar sidebar en móvil si está abierto
+        var sb = document.querySelector('.sidebar.open, #sidebar.open');
+        if (sb) sb.classList.remove('open');
+        fnSz(nav.bookId, nav.tocIdx || 0, q, false);
+      }
       return;
     }
 
@@ -31806,11 +31863,21 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
       return;
     }
 
-    // 6. Secciones HTML directas (Temas Teológicos / Puntos Sobresalientes)
+    // 6. Secciones HTML directas (Análisis Bíblico, Temas Teológicos, Puntos Sobresalientes)
     if (nav.t === 'sec') {
+      var bc = document.getElementById('book-content');
+      if (bc) bc.classList.remove('is-study-zone-mode');
       var el = document.getElementById(nav.id);
       if (el) {
-        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        if (typeof window.__irFijoALibro === 'function') {
+          window.__irFijoALibro(el);
+        } else {
+          el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+        setTimeout(function() {
+          var hit = highlightInElement(el, q);
+          if (hit) hit.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }, 120);
       }
       return;
     }
@@ -31851,7 +31918,7 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
     var t = ev.target;
     if (!t || !t.closest) return;
 
-    if (t.closest('#ms-fab-btn')) {
+    if (t.closest('#ms-fab-btn') || t.closest('#sz-open-manuscritos-btn')) {
       ev.preventDefault(); ev.stopImmediatePropagation();
       window.openManuscritosModal();
       return;
