@@ -2753,6 +2753,202 @@ window.__b64ToBytesFast = async function(b64) {
 </style>
 <!-- PERF_OPT_END -->
 
+<!-- P365_PDF_STYLE_START -->
+<style>
+  .p365-pdf-sheet {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    color: #0F172A;
+  }
+  .p365-doc-header {
+    background: #FFFFFF;
+    border: 1.5px solid #CBD5E1;
+    border-top: 4px solid #143F85;
+    border-radius: 8px;
+    padding: 12px 14px;
+    margin-bottom: 10px;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+  }
+  .p365-doc-kicker {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.6px;
+    color: #143F85;
+    text-transform: uppercase;
+  }
+  .p365-doc-title {
+    font-size: 18px;
+    font-weight: 800;
+    color: #0F172A;
+    margin-top: 2px;
+  }
+  .p365-doc-subtitle {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #334155;
+    margin-top: 2px;
+  }
+  .p365-doc-note {
+    font-size: 12px;
+    line-height: 1.5;
+    color: #334155;
+    margin: 8px 0 10px 0;
+    padding: 8px 10px;
+    background: #F8FAFC;
+    border-left: 3px solid #143F85;
+    border-radius: 4px;
+  }
+  .p365-doc-prog-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: 12.5px;
+    color: #1E293B;
+  }
+  .p365-today-jump {
+    background: #143F85 !important;
+    color: #FFFFFF !important;
+    border: 1px solid #143F85 !important;
+    font-size: 11.5px !important;
+    padding: 4px 10px !important;
+  }
+  .p365-pdf-toolbar {
+    margin-bottom: 10px;
+  }
+  .p365-tbl-scroll {
+    border: 1.5px solid #94A3B8;
+    border-radius: 6px;
+    overflow: hidden;
+    background: #FFFFFF;
+  }
+  .p365-pdf-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    background: #FFFFFF;
+  }
+  .p365-pdf-table thead th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: #143F85;
+    color: #FFFFFF;
+    font-weight: 800;
+    font-size: 12px;
+    letter-spacing: 0.2px;
+    padding: 8px 8px;
+    border-bottom: 2px solid #0F2E63;
+    text-align: left;
+  }
+  .p365-pdf-table thead th.p365-col-caps,
+  .p365-pdf-table thead th.p365-col-check {
+    text-align: center;
+  }
+  .p365-tbl-month-row td {
+    background: #E2E8F0;
+    color: #0F172A;
+    font-weight: 800;
+    font-size: 12px;
+    letter-spacing: 0.4px;
+    padding: 7px 10px;
+    border-top: 1.5px solid #94A3B8;
+    border-bottom: 1.5px solid #94A3B8;
+  }
+  .p365-tbl-row td {
+    padding: 6px 8px;
+    border-bottom: 1px solid #CBD5E1;
+    vertical-align: middle;
+  }
+  .p365-tbl-row:nth-child(even) td {
+    background: #F8FAFC;
+  }
+  .p365-tbl-row.is-today td {
+    background: #DBEAFE !important;
+    border-top: 1.5px solid #143F85;
+    border-bottom: 1.5px solid #143F85;
+  }
+  .p365-tbl-row.is-done td {
+    background: #F0FDF4;
+  }
+  .p365-tbl-row.is-done .p365-col-day,
+  .p365-tbl-row.is-done .p365-col-date {
+    color: #475569;
+  }
+  .p365-col-day {
+    width: 64px;
+    font-weight: 800;
+    color: #1E293B;
+    white-space: nowrap;
+  }
+  .p365-col-date {
+    width: 132px;
+    color: #334155;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .p365-col-portion {
+    color: #0F172A;
+  }
+  .p365-tbl-portion-link {
+    background: none;
+    border: none;
+    padding: 1px 2px;
+    margin: 0;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    color: #143F85;
+    text-decoration: underline;
+    cursor: pointer;
+    text-align: left;
+  }
+  .p365-tbl-portion-link:hover {
+    color: #0B2552;
+    background: #EFF6FF;
+    border-radius: 3px;
+  }
+  .p365-tbl-sep {
+    color: #475569;
+    font-weight: 700;
+  }
+  .p365-col-caps {
+    width: 48px;
+    text-align: center;
+    font-weight: 700;
+    color: #334155;
+  }
+  .p365-col-check {
+    width: 52px;
+    text-align: center;
+  }
+  .p365-tbl-checkbox {
+    width: 22px;
+    height: 22px;
+    border: 1.8px solid #475569;
+    border-radius: 4px;
+    background: #FFFFFF;
+    color: #FFFFFF;
+    font-size: 14px;
+    font-weight: 900;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.14s ease;
+  }
+  .p365-tbl-checkbox:hover {
+    border-color: #143F85;
+    background: #EFF6FF;
+  }
+  .p365-tbl-checkbox.is-checked {
+    background: #15803D;
+    border-color: #15803D;
+    color: #FFFFFF;
+  }
+</style>
+<!-- P365_PDF_STYLE_END -->
 </head>
 <body>
 
@@ -20062,11 +20258,11 @@ function buildTheologyHtml(db, vk, filterSrc, qText) {
     vbTitle.textContent = title;
     if (isNt) {
       vbSub.textContent = hasAln
-        ? 'Traducción del Nuevo Mundo (rev. 2019) · Léxico Strong + Curso Griego Duff'
+        ? 'Traducción del Nuevo Mundo (rev. 2019)'
         : 'Traducción del Nuevo Mundo (rev. 2019) · Curso Griego Duff integrado';
     } else {
       vbSub.textContent = hasAln
-        ? 'Traducción del Nuevo Mundo (rev. 2019) · Léxico Strong integrado'
+        ? 'Traducción del Nuevo Mundo (rev. 2019)'
         : 'Traducción del Nuevo Mundo (rev. 2019)';
     }
     vbJwLink.textContent = 'Abrir en Biblia de estudio (jw.org) ↗';
@@ -21799,19 +21995,21 @@ function closeBubble() {
         '</div>';
       }
 
-      var cardBorder = isToday ? '2px solid #143f85' : '1.5px solid #94a3b8';
-      var cardShadow = isToday ? '0 3px 10px rgba(20,63,133,0.18)' : '0 1px 4px rgba(15,23,42,0.08)';
-      var stripBg = isToday ? '#143f85' : '#334155';
+      var cardBorder = isToday ? '2px solid #143f85' : '1.5px solid #cbd5e1';
+      var cardShadow = isToday ? '0 3px 10px rgba(20,63,133,0.18)' : '0 1px 4px rgba(15,23,42,0.06)';
+      var stripBg = isToday ? '#143f85' : '#ffffff';
+      var stripColor = isToday ? '#ffffff' : '#1e293b';
+      var stripBorder = isToday ? 'none' : '1px solid #e2e8f0';
       var cardBg = isToday ? '#f8fbff' : '#ffffff';
       var todayPill = isToday
         ? '<span style="background:#facc15;color:#0f172a;font-size:10px;font-weight:800;padding:2px 8px;border-radius:999px;margin-left:8px;letter-spacing:0.3px;">HOY</span>'
         : '';
 
       return '<div style="border:' + cardBorder + ';background:' + cardBg + ';border-radius:10px;overflow:hidden;margin-bottom:14px;box-shadow:' + cardShadow + ';">' +
-        '<div style="background:' + stripBg + ';color:#ffffff;padding:8px 12px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">' +
-          '<div style="font-weight:700;font-size:13px;letter-spacing:0.2px;color:#ffffff;">' + DAYS[dObj.getDay()] + ' ' + d + ' de ' + MONTHS[dObj.getMonth()] + ' de ' + y + todayPill + '</div>' +
+        '<div style="background:' + stripBg + ';color:' + stripColor + ';border-bottom:' + stripBorder + ';padding:8px 12px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">' +
+          '<div style="font-weight:700;font-size:13px;letter-spacing:0.2px;color:' + stripColor + ';">' + DAYS[dObj.getDay()] + ' ' + d + ' de ' + MONTHS[dObj.getMonth()] + ' de ' + y + todayPill + '</div>' +
           '<div style="display:flex;gap:6px;">' +
-            '<button type="button" data-dt-jw-app="jwlibrary:///finder?wtlocale=S&alias=daily-text&date=' + iso + '" data-dt-jw-wol="https://wol.jw.org/es/wol/dt/r4/lp-s/' + y + '/' + m + '/' + d + '" title="Abrir en JW Library o WOL" style="background:rgba(255,255,255,0.18);border:1px solid rgba(255,255,255,0.35);color:#ffffff;font-size:11px;font-weight:700;padding:3px 9px;border-radius:5px;cursor:pointer;">JW</button>' +
+            '<button type="button" data-dt-jw-app="jwlibrary:///finder?wtlocale=S&alias=daily-text&date=' + iso + '" data-dt-jw-wol="https://wol.jw.org/es/wol/dt/r4/lp-s/' + y + '/' + m + '/' + d + '" title="Abrir en JW Library o WOL" style="background:' + (isToday ? 'rgba(255,255,255,0.16)' : '#f1f5f9') + ';color:' + (isToday ? '#ffffff' : '#1e293b') + ';border:1px solid ' + (isToday ? 'rgba(255,255,255,0.45)' : '#94a3b8') + ';border-radius:6px;padding:2px 9px;font-size:11px;font-weight:800;text-decoration:none;letter-spacing:0.3px;cursor:pointer;">JW</button>' +
           '</div>' +
         '</div>' +
         '<div style="padding:12px 14px;">' + body + '</div>' +
@@ -26816,8 +27014,8 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
       if (el) el.classList.remove('visible');
     });
 
-    if (vbTitle) vbTitle.textContent = '📖 Programa Perpetuo de Lectura Bíblica (365 Días)';
-    if (vbSub) vbSub.textContent = 'Del 04 de Diciembre al 03 de Diciembre · 1.189 capítulos ordenados';
+    if (vbTitle) vbTitle.textContent = '📖 Programa Perpetuo de Lectura Bíblica 365 Días';
+    if (vbSub) vbSub.textContent = 'Del 04 de Diciembre al 03 de Diciembre · Orden continuo comenzando en Ezequiel (1,189 capítulos)';
 
     var prog = loadProgress();
     var todayMmDd = getTodayMmDd();
@@ -26842,19 +27040,21 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
       secOptions += '<option value="' + sc + '"' + (currentFilterSection === sc ? ' selected' : '') + '>' + sc + '</option>';
     }
 
-    var html = '<div class="p365-wrap">';
-    html += '<div class="p365-hero">' +
-      '<div class="p365-hero-top">' +
-        '<div>' +
-          '<div class="p365-hero-title">Progreso Anual: ' + doneDays + ' de 365 días (' + pct + '%)</div>' +
-          '<div class="p365-hero-sub">' + doneCaps.toLocaleString('es-CL') + ' de 1.189 capítulos completados · Haz clic en cada recuadro para marcar</div>' +
-        '</div>' +
-        '<button type="button" class="p365-btn" id="p365-goto-today-btn" style="background:#FACC15;color:#0F172A;border-color:#EAB308;">📅 Ir al día de hoy</button>' +
+    var html = '<div class="p365-wrap p365-pdf-sheet">';
+
+    // Encabezado documental fiel al PDF
+    html += '<div class="p365-doc-header">' +
+      '<div class="p365-doc-kicker">PROGRAMA PERPETUO DE LECTURA BÍBLICA 365 DÍAS</div>' +
+      '<div class="p365-doc-title">Plan Anual de Lectura Bíblica</div>' +
+      '<div class="p365-doc-subtitle">Del 04 de Diciembre al 03 de Diciembre  ·  Orden continuo comenzando en Ezequiel (1,189 capítulos)</div>' + '<div class="p365-doc-prog-row" style="margin-top:10px;">' +
+        '<div class="p365-doc-prog-text">Avance acumulado: <strong>' + doneDays + ' de 365 días</strong> (' + pct + '%)  ·  ' + doneCaps.toLocaleString('es-CL') + ' / 1.189 caps.</div>' +
+        '<button type="button" class="p365-btn p365-today-jump" id="p365-goto-today-btn">📅 Ir al día de hoy</button>' +
       '</div>' +
-      '<div class="p365-prog-bar"><div class="p365-prog-fill" style="width:' + pct + '%;"></div></div>' +
+      '<div class="p365-prog-bar" style="background:#E2E8F0;height:6px;margin-top:6px;"><div class="p365-prog-fill" style="width:' + pct + '%;background:#143F85;"></div></div>' +
     '</div>';
 
-    html += '<div class="p365-controls">' +
+    // Barra de filtros y respaldo
+    html += '<div class="p365-controls p365-pdf-toolbar">' +
       '<select id="p365-sec-filter" class="p365-select">' + secOptions + '</select>' +
       '<select id="p365-status-filter" class="p365-select">' +
         '<option value="ALL"' + (currentFilterStatus === 'ALL' ? ' selected' : '') + '>Estado: Todos</option>' +
@@ -26866,7 +27066,8 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
     '</div>';
 
     var lastSection = '';
-    var shownCards = 0;
+    var shownRows = 0;
+    var rowsHtml = '';
 
     for (var j = 0; j < PLAN_365.length; j++) {
       var item = PLAN_365[j];
@@ -26878,34 +27079,44 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
       if (currentFilterStatus === 'DONE' && !isDone) continue;
 
       if (item.section !== lastSection) {
-        html += '<div class="p365-month-hdr">' + item.section + '</div>';
+        rowsHtml += '<tr class="p365-tbl-month-row"><td colspan="5">' + item.section + '</td></tr>';
         lastSection = item.section;
       }
 
-      var segBtns = item.segments.map(function(sg, idxSeg) {
+      var segLinks = item.segments.map(function(sg, idxSeg) {
         var txtBtn = sg.name + ' ' + (sg.c1 === sg.c2 ? sg.c1 : (sg.c1 + '-' + sg.c2));
-        return '<button type="button" class="p365-read-link" data-p365-open-day="' + item.dayNum + '" data-p365-seg="' + idxSeg + '" title="Abrir lectura en la Biblia">📖 ' + txtBtn + '</button>';
-      }).join('');
+        return '<button type="button" class="p365-tbl-portion-link" data-p365-open-day="' + item.dayNum + '" data-p365-seg="' + idxSeg + '" title="Abrir pasaje en la Biblia">' + txtBtn + '</button>';
+      }).join('<span class="p365-tbl-sep">; </span>');
 
-      html += '<div class="p365-card' + (isDone ? ' is-done' : '') + (isToday ? ' is-today' : '') + '" data-p365-card="' + item.dayNum + '"' + (isToday ? ' id="p365-today-card"' : '') + '>' +
-        '<div class="p365-card-left">' +
-          '<button type="button" class="p365-check-box" data-p365-toggle="' + item.dayNum + '" aria-label="Marcar Día ' + item.dayNum + ' como leído" title="Clic para marcar o desmarcar como leído">' + (isDone ? '✓' : '') + '</button>' +
-          '<div class="p365-info">' +
-            '<div class="p365-meta">' +
-              '<span class="p365-day-tag">Día ' + item.dayNum + '</span>' +
-              '<span>' + item.dateLabel + '</span>' +
-              (isToday ? '<span class="p365-today-badge">HOY</span>' : '') +
-            '</div>' +
-            '<div class="p365-reading-btns">' + segBtns + '</div>' +
-          '</div>' +
-        '</div>' +
-        '<span class="p365-caps-pill">' + item.capsCount + ' caps.</span>' +
-      '</div>';
-      shownCards++;
+      rowsHtml += '<tr class="p365-tbl-row' + (isDone ? ' is-done' : '') + (isToday ? ' is-today' : '') + '" data-p365-card="' + item.dayNum + '"' + (isToday ? ' id="p365-today-card"' : '') + '>' +
+        '<td class="p365-col-day">Día ' + item.dayNum + '</td>' +
+        '<td class="p365-col-date">' + item.dateLabel + (isToday ? ' <span class="p365-today-badge">HOY</span>' : '') + '</td>' +
+        '<td class="p365-col-portion">' + segLinks + '</td>' +
+        '<td class="p365-col-caps">' + item.capsCount + '</td>' +
+        '<td class="p365-col-check">' +
+          '<button type="button" class="p365-tbl-checkbox' + (isDone ? ' is-checked' : '') + '" data-p365-toggle="' + item.dayNum + '" aria-label="Marcar Día ' + item.dayNum + ' como leído" title="Clic para marcar o desmarcar como leído">' + (isDone ? '✓' : '') + '</button>' +
+        '</td>' +
+      '</tr>';
+      shownRows++;
     }
 
-    if (shownCards === 0) {
+    if (shownRows === 0) {
       html += '<div style="text-align:center;padding:24px;color:#64748B;font-weight:700;">No hay días que coincidan con este filtro.</div>';
+    } else {
+      html += '<div class="p365-tbl-scroll">' +
+        '<table class="p365-pdf-table">' +
+          '<thead>' +
+            '<tr>' +
+              '<th class="p365-col-day">Día</th>' +
+              '<th class="p365-col-date">Fecha</th>' +
+              '<th class="p365-col-portion">Porción Bíblica</th>' +
+              '<th class="p365-col-caps">Caps.</th>' +
+              '<th class="p365-col-check">Leído</th>' +
+            '</tr>' +
+          '</thead>' +
+          '<tbody>' + rowsHtml + '</tbody>' +
+        '</table>' +
+      '</div>';
     }
 
     html += '</div>';
@@ -27688,6 +27899,329 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
 })();
 </script>
 <!-- EZEQUIEL_ADORACION_PURA_JS_END -->
+<!-- RSVP_SUBTEMAS_START -->
+<script>
+(function() {
+  var EXCLUDE_SEL = '.rsvp-trigger-bar, .rsvp-zap-btn, button, script, style, .sec-acc-arrow, .sub-acc-arrow, audio, video, iframe';
+
+  function getSubtemaCleanText(container) {
+    if (!container) return '';
+    var clone = container.cloneNode(true);
+    var bad = clone.querySelectorAll(EXCLUDE_SEL);
+    for (var i = 0; i < bad.length; i++) bad[i].remove();
+    return (clone.textContent || '').replace(/\s+/g, ' ').trim();
+  }
+
+  function buildSubtemaZapBtn(fullTitle, bodyEl) {
+    var bar = document.createElement('div');
+    bar.className = 'rsvp-trigger-bar rsvp-subtema-bar';
+    bar.style.margin = '6px 0 10px 0';
+
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'rsvp-zap-btn';
+    btn.innerHTML = '⚡ Lectura rápida';
+    btn.title = 'Abrir lectura rápida RSVP solo de este subtema';
+
+    btn.addEventListener('click', function(ev) {
+      ev.preventDefault();
+      ev.stopPropagation();
+      var txt = getSubtemaCleanText(bodyEl);
+      if (!txt) return;
+      if (typeof window.openRsvpReader === 'function') {
+        window.openRsvpReader(fullTitle, txt);
+      }
+    });
+
+    bar.appendChild(btn);
+    return bar;
+  }
+
+  function deduplicateBars(container) {
+    var bars = container.querySelectorAll(':scope > .rsvp-trigger-bar');
+    for (var i = 1; i < bars.length; i++) {
+      bars[i].remove();
+    }
+  }
+
+  function injectSubtemaRsvpButtons() {
+    var books = document.querySelectorAll('[id^="libro-"]');
+    for (var b = 0; b < books.length; b++) {
+      var book = books[b];
+      var secBodies = book.querySelectorAll('.sec-acc-body');
+      for (var s = 0; s < secBodies.length; s++) {
+        var sb = secBodies[s];
+        var prevH2 = sb.previousElementSibling;
+        var secTitle = prevH2 ? prevH2.textContent.replace(/[\u25B6\u25BC]/g, '').trim() : '';
+        if (/REGISTRO TABULAR/i.test(secTitle)) continue;
+
+        var subHeaders = sb.querySelectorAll('h3, h4');
+        for (var h = 0; h < subHeaders.length; h++) {
+          var sh = subHeaders[h];
+          var subBody = sh.nextElementSibling;
+          if (!subBody) continue;
+          if (subBody.tagName === 'H3' || subBody.tagName === 'H4') continue;
+
+          // Si ya existe CUALQUIER barra .rsvp-trigger-bar directa en este subtema, limpiar extras y omitir
+          if (subBody.querySelector(':scope > .rsvp-trigger-bar')) {
+            deduplicateBars(subBody);
+            sh.dataset.rsvpSubReady = '1';
+            continue;
+          }
+
+          if (sh.dataset.rsvpSubReady === '1') continue;
+
+          var rawSubTitle = sh.textContent.replace(/[\u25B6\u25BC]/g, '').trim();
+          if (!rawSubTitle) continue;
+
+          var textCheck = getSubtemaCleanText(subBody);
+          if (textCheck.split(/\s+/).length < 15) continue;
+
+          sh.dataset.rsvpSubReady = '1';
+          var displayTitle = secTitle ? (secTitle + ' — ' + rawSubTitle) : rawSubTitle;
+          var triggerBar = buildSubtemaZapBtn(displayTitle, subBody);
+          subBody.insertBefore(triggerBar, subBody.firstChild);
+        }
+      }
+    }
+  }
+
+  function runSafe() {
+    injectSubtemaRsvpButtons();
+    setTimeout(injectSubtemaRsvpButtons, 500);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', runSafe);
+  } else {
+    runSafe();
+  }
+})();
+</script>
+<!-- RSVP_SUBTEMAS_END -->
+<!-- CLEAN_BUBBLE_HDR_START -->
+<style>
+  button[id*="close-all" i],
+  button[id*="cerrar-todo" i],
+  button[class*="close-all" i],
+  button[class*="cerrar-todo" i],
+  .vb-close-all,
+  #vb-close-all,
+  #vb-close-all-btn {
+    display: none !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+  }
+</style>
+<script>
+(function() {
+  function hideCloseAll(root) {
+    var btns = (root || document).querySelectorAll('button');
+    for (var i = 0; i < btns.length; i++) {
+      var txt = (btns[i].textContent || '').replace(/\s+/g, ' ').trim().toLowerCase();
+      if (txt === 'cerrar todo') {
+        btns[i].style.setProperty('display', 'none', 'important');
+      }
+    }
+  }
+
+  function init() {
+    hideCloseAll(document);
+    var obs = new MutationObserver(function() {
+      hideCloseAll(document);
+    });
+    obs.observe(document.body, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ['style', 'class', 'hidden']
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();
+</script>
+<!-- CLEAN_BUBBLE_HDR_END -->
+<!-- SZ_MODO_LECTURA_START -->
+<style>
+  .sz-reading-toggle-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    border: 1px solid #93C5FD;
+    background: #EFF6FF;
+    color: #1E3A8A;
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    margin-right: 8px;
+    transition: all 0.16s ease;
+  }
+  .sz-reading-toggle-btn:hover {
+    background: #DBEAFE;
+    border-color: #3B82F6;
+  }
+  body.sz-reading-mode .sz-reading-toggle-btn {
+    background: #143F85;
+    color: #FFFFFF;
+    border-color: #143F85;
+  }
+  body.sz-reading-mode .sz-reading-toggle-btn:hover {
+    background: #0F2E63;
+  }
+
+  /* Ocultar barra lateral izquierda en Modo Lectura */
+  body.sz-reading-mode .sz-sidebar-hidden {
+    display: none !important;
+  }
+
+  /* Expandir y centrar el área de lectura */
+  body.sz-reading-mode .sz-main-expanded {
+    margin-left: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    background: #F4F1EA !important;
+  }
+
+  body.sz-reading-mode #zona-estudio-sheet-body,
+  body.sz-reading-mode .sz-reader-surface {
+    max-width: 820px !important;
+    margin: 0 auto !important;
+    background: #FCFBF7 !important;
+    padding: 24px 32px !important;
+    border-radius: 12px !important;
+    box-shadow: 0 4px 20px rgba(15, 23, 42, 0.07) !important;
+    font-size: 18.5px !important;
+    line-height: 1.85 !important;
+    color: #1C1917 !important;
+  }
+
+  body.sz-reading-mode #zona-estudio-sheet-body p,
+  body.sz-reading-mode .sz-reader-surface p {
+    font-size: 18.5px !important;
+    line-height: 1.85 !important;
+    margin-bottom: 1.15em !important;
+  }
+</style>
+
+<script>
+(function() {
+  var sidebarEl = null;
+  var mainEl = null;
+
+  function resolveLayoutElements() {
+    var drawer = document.getElementById('sz-books-drawer');
+    if (drawer && !sidebarEl) {
+      var cur = drawer.parentElement;
+      while (cur && cur !== document.body) {
+        var st = window.getComputedStyle(cur);
+        if (cur.tagName === 'ASIDE' || cur.tagName === 'NAV' ||
+            (parseInt(st.width, 10) > 180 && parseInt(st.width, 10) < 420 && cur.nextElementSibling)) {
+          sidebarEl = cur;
+          mainEl = cur.nextElementSibling;
+          break;
+        }
+        cur = cur.parentElement;
+      }
+    }
+  }
+
+  function updateButtonLabels() {
+    var active = document.body.classList.contains('sz-reading-mode');
+    var btns = document.querySelectorAll('.sz-reading-toggle-btn');
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].innerHTML = active ? '✕ Salir modo lectura' : '📖 Modo lectura';
+      btns[i].title = active ? 'Restaurar vista normal con barra lateral (Esc)' : 'Ocultar barra lateral y centrar texto para lectura cómoda';
+    }
+  }
+
+  function setReadingMode(enable) {
+    resolveLayoutElements();
+    document.body.classList.toggle('sz-reading-mode', !!enable);
+    if (sidebarEl) sidebarEl.classList.toggle('sz-sidebar-hidden', !!enable);
+    if (mainEl) mainEl.classList.toggle('sz-main-expanded', !!enable);
+    updateButtonLabels();
+  }
+
+  function injectReadingModeButtons() {
+    // Buscar las barras RSVP dentro de Zona de Estudio
+    var szRoot = document.getElementById('zona-estudio-sheet-body') || document;
+    var bars = szRoot.querySelectorAll('.rsvp-trigger-bar');
+
+    // Si aún no está dentro de #zona-estudio-sheet-body, detectar por la cabecera azul con "← Volver a la Biblia"
+    if (!bars.length) {
+      var allBtns = document.querySelectorAll('button');
+      for (var b = 0; b < allBtns.length; b++) {
+        if ((allBtns[b].textContent || '').indexOf('Volver a la Biblia') !== -1) {
+          var host = allBtns[b].closest('div');
+          var container = host && host.parentElement ? host.parentElement : document;
+          bars = container.querySelectorAll('.rsvp-trigger-bar');
+          if (bars.length) break;
+        }
+      }
+    }
+
+    for (var i = 0; i < bars.length; i++) {
+      var bar = bars[i];
+      if (bar.querySelector('.sz-reading-toggle-btn')) continue;
+
+      var readBtn = document.createElement('button');
+      readBtn.type = 'button';
+      readBtn.className = 'sz-reading-toggle-btn';
+      readBtn.innerHTML = document.body.classList.contains('sz-reading-mode') ? '✕ Salir modo lectura' : '📖 Modo lectura';
+
+      readBtn.addEventListener('click', function(ev) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        var isNow = !document.body.classList.contains('sz-reading-mode');
+        setReadingMode(isNow);
+      });
+
+      bar.insertBefore(readBtn, bar.firstChild);
+
+      // Marcar el contenedor de texto hermano para aplicar estilos de lectura
+      var contentBox = bar.parentElement;
+      if (contentBox) contentBox.classList.add('sz-reader-surface');
+    }
+  }
+
+  // Salir del modo lectura al presionar Escape o volver a la Biblia
+  document.addEventListener('keydown', function(ev) {
+    if (ev.key === 'Escape' && document.body.classList.contains('sz-reading-mode')) {
+      setReadingMode(false);
+    }
+  });
+
+  document.addEventListener('click', function(ev) {
+    var btn = ev.target && ev.target.closest ? ev.target.closest('button, a') : null;
+    if (btn && (btn.textContent || '').indexOf('Volver a la Biblia') !== -1) {
+      setReadingMode(false);
+    }
+  });
+
+  function init() {
+    injectReadingModeButtons();
+    var obs = new MutationObserver(function() {
+      injectReadingModeButtons();
+    });
+    obs.observe(document.body, { childList: true, subtree: true });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();
+</script>
+<!-- SZ_MODO_LECTURA_END -->
 </body>
 
 </html>
