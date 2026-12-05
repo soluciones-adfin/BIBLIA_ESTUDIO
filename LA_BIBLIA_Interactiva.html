@@ -21453,6 +21453,27 @@ function buildTheologyHtml(db, vk, filterSrc, qText) {
     syncBackButton();
     positionBubble(activeAnchor);
   }
+function forceCloseAllBubbles() {
+    overlayBubbleStack.length = 0;
+    navStack = [];
+    if (bubble.classList.contains('open')) {
+      closeBubble();
+    }
+    bubble.classList.remove('open', 'pos-above', 'pos-below', 'pos-sheet', 'pos-center', 'mode-persp', 'mode-strong', 'mode-duff', 'mode-gmaster', 'with-orig');
+    bubble.style.display = 'none';
+    setTimeout(function() { bubble.style.display = ''; }, 50);
+  }
+  window.__forceCloseAllBubbles = forceCloseAllBubbles;
+  window.__getActiveStrongState = function() {
+    return activeStrongState ? Object.assign({}, activeStrongState) : null;
+  };
+  window.__reopenStrongFromIndex = function(st) {
+    if (!st || !st.code) return;
+    if (typeof openStrongBubble === 'function') {
+      openStrongBubble(null, st, false);
+    }
+  };
+
 function closeBubble() {
     if (!bubble.classList.contains('open')) return;
     if (overlayBubbleStack.length > 0) { restoreOverlayEntry(overlayBubbleStack.pop()); return; }
@@ -29303,12 +29324,17 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
     }
 
     if (lastStudyContext) {
-      window.scrollTo({ top: lastStudyContext.scrollY || 0, behavior: 'auto' });
-      if (lastStudyContext.verseHref) {
-        var link = document.querySelector('a.jw-verse[href="' + lastStudyContext.verseHref + '"]');
+      var ctx = lastStudyContext;
+      lastStudyContext = null;
+      window.scrollTo({ top: ctx.scrollY || 0, behavior: 'auto' });
+      if (ctx.strongState && typeof window.__reopenStrongFromIndex === 'function') {
+        setTimeout(function() {
+          window.__reopenStrongFromIndex(ctx.strongState);
+        }, 40);
+      } else if (ctx.verseHref) {
+        var link = document.querySelector('a.jw-verse[href="' + ctx.verseHref + '"]');
         if (link) link.click();
       }
-      lastStudyContext = null;
     }
   }
 
@@ -29317,17 +29343,20 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
     if (!bookContent) return;
 
     var vbJw = document.getElementById('vb-jw-link');
+    var prevStrong = (typeof window.__getActiveStrongState === 'function') ? window.__getActiveStrongState() : null;
+    if (!prevStrong && code) prevStrong = { code: code };
     lastStudyContext = {
       scrollY: window.scrollY || window.pageYOffset || 0,
-      verseHref: (vbJw && vbJw.href) ? vbJw.getAttribute('href') : ''
+      verseHref: (vbJw && vbJw.href) ? vbJw.getAttribute('href') : '',
+      strongState: prevStrong
     };
 
-    var bubble = document.getElementById('verse-bubble');
-    if (bubble) {
-      bubble.classList.remove('open');
-      bubble.style.display = '';
+    if (typeof window.__forceCloseAllBubbles === 'function') {
+      window.__forceCloseAllBubbles();
+    } else {
+      var bubble = document.getElementById('verse-bubble');
+      if (bubble) bubble.classList.remove('open');
     }
-    try { if (typeof window.__closeAllBubbles === 'function') window.__closeAllBubbles(); } catch (e) {}
     if (typeof window.__setSidebarOpen === 'function' && window.innerWidth <= 1080) {
       window.__setSidebarOpen(false);
     }
@@ -29463,7 +29492,7 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
         '<div class="swi-header-card">' +
           '<div class="swi-top-nav">' +
             '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">' +
-              '<button type="button" class="swi-back-btn" id="swi-back-study-btn">← Volver al estudio</button>' +
+              '<button type="button" class="swi-back-btn" id="swi-back-study-btn">← Volver a la ficha Strong</button>' +
               '<button type="button" class="swi-back-btn" id="swi-open-sidebar-btn" style="background:#FFFFFF;">☰ Panel lateral</button>' +
             '</div>' +
             '<span class="swi-badge-canon">Índice Exhaustivo de Palabras · Strong ' + (isHeb ? 'Hebreo / Arameo' : 'Griego') + '</span>' +
