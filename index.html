@@ -20186,6 +20186,13 @@ function syncBackButton() {
     }
   }
   window.__syncBubbleBack = syncBackButton;
+  window.__snapshotBubbleNav = function() { return navStack.slice(); };
+  window.__restoreBubbleNav = function(snap) {
+    if (Array.isArray(snap) && snap.length > 0 && navStack.length === 0) {
+      navStack = snap.slice();
+    }
+    syncBackButton();
+  };
 
   // =========================================================================
   // BIBLE VERSE RENDERER (TNM 2019 + STRONG SUPERSCRIPTS + HEB/GRK STRIP + DUFF GRAMMAR)
@@ -21483,6 +21490,10 @@ window.__getOverlayStackDepth = function() {
   };
 
 function closeBubble() {
+    /* SWI_MOBILE_SUSPEND_GUARD */
+    var _swiBblGuard = document.getElementById('verse-bubble');
+    if (window.innerWidth <= 1080 && _swiBblGuard && _swiBblGuard.classList.contains('swi-suspended')) return;
+
     if (!bubble.classList.contains('open')) return;
     if (overlayBubbleStack.length > 0) {
       restoreOverlayEntry(overlayBubbleStack.pop());
@@ -29393,12 +29404,23 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
       if (ctx.wasBubbleOpen && bubble) {
         bubble.classList.remove('swi-suspended');
         bubble.classList.add('open');
-        if (typeof window.__syncBubbleBack === 'function') {
+        if (ctx.savedNavStack && typeof window.__restoreBubbleNav === 'function') {
+          window.__restoreBubbleNav(ctx.savedNavStack);
+        } else if (typeof window.__syncBubbleBack === 'function') {
           window.__syncBubbleBack();
         }
       }
     }
   }
+
+  /* SWI_BACK_CAPTURE_GUARD */
+  document.addEventListener('click', function(ev) {
+    var backBtn = ev.target && ev.target.closest ? ev.target.closest('#swi-back-study-btn') : null;
+    if (!backBtn) return;
+    ev.preventDefault();
+    ev.stopImmediatePropagation();
+    closeStrongWordIndexView();
+  }, true);
 
   function openStrongWordIndexView(code) {
     var bookContent = document.getElementById('book-content');
@@ -29413,6 +29435,7 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
     lastStudyContext = {
       scrollY: window.scrollY || window.pageYOffset || 0,
       wasBubbleOpen: wasBubbleOpen,
+      savedNavStack: (typeof window.__snapshotBubbleNav === 'function') ? window.__snapshotBubbleNav() : [],
       baseStackDepth: (typeof window.__getOverlayStackDepth === 'function') ? window.__getOverlayStackDepth() : 0
     };
 
