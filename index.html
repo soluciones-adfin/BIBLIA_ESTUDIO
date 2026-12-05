@@ -31349,6 +31349,80 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
     contain-intrinsic-size: 1px 180px;
   }
 </style>
+
+<script id="mobile-analysis-links-fix">
+(function() {
+  var analysisBaseDepth = null;
+  var LINK_SELECTOR = [
+    '.jw-verse',
+    '.jw-persp',
+    '.jw-persp-char',
+    '.jw-persp-link',
+    '.jw-strong',
+    '.jw-ps-direct',
+    'a[href^="#it-"]',
+    'a[href^="#ps-"]',
+    'a[href^="#st-"]',
+    '[data-it-id]',
+    '[data-verse]',
+    '[data-strong]'
+  ].join(', ');
+
+  // 1. Al tocar cualquier texto bíblico, Perspicacia o Strong dentro del Análisis (o Zona de Estudio),
+  // despertar #verse-bubble quitando swi-suspended para que sea visible en celular.
+  document.addEventListener('click', function(ev) {
+    var t = ev.target;
+    if (!t || !t.closest) return;
+    if (t.closest('#verse-bubble') || t.closest('#strong-word-index-view')) return;
+
+    var link = t.closest(LINK_SELECTOR);
+    if (!link) return;
+
+    var inContent = link.closest('#book-content, section.book-chapter, section.teo-chapter, #zona-estudio-reader');
+    if (!inContent) return;
+
+    var bbl = document.getElementById('verse-bubble');
+    if (bbl && bbl.classList.contains('swi-suspended')) {
+      // Guardar la profundidad base para volver al Análisis al cerrar esta burbuja
+      if (typeof window.__getOverlayStackDepth === 'function') {
+        analysisBaseDepth = window.__getOverlayStackDepth();
+      } else {
+        analysisBaseDepth = 0;
+      }
+      bbl.classList.remove('swi-suspended');
+    }
+  }, true);
+
+  // 2. Cuando el usuario cierra la burbuja abierta desde el Análisis y se restaura la pila
+  // hasta la burbuja original de Biblia, volver a suspenderla para aterrizar en el Análisis
+  // (manteniendo activo el botón flotante "← Volver a Biblia").
+  var prevOnPop = window.__onOverlayPopped;
+  window.__onOverlayPopped = function(newDepth) {
+    if (analysisBaseDepth !== null && newDepth <= analysisBaseDepth) {
+      var fab = document.getElementById('mobile-sidebar-return-fab');
+      var inAnalysis = document.body.classList.contains('modo-analisis-libro-unico') ||
+                       (fab && fab.getAttribute('data-return-bubble') === '1');
+      if (inAnalysis && !document.getElementById('strong-word-index-view')) {
+        var bbl = document.getElementById('verse-bubble');
+        if (bbl) bbl.classList.add('swi-suspended');
+      }
+      analysisBaseDepth = null;
+    }
+    if (typeof prevOnPop === 'function') {
+      prevOnPop(newDepth);
+    }
+  };
+
+  // 3. Limpiar estado si el usuario vuelve explícitamente a Biblia con el botón flotante
+  document.addEventListener('click', function(ev) {
+    var fab = ev.target && ev.target.closest ? ev.target.closest('#mobile-sidebar-return-fab') : null;
+    if (fab) {
+      analysisBaseDepth = null;
+    }
+  }, true);
+})();
+</script>
+
 </body>
 
 </html>
