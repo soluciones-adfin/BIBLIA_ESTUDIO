@@ -20597,6 +20597,7 @@ function syncBackButton() {
           } else {
             lxxLine += '.';
           }
+          lxxLine += ' <button type="button" class="st-lxx-open-btn" data-lxx-ref="' + escapeHtml(state.ref) + '" data-lxx-greek="' + escapeHtml(lxxHit.greek) + '" title="Abrir versículo en la Septuaginta griega con códigos léxicos">📜 LXX</button>';
           lxxLine += '</span>';
           ctxParts.push(lxxLine);
         }
@@ -32485,6 +32486,622 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
       state.limit = 40;
       clearTimeout(_msTimer);
       _msTimer = setTimeout(applyFilter, 140);
+    }
+  });
+})();
+</script>
+
+<style id="lxx-reader-styles">
+  .st-lxx-open-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin-left: 8px;
+    padding: 2px 10px;
+    border-radius: 999px;
+    border: 1.5px solid #7c2d12;
+    background: linear-gradient(135deg, #fff7ed 0%, #fed7aa 100%);
+    color: #7c2d12;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    vertical-align: middle;
+    box-shadow: 0 1px 3px rgba(124, 45, 18, 0.16);
+  }
+  .st-lxx-open-btn:hover {
+    background: #7c2d12;
+    color: #ffffff;
+  }
+  #lxx-reader-modal {
+    display: none;
+    position: fixed !important;
+    inset: 0;
+    width: 100vw;
+    height: 100dvh;
+    z-index: 2147483646 !important;
+    background: #f8fafc !important;
+    color: #0f172a !important;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  #lxx-reader-modal.is-open { display: flex !important; }
+  .lxx-hdr {
+    background: linear-gradient(135deg, #1e3a8a 0%, #7c2d12 100%) !important;
+    color: #fff !important;
+    padding: 11px 16px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex: 0 0 auto;
+  }
+  .lxx-hdr-title { font-size: 16px; font-weight: 800; color: #fff !important; }
+  .lxx-hdr-sub { font-size: 11.5px; color: #fde68a !important; margin-top: 2px; }
+  .lxx-hdr-actions { display: flex; gap: 8px; align-items: center; }
+  .lxx-btn-top {
+    background: rgba(255,255,255,0.18) !important;
+    color: #fff !important;
+    border: 1px solid rgba(255,255,255,0.38) !important;
+    border-radius: 8px;
+    padding: 6px 12px;
+    font-size: 12.5px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .lxx-btn-top.is-active {
+    background: #fef08a !important;
+    color: #7c2d12 !important;
+    border-color: #fef08a !important;
+  }
+  .lxx-toolbar {
+    padding: 9px 14px;
+    background: #ffffff !important;
+    border-bottom: 1px solid #cbd5e1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    flex: 0 0 auto;
+  }
+  .lxx-select {
+    padding: 6px 10px;
+    border-radius: 8px;
+    border: 1px solid #94a3b8;
+    font-size: 13.5px;
+    font-weight: 700;
+    background: #fff !important;
+    color: #0f172a !important;
+  }
+  .lxx-dict-search {
+    flex: 1 1 220px;
+    padding: 6px 11px;
+    border-radius: 8px;
+    border: 1px solid #94a3b8;
+    font-size: 13.5px;
+    background: #fff !important;
+    color: #0f172a !important;
+  }
+  .lxx-body-split {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    max-width: 1020px;
+    width: 100%;
+    margin: 0 auto;
+  }
+  .lxx-verses-pane {
+    flex: 1 1 auto;
+    overflow-y: auto;
+    padding: 14px 16px 28px;
+    -webkit-overflow-scrolling: touch;
+  }
+  .lxx-verse-row {
+    padding: 10px 12px;
+    margin-bottom: 8px;
+    border-radius: 10px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    line-height: 1.95;
+    font-size: 18px;
+  }
+  .lxx-verse-row.is-target-verse {
+    background: #fffbeb !important;
+    border: 2px solid #ea580c !important;
+    box-shadow: 0 0 0 3px rgba(251, 146, 60, 0.25);
+  }
+  .lxx-vnum {
+    display: inline-block;
+    min-width: 24px;
+    font-size: 12.5px;
+    font-weight: 800;
+    color: #7c2d12;
+    margin-right: 6px;
+    vertical-align: baseline;
+  }
+  .lxx-tok {
+    display: inline;
+    cursor: pointer;
+    padding: 1px 2px;
+    border-radius: 4px;
+    transition: background 0.15s ease;
+  }
+  .lxx-tok:hover {
+    background: #e0f2fe;
+    color: #0369a1;
+  }
+  .lxx-tok.is-target-tok {
+    background: #fde047 !important;
+    color: #7c2d12 !important;
+    font-weight: 800;
+    padding: 1px 5px;
+    border-radius: 5px;
+    border: 1.5px solid #ea580c;
+  }
+  .lxx-tok.is-active-tok {
+    background: #bae6fd !important;
+    color: #0c4a6e !important;
+    outline: 1.5px solid #0284c7;
+  }
+  .lxx-sup {
+    font-size: 10.5px;
+    font-weight: 800;
+    color: #0369a1;
+    margin-left: 1px;
+    vertical-align: super;
+    font-family: system-ui, sans-serif;
+  }
+  .lxx-sup.is-l7 { color: #9a3412; }
+  .lxx-hide-codes .lxx-sup { display: none !important; }
+  .lxx-lex-drawer {
+    flex: 0 0 auto;
+    max-height: 44vh;
+    overflow-y: auto;
+    background: #fff7ed;
+    border-top: 2px solid #ea580c;
+    padding: 12px 16px;
+    box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.12);
+  }
+  .lxx-lex-drawer.is-hidden { display: none !important; }
+  .lxx-code-badge {
+    display: inline-block;
+    padding: 2px 9px;
+    border-radius: 999px;
+    background: #1e3a8a;
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 800;
+    margin-right: 6px;
+  }
+  .lxx-code-badge.is-l7 { background: #7c2d12; }
+  .lxx-dict-results {
+    padding: 12px 16px;
+    overflow-y: auto;
+    flex: 1 1 auto;
+  }
+  .lxx-dict-card {
+    background: #fff;
+    border: 1.5px solid #cbd5e1;
+    border-left: 4px solid #1e3a8a;
+    border-radius: 9px;
+    padding: 10px 12px;
+    margin-bottom: 9px;
+  }
+</style>
+
+<script id="lxx-reader-module">
+(function() {
+  var lxxState = {
+    book: 4,
+    chap: 1,
+    targetVerse: 1,
+    targetGreekNorms: [],
+    showCodes: true,
+    dictQuery: '',
+    selectedTok: null,
+    strongCache: null
+  };
+
+  var BNAME_TO_ID = {
+    'genesis':1,'exodo':2,'levitico':3,'numeros':4,'deuteronomio':5,
+    'josue':6,'jueces':7,'rut':8,'1 samuel':9,'2 samuel':10,
+    '1 reyes':11,'2 reyes':12,'1 cronicas':13,'2 cronicas':14,
+    'esdras':15,'nehemias':16,'ester':17,'job':18,'salmos':19,'salmo':19,
+    'proverbios':20,'eclesiastes':21,'el cantar de los cantares':22,'cantares':22,'cantar de los cantares':22,
+    'isaias':23,'jeremias':24,'lamentaciones':25,'ezequiel':26,'daniel':27,
+    'oseas':28,'joel':29,'amos':30,'abdias':31,'jonas':32,'miqueas':33,
+    'nahum':34,'habacuc':35,'sofonias':36,'ageo':37,'hageo':37,'zacarias':38,'malaquias':39
+  };
+
+  function esc(s) {
+    return String(s || '').replace(/&/g,'&').replace(/</g,'<').replace(/>/g,'>').replace(/"/g,'"');
+  }
+
+  function normGreek(s) {
+    return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ς/g, 'σ').trim();
+  }
+
+  function decodeLxxMorphEs(tag) {
+    if (!tag) return '';
+    var p = String(tag).split('-');
+    var posMap = {
+      'N':'Sustantivo','V':'Verbo','A':'Adjetivo','P':'Pronombre','D':'Pronombre demostrativo',
+      'R':'Pronombre relativo','I':'Pronombre interrogativo','X':'Pronombre indefinido',
+      'T':'Artículo','C':'Conjunción','B':'Preposición','M':'Partícula','E':'Interjección','F':'Reflexivo'
+    };
+    var caseMap = {'N':'Nominativo','G':'Genitivo','D':'Dativo','A':'Acusativo','V':'Vocativo'};
+    var numMap = {'S':'Singular','P':'Plural','D':'Dual'};
+    var genMap = {'M':'Masculino','F':'Femenino','N':'Neutro'};
+    var tenseMap = {'P':'Presente','I':'Imperfecto','F':'Futuro','A':'Aoristo','X':'Perfecto','Y':'Pluscuamperfecto'};
+    var voiceMap = {'A':'Activa','M':'Media','P':'Pasiva','E':'Media/Pasiva'};
+    var moodMap = {'I':'Indicativo','S':'Subjuntivo','O':'Optativo','M':'Imperativo','N':'Infinitivo','P':'Participio'};
+
+    var out = [];
+    var pos = posMap[p[0]] || p[0];
+    out.push(pos);
+    var det = p[1] || '';
+    if (p[0] === 'V' && det.length >= 3) {
+      if (tenseMap[det[0]]) out.push(tenseMap[det[0]]);
+      if (voiceMap[det[1]]) out.push('Voz ' + voiceMap[det[1]]);
+      if (moodMap[det[2]]) out.push(moodMap[det[2]]);
+      var tail = p[2] || det.slice(3);
+      if (tail) {
+        if (tail[0] && '123'.indexOf(tail[0]) !== -1) out.push(tail[0] + 'ª pers.');
+        if (tail[1] && numMap[tail[1]]) out.push(numMap[tail[1]]);
+        if (tail[0] && caseMap[tail[0]]) out.push(caseMap[tail[0]]);
+        if (tail[1] && numMap[tail[1]]) out.push(numMap[tail[1]]);
+        if (tail[2] && genMap[tail[2]]) out.push(genMap[tail[2]]);
+      }
+    } else if (det.length >= 2) {
+      if (caseMap[det[0]]) out.push(caseMap[det[0]]);
+      if (numMap[det[1]]) out.push(numMap[det[1]]);
+      if (det[2] && genMap[det[2]]) out.push(genMap[det[2]]);
+    }
+    return out.join(', ') + ' (' + tag + ')';
+  }
+
+  function ensureStrongEsCache(cb) {
+    if (lxxState.strongCache) { cb(lxxState.strongCache); return; }
+    if (typeof window.__swiLoadStrongDb === 'function') {
+      try {
+        var res = window.__swiLoadStrongDb();
+        if (res && typeof res.then === 'function') {
+          res.then(function(db) { lxxState.strongCache = db || {}; cb(lxxState.strongCache); });
+          return;
+        } else if (res) {
+          lxxState.strongCache = res;
+          cb(lxxState.strongCache);
+          return;
+        }
+      } catch (e) {}
+    }
+    cb({});
+  }
+
+  function ensureLxxReaderDb(cb) {
+    if (window.__LXX_READER_DB__) { cb(window.__LXX_READER_DB__); return; }
+    var existing = document.getElementById('lxx-reader-db-script');
+    if (existing) {
+      existing.addEventListener('load', function() { cb(window.__LXX_READER_DB__); });
+      return;
+    }
+    var sc = document.createElement('script');
+    sc.id = 'lxx-reader-db-script';
+    sc.src = 'septuaginta_lector_db.js';
+    sc.onload = function() { cb(window.__LXX_READER_DB__); };
+    sc.onerror = function() { cb(null); };
+    document.body.appendChild(sc);
+  }
+
+  function ensureModalUi() {
+    if (document.getElementById('lxx-reader-modal')) return;
+    var mod = document.createElement('div');
+    mod.id = 'lxx-reader-modal';
+    mod.innerHTML =
+      '<div class="lxx-hdr">' +
+        '<div>' +
+          '<div class="lxx-hdr-title">📜 Septuaginta Griega (LXX · Rahlfs 1935)</div>' +
+          '<div class="lxx-hdr-sub" id="lxx-sub-info">Texto crítico griego con códigos léxicos Strong (G) y Rahlfs (L7)</div>' +
+        '</div>' +
+        '<div class="lxx-hdr-actions">' +
+          '<button type="button" class="lxx-btn-top is-active" id="lxx-toggle-codes-btn">Códigos G/L7: ON</button>' +
+          '<button type="button" class="lxx-btn-top" id="lxx-close-btn">← Volver a Strong</button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="lxx-toolbar">' +
+        '<select class="lxx-select" id="lxx-book-sel"></select>' +
+        '<select class="lxx-select" id="lxx-chap-sel"></select>' +
+        '<input type="search" class="lxx-dict-search" id="lxx-dict-input" placeholder="Diccionario LXX: busca código (G1520, L700125) o palabra griega/significado..." />' +
+      '</div>' +
+      '<div class="lxx-body-split">' +
+        '<div class="lxx-dict-results" id="lxx-dict-pane" style="display:none;"></div>' +
+        '<div class="lxx-verses-pane" id="lxx-verses-pane"></div>' +
+        '<div class="lxx-lex-drawer is-hidden" id="lxx-lex-drawer"></div>' +
+      '</div>';
+    document.body.appendChild(mod);
+  }
+
+  function populateSelectors(db) {
+    var bSel = document.getElementById('lxx-book-sel');
+    var cSel = document.getElementById('lxx-chap-sel');
+    if (!bSel || !cSel || !db) return;
+
+    var bIds = Object.keys(db.books).map(Number).sort(function(a,b){return a-b;});
+    bSel.innerHTML = bIds.map(function(id) {
+      var sel = (id === lxxState.book) ? ' selected' : '';
+      return '<option value="' + id + '"' + sel + '>' + esc(db.bookNames[String(id)] || ('Libro ' + id)) + '</option>';
+    }).join('');
+
+    var bObj = db.books[String(lxxState.book)] || {};
+    var chaps = Object.keys(bObj).map(Number).sort(function(a,b){return a-b;});
+    if (chaps.indexOf(lxxState.chap) === -1 && chaps.length) lxxState.chap = chaps[0];
+    cSel.innerHTML = chaps.map(function(c) {
+      var sel = (c === lxxState.chap) ? ' selected' : '';
+      return '<option value="' + c + '"' + sel + '>Capítulo ' + c + '</option>';
+    }).join('');
+  }
+
+  function renderChapter(db) {
+    var pane = document.getElementById('lxx-verses-pane');
+    var dictPane = document.getElementById('lxx-dict-pane');
+    if (!pane || !db) return;
+
+    if (lxxState.dictQuery.trim()) {
+      pane.style.display = 'none';
+      dictPane.style.display = 'block';
+      renderDictSearch(db, lxxState.dictQuery.trim());
+      return;
+    }
+    dictPane.style.display = 'none';
+    pane.style.display = 'block';
+    pane.classList.toggle('lxx-hide-codes', !lxxState.showCodes);
+
+    var bObj = db.books[String(lxxState.book)] || {};
+    var cObj = bObj[String(lxxState.chap)] || {};
+    var verses = Object.keys(cObj).map(Number).sort(function(a,b){return a-b;});
+
+    var sub = document.getElementById('lxx-sub-info');
+    if (sub) {
+      sub.textContent = (db.bookNames[String(lxxState.book)] || '') + ' ' + lxxState.chap +
+        ' · Toca cualquier palabra griega para ver su código y definición';
+    }
+
+    var html = verses.map(function(v) {
+      var isTargetV = (v === lxxState.targetVerse);
+      var toks = cObj[String(v)] || [];
+      var toksHtml = toks.map(function(tk, ti) {
+        var w = tk[0], lidx = tk[1], midx = tk[2];
+        var lex = (lidx >= 0 && db.lex[lidx]) ? db.lex[lidx] : null;
+        var pCode = lex ? lex[0] : '';
+        var isTargetW = isTargetV && lxxState.targetGreekNorms.indexOf(normGreek(w)) !== -1;
+        var cls = 'lxx-tok' + (isTargetW ? ' is-target-tok' : '');
+        var supCls = 'lxx-sup' + (pCode.indexOf('L7') === 0 ? ' is-l7' : '');
+        var supHtml = pCode ? ('<sup class="' + supCls + '">' + esc(pCode) + '</sup>') : '';
+        return '<span class="' + cls + '" data-lxx-v="' + v + '" data-lxx-ti="' + ti + '">' + esc(w) + supHtml + '</span>';
+      }).join(' ');
+      return '<div class="lxx-verse-row' + (isTargetV ? ' is-target-verse' : '') + '" data-lxx-verse-box="' + v + '">' +
+        '<span class="lxx-vnum">' + v + '</span>' + toksHtml + '</div>';
+    }).join('');
+
+    pane.innerHTML = html || '<p style="padding:20px;color:#64748b;">Capítulo no disponible.</p>';
+
+    if (lxxState.targetVerse) {
+      setTimeout(function() {
+        var vBox = pane.querySelector('[data-lxx-verse-box="' + lxxState.targetVerse + '"]');
+        if (vBox) vBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }, 60);
+    }
+  }
+
+  function showWordLexDrawer(db, v, ti) {
+    var drawer = document.getElementById('lxx-lex-drawer');
+    if (!drawer || !db) return;
+    var bObj = db.books[String(lxxState.book)] || {};
+    var cObj = bObj[String(lxxState.chap)] || {};
+    var tk = (cObj[String(v)] || [])[ti];
+    if (!tk) return;
+
+    var word = tk[0];
+    var lex = (tk[1] >= 0 && db.lex[tk[1]]) ? db.lex[tk[1]] : ['', '', word, '', '', ''];
+    var morphTag = (tk[2] >= 0 && db.morphs[tk[2]]) ? db.morphs[tk[2]] : '';
+    var pCode = lex[0], altL7 = lex[1], lemma = lex[2] || word, translit = lex[3], pos = lex[4], lxxGloss = lex[5];
+
+    ensureStrongEsCache(function(strongEsDb) {
+      var esDefHtml = '';
+      if (pCode && pCode.indexOf('G') === 0 && strongEsDb[pCode]) {
+        esDefHtml = '<div style="margin-top:6px;padding:7px 10px;background:#fff;border-radius:8px;border:1px solid #cbd5e1;font-size:13px;line-height:1.45;">' +
+          '<strong>Diccionario Strong Español (' + esc(pCode) + '):</strong> ' + strongEsDb[pCode][3] + '</div>';
+      }
+      var lxxDefHtml = lxxGloss
+        ? '<div style="margin-top:6px;font-size:13px;color:#334155;"><strong>Léxico Septuaginta (Rahlfs' + (altL7 ? ' · ' + esc(altL7) : '') + '):</strong> <em>' + esc(lxxGloss) + '</em>' + (pos ? ' · <span style="color:#64748b;">' + esc(pos) + '</span>' : '') + '</div>'
+        : '';
+      var strongJumpBtn = (pCode && pCode.indexOf('G') === 0)
+        ? ' <button type="button" class="st-lxx-open-btn" data-lxx-jump-strong="' + esc(pCode) + '">📖 Ver ficha completa ' + esc(pCode) + '</button>'
+        : '';
+
+      drawer.classList.remove('is-hidden');
+      drawer.innerHTML =
+        '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">' +
+          '<div>' +
+            '<span class="lxx-code-badge' + (pCode.indexOf('L7') === 0 ? ' is-l7' : '') + '">' + esc(pCode || 'LXX') + '</span>' +
+            '<strong lang="el" style="font-size:19px;color:#7c2d12;">' + esc(lemma) + '</strong>' +
+            (translit ? ' <em style="color:#475569;font-size:13px;">(' + esc(translit) + ')</em>' : '') +
+            ' · <span style="font-size:12.5px;color:#334155;">Forma en el texto: <strong lang="el">' + esc(word) + '</strong></span>' +
+            strongJumpBtn +
+          '</div>' +
+          '<button type="button" id="lxx-close-drawer" style="background:none;border:none;font-size:18px;font-weight:800;cursor:pointer;color:#7c2d12;">×</button>' +
+        '</div>' +
+        (morphTag ? '<div style="font-size:12.5px;color:#1e3a8a;margin-top:4px;"><strong>Morfología:</strong> ' + esc(decodeLxxMorphEs(morphTag)) + '</div>' : '') +
+        esDefHtml +
+        lxxDefHtml;
+    });
+  }
+
+  function renderDictSearch(db, q) {
+    var dictPane = document.getElementById('lxx-dict-pane');
+    if (!dictPane) return;
+    var nq = normGreek(q);
+    var rawUpper = q.toUpperCase().trim();
+    var matches = [];
+    for (var i = 0; i < db.lex.length; i++) {
+      var item = db.lex[i]; // [pCode, altL7, lemma, translit, pos, gloss]
+      var codeMatch = item[0].toUpperCase() === rawUpper || item[1].toUpperCase() === rawUpper ||
+        (rawUpper.match(/^\d+$/) && (item[0] === 'G' + rawUpper || item[0] === 'L' + rawUpper));
+      if (codeMatch || normGreek(item[2]).indexOf(nq) !== -1 || item[3].toLowerCase().indexOf(q.toLowerCase()) !== -1 || item[5].toLowerCase().indexOf(q.toLowerCase()) !== -1) {
+        matches.push(item);
+        if (matches.length >= 60) break;
+      }
+    }
+    if (!matches.length) {
+      dictPane.innerHTML = '<p style="text-align:center;color:#64748b;padding:24px;">Sin coincidencias en el diccionario griego de la Septuaginta para «' + esc(q) + '».</p>';
+      return;
+    }
+    ensureStrongEsCache(function(strongEsDb) {
+      dictPane.innerHTML = matches.map(function(it) {
+        var pCode = it[0], altL7 = it[1], lem = it[2], tr = it[3], pos = it[4], gl = it[5];
+        var esTxt = (pCode && pCode.indexOf('G') === 0 && strongEsDb[pCode])
+          ? '<div style="font-size:13px;margin-top:4px;color:#0f172a;">' + strongEsDb[pCode][3] + '</div>'
+          : '';
+        return '<div class="lxx-dict-card">' +
+          '<span class="lxx-code-badge' + (pCode.indexOf('L7') === 0 ? ' is-l7' : '') + '">' + esc(pCode) + '</span>' +
+          (altL7 ? '<span class="lxx-code-badge is-l7">' + esc(altL7) + '</span>' : '') +
+          '<strong lang="el" style="font-size:17px;color:#7c2d12;">' + esc(lem) + '</strong>' +
+          (tr ? ' <em style="color:#475569;">(' + esc(tr) + ')</em>' : '') +
+          (pos ? ' · <span style="font-size:12px;color:#64748b;">' + esc(pos) + '</span>' : '') +
+          esTxt +
+          (gl ? '<div style="font-size:12.5px;color:#334155;margin-top:3px;"><em>LXX: ' + esc(gl) + '</em></div>' : '') +
+        '</div>';
+      }).join('');
+    });
+  }
+
+  window.openSeptuagintaReader = function(refStr, greekPhrase) {
+    ensureModalUi();
+    var mod = document.getElementById('lxx-reader-modal');
+    if (mod) mod.classList.add('is-open');
+
+    var mRef = String(refStr || '').match(/^(.+?)\s+(\d+):(\d+)/);
+    if (mRef) {
+      var bNorm = mRef[1].trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+      if (BNAME_TO_ID[bNorm]) lxxState.book = BNAME_TO_ID[bNorm];
+      lxxState.chap = parseInt(mRef[2], 10) || 1;
+      lxxState.targetVerse = parseInt(mRef[3], 10) || 1;
+    }
+    lxxState.targetGreekNorms = String(greekPhrase || '').split(/\s+/).map(normGreek).filter(Boolean);
+    lxxState.dictQuery = '';
+    var dInp = document.getElementById('lxx-dict-input');
+    if (dInp) dInp.value = '';
+    var drw = document.getElementById('lxx-lex-drawer');
+    if (drw) drw.classList.add('is-hidden');
+
+    var pane = document.getElementById('lxx-verses-pane');
+    if (pane && !window.__LXX_READER_DB__) {
+      pane.innerHTML = '<p style="text-align:center;padding:32px;color:#1e3a8a;font-weight:700;">⏳ Cargando Septuaginta Griega (Rahlfs 1935) y Diccionario Léxico...</p>';
+    }
+
+    ensureLxxReaderDb(function(db) {
+      if (!db) {
+        if (pane) pane.innerHTML = '<p style="text-align:center;padding:24px;color:#b91c1c;">No se pudo cargar septuaginta_lector_db.js. Verifica que el archivo esté en la misma carpeta y recarga.</p>';
+        return;
+      }
+      populateSelectors(db);
+      renderChapter(db);
+    });
+  };
+
+  document.addEventListener('click', function(ev) {
+    var t = ev.target;
+    if (!t || !t.closest) return;
+
+    var openBtn = t.closest('.st-lxx-open-btn[data-lxx-ref]');
+    if (openBtn) {
+      ev.preventDefault();
+      ev.stopImmediatePropagation();
+      window.openSeptuagintaReader(openBtn.getAttribute('data-lxx-ref'), openBtn.getAttribute('data-lxx-greek'));
+      return;
+    }
+
+    if (t.closest('#lxx-close-btn')) {
+      ev.preventDefault();
+      ev.stopImmediatePropagation();
+      var mod = document.getElementById('lxx-reader-modal');
+      if (mod) mod.classList.remove('is-open');
+      return;
+    }
+
+    if (t.closest('#lxx-toggle-codes-btn')) {
+      ev.preventDefault();
+      ev.stopImmediatePropagation();
+      lxxState.showCodes = !lxxState.showCodes;
+      var btn = document.getElementById('lxx-toggle-codes-btn');
+      if (btn) {
+        btn.textContent = 'Códigos G/L7: ' + (lxxState.showCodes ? 'ON' : 'OFF');
+        btn.classList.toggle('is-active', lxxState.showCodes);
+      }
+      var pane = document.getElementById('lxx-verses-pane');
+      if (pane) pane.classList.toggle('lxx-hide-codes', !lxxState.showCodes);
+      return;
+    }
+
+    if (t.closest('#lxx-close-drawer')) {
+      ev.preventDefault();
+      var drw = document.getElementById('lxx-lex-drawer');
+      if (drw) drw.classList.add('is-hidden');
+      return;
+    }
+
+    var jumpStrongBtn = t.closest('[data-lxx-jump-strong]');
+    if (jumpStrongBtn) {
+      ev.preventDefault();
+      var scode = jumpStrongBtn.getAttribute('data-lxx-jump-strong');
+      var modL = document.getElementById('lxx-reader-modal');
+      if (modL) modL.classList.remove('is-open');
+      if (typeof openStrongBubble === 'function') {
+        openStrongBubble(null, { code: scode }, true);
+      }
+      return;
+    }
+
+    var tok = t.closest('.lxx-tok');
+    if (tok && window.__LXX_READER_DB__) {
+      ev.preventDefault();
+      var prev = document.querySelector('.lxx-tok.is-active-tok');
+      if (prev) prev.classList.remove('is-active-tok');
+      tok.classList.add('is-active-tok');
+      showWordLexDrawer(
+        window.__LXX_READER_DB__,
+        parseInt(tok.getAttribute('data-lxx-v'), 10),
+        parseInt(tok.getAttribute('data-lxx-ti'), 10)
+      );
+    }
+  }, true);
+
+  document.addEventListener('change', function(ev) {
+    if (!window.__LXX_READER_DB__) return;
+    if (ev.target && ev.target.id === 'lxx-book-sel') {
+      lxxState.book = parseInt(ev.target.value, 10) || 1;
+      lxxState.chap = 1;
+      lxxState.targetVerse = 0;
+      lxxState.targetGreekNorms = [];
+      populateSelectors(window.__LXX_READER_DB__);
+      renderChapter(window.__LXX_READER_DB__);
+    } else if (ev.target && ev.target.id === 'lxx-chap-sel') {
+      lxxState.chap = parseInt(ev.target.value, 10) || 1;
+      lxxState.targetVerse = 0;
+      lxxState.targetGreekNorms = [];
+      renderChapter(window.__LXX_READER_DB__);
+    }
+  });
+
+  var _lxxSearchTimer = null;
+  document.addEventListener('input', function(ev) {
+    if (ev.target && ev.target.id === 'lxx-dict-input' && window.__LXX_READER_DB__) {
+      lxxState.dictQuery = ev.target.value || '';
+      clearTimeout(_lxxSearchTimer);
+      _lxxSearchTimer = setTimeout(function() {
+        renderChapter(window.__LXX_READER_DB__);
+      }, 150);
     }
   });
 })();
