@@ -32718,6 +32718,15 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
     return String(s || '').replace(/&/g,'&').replace(/</g,'<').replace(/>/g,'>').replace(/"/g,'"');
   }
 
+  function parseVerseTokens(raw) {
+    if (!raw) return [];
+    if (Array.isArray(raw)) return raw;
+    return String(raw).split(' ').map(function(part) {
+      var sp = part.split('|');
+      return [sp[0] || '', parseInt(sp[1], 10), parseInt(sp[2], 10)];
+    });
+  }
+
   function normGreek(s) {
     return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ς/g, 'σ').trim();
   }
@@ -32779,20 +32788,51 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
     cb({});
   }
 
+  var _lxxWaiters = [];
+  var _lxxLoading = false;
+
   function ensureLxxReaderDb(cb) {
-    if (window.__LXX_READER_DB__) { cb(window.__LXX_READER_DB__); return; }
-    var existing = document.getElementById('lxx-reader-db-script');
-    if (existing) {
-      existing.addEventListener('load', function() { cb(window.__LXX_READER_DB__); });
-      return;
+    if (window.__LXX_READER_DB__) { if (cb) cb(window.__LXX_READER_DB__); return; }
+    if (cb) _lxxWaiters.push(cb);
+    if (_lxxLoading) return;
+    _lxxLoading = true;
+
+    var oldSc = document.getElementById('lxx-reader-db-script');
+    if (oldSc) oldSc.remove();
+
+    var done = false;
+    function finish(dbObj) {
+      if (done) return;
+      done = true;
+      _lxxLoading = false;
+      var q = _lxxWaiters.splice(0, _lxxWaiters.length);
+      for (var i = 0; i < q.length; i++) {
+        try { q[i](dbObj); } catch (e) {}
+      }
     }
+
+    var timer = setTimeout(function() {
+      if (!window.__LXX_READER_DB__) finish(null);
+    }, 20000);
+
     var sc = document.createElement('script');
     sc.id = 'lxx-reader-db-script';
-    sc.src = 'septuaginta_lector_db.js';
-    sc.onload = function() { cb(window.__LXX_READER_DB__); };
-    sc.onerror = function() { cb(null); };
+    sc.src = 'septuaginta_lector_db.js?v=2';
+    sc.onload = function() {
+      clearTimeout(timer);
+      finish(window.__LXX_READER_DB__ || null);
+    };
+    sc.onerror = function() {
+      clearTimeout(timer);
+      finish(null);
+    };
     document.body.appendChild(sc);
   }
+
+  // Precarga silenciosa en segundo plano para apertura instantánea al pulsar LXX
+  window.addEventListener('load', function() {
+    setTimeout(function() { ensureLxxReaderDb(null); }, 3500);
+  });
 
   function ensureModalUi() {
     if (document.getElementById('lxx-reader-modal')) return;
@@ -32869,7 +32909,7 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
 
     var html = verses.map(function(v) {
       var isTargetV = (v === lxxState.targetVerse);
-      var toks = cObj[String(v)] || [];
+      var toks = parseVerseTokens(cObj[String(v)]);
       var toksHtml = toks.map(function(tk, ti) {
         var w = tk[0], lidx = tk[1], midx = tk[2];
         var lex = (lidx >= 0 && db.lex[lidx]) ? db.lex[lidx] : null;
@@ -32899,7 +32939,7 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
     if (!drawer || !db) return;
     var bObj = db.books[String(lxxState.book)] || {};
     var cObj = bObj[String(lxxState.chap)] || {};
-    var tk = (cObj[String(v)] || [])[ti];
+    var tk = parseVerseTokens(cObj[String(v)])[ti];
     if (!tk) return;
 
     var word = tk[0];
