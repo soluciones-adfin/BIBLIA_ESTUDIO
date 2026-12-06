@@ -31490,7 +31490,7 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
     top: 0; left: 0; right: 0; bottom: 0;
     width: 100vw;
     height: 100vh;
-    z-index: 99995;
+    z-index: 100040;
     background: #f8fafc !important;
     color: #0f172a !important;
     flex-direction: column;
@@ -31663,6 +31663,97 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
     font-weight: 700;
     cursor: pointer;
   }
+
+  .ms-ref-row {
+    display: block !important;
+    padding: 10px 12px !important;
+    margin-bottom: 9px !important;
+    border-radius: 9px !important;
+    background: #ffffff !important;
+    border: 1.5px solid #94a3b8 !important;
+    border-left: 4px solid #7c2d12 !important;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08) !important;
+    transition: background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+  }
+  .ms-ref-row:hover {
+    border-color: #0369a1 !important;
+    border-left-color: #0369a1 !important;
+    background: #f0f9ff !important;
+  }
+  .ms-ref-row.is-selected-ref {
+    background: #fef9c3 !important;
+    border: 2px solid #ea580c !important;
+    border-left: 6px solid #ea580c !important;
+    box-shadow: 0 0 0 3px rgba(251, 146, 60, 0.35) !important;
+  }
+  .ms-ref-title-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: transparent !important;
+    border: none !important;
+    padding: 0 !important;
+    margin: 0 0 4px 0 !important;
+    text-align: left;
+    font-size: 14px !important;
+    font-weight: 800 !important;
+    color: #0369a1 !important;
+    cursor: pointer;
+    line-height: 1.35;
+    text-decoration: underline;
+    text-decoration-color: rgba(3, 105, 161, 0.45);
+    text-underline-offset: 3px;
+  }
+  .ms-ref-title-btn:hover {
+    color: #7c2d12 !important;
+    text-decoration-color: #7c2d12;
+  }
+  .ms-ref-selected-tag {
+    display: inline-block;
+    margin-left: 6px;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: #ea580c !important;
+    color: #ffffff !important;
+    font-size: 10.5px !important;
+    font-weight: 800 !important;
+    text-decoration: none !important;
+    vertical-align: middle;
+  }
+  #ms-return-wrap {
+    display: none;
+    position: fixed;
+    right: 16px;
+    bottom: 18px;
+    z-index: 100050;
+    align-items: center;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #7c2d12 0%, #9a3412 100%) !important;
+    box-shadow: 0 6px 20px rgba(15, 23, 42, 0.35) !important;
+    border: 2px solid #fed7aa !important;
+    overflow: hidden;
+  }
+  #ms-return-wrap.is-visible { display: inline-flex !important; }
+  #ms-return-btn {
+    background: transparent !important;
+    color: #ffffff !important;
+    border: none !important;
+    padding: 9px 14px !important;
+    font-size: 13px !important;
+    font-weight: 800 !important;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  #ms-return-dismiss {
+    background: rgba(0, 0, 0, 0.18) !important;
+    color: #fed7aa !important;
+    border: none !important;
+    border-left: 1px solid rgba(255, 255, 255, 0.25) !important;
+    padding: 9px 11px !important;
+    font-size: 13px !important;
+    font-weight: 800 !important;
+    cursor: pointer;
+  }
 </style>
 
 <script id="manuscritos-catalog-module">
@@ -31683,7 +31774,9 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
     query: '',
     limit: 40,
     filtered: [],
-    expandedRefs: {}
+    expandedRefs: {},
+    lastJumpKey: null,
+    lastScrollTop: 0
   };
 
   function esc(s) {
@@ -31928,7 +32021,7 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
       mod.id = 'ms-catalog-modal';
       mod.innerHTML =
         '<div class="ms-hdr">' +
-          '<div><div class="ms-hdr-title">📜 Catálogo de Manuscritos Bíblicos <span style="font-size:11px;opacity:0.8;">v4</span></div>' +
+          '<div><div class="ms-hdr-title">📜 Catálogo de Manuscritos Bíblicos <span style="font-size:11px;opacity:0.8;">v5</span></div>' +
           '<div class="ms-hdr-sub" id="ms-stats">Cargando catálogo...</div></div>' +
           '<button type="button" class="ms-btn-ghost" id="ms-close-btn">← Volver</button>' +
         '</div>' +
@@ -31938,6 +32031,14 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
         '<div class="ms-cats" id="ms-cats-bar"></div>' +
         '<div class="ms-list" id="ms-list-wrap"></div>';
       document.body.appendChild(mod);
+    }
+    if (!document.getElementById('ms-return-wrap')) {
+      var ret = document.createElement('div');
+      ret.id = 'ms-return-wrap';
+      ret.innerHTML =
+        '<button type="button" id="ms-return-btn">← Volver a Manuscritos</button>' +
+        '<button type="button" id="ms-return-dismiss" title="Ocultar botón">×</button>';
+      document.body.appendChild(ret);
     }
   }
 
@@ -31957,13 +32058,18 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
         var isExp = !!state.expandedRefs[m.id];
         var shown = isExp ? m.refs : m.refs.slice(0, 3);
         var rows = shown.map(function(r, ri) {
+          var rKey = m.id + ':' + ri;
+          var isSel = state.lastJumpKey === rKey;
+          var selCls = isSel ? ' is-selected-ref' : '';
+          var selTag = isSel ? '<span class="ms-ref-selected-tag">Última seleccionada</span>' : '';
           return (
-            '<div class="ms-ref-row">' +
+            '<div class="ms-ref-row' + selCls + '" data-ms-ref-key="' + rKey + '">' +
               '<div class="ms-ref-info">' +
-                '<div class="ms-ref-src">' + esc(r.src) + ' · ' + esc(r.title) + '</div>' +
+                '<button type="button" class="ms-ref-title-btn" data-ms-jump="' + rKey + '">' +
+                  esc(r.src) + ' · ' + esc(r.title) + ' ↗' +
+                '</button>' + selTag +
                 '<div class="ms-ref-snip">' + highlightTerm(r.snip, r.q) + '</div>' +
               '</div>' +
-              '<button type="button" class="ms-jump-btn" data-ms-jump="' + m.id + ':' + ri + '">Ir a la cita →</button>' +
             '</div>'
           );
         }).join('');
@@ -32144,6 +32250,8 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
     renderCats();
     var mod = document.getElementById('ms-catalog-modal');
     if (mod) mod.classList.add('is-open');
+    var rwOpen = document.getElementById('ms-return-wrap');
+    if (rwOpen) rwOpen.classList.remove('is-visible');
     if (getDb()) {
       applyFilter();
     } else {
@@ -32166,6 +32274,36 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
     if (t.closest('#ms-close-btn')) {
       ev.preventDefault(); ev.stopImmediatePropagation();
       document.getElementById('ms-catalog-modal').classList.remove('is-open');
+      var rwClose = document.getElementById('ms-return-wrap');
+      if (rwClose) rwClose.classList.remove('is-visible');
+      return;
+    }
+    if (t.closest('#ms-return-dismiss')) {
+      ev.preventDefault(); ev.stopImmediatePropagation();
+      var rwDis = document.getElementById('ms-return-wrap');
+      if (rwDis) rwDis.classList.remove('is-visible');
+      return;
+    }
+    if (t.closest('#ms-return-btn')) {
+      ev.preventDefault(); ev.stopImmediatePropagation();
+      var rwBack = document.getElementById('ms-return-wrap');
+      if (rwBack) rwBack.classList.remove('is-visible');
+      ensureUi();
+      renderCats();
+      var modBack = document.getElementById('ms-catalog-modal');
+      if (modBack) modBack.classList.add('is-open');
+      applyFilter();
+      setTimeout(function() {
+        var selRow = state.lastJumpKey
+          ? document.querySelector('[data-ms-ref-key="' + state.lastJumpKey + '"]')
+          : null;
+        if (selRow) {
+          selRow.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        } else {
+          var lw = document.getElementById('ms-list-wrap');
+          if (lw && state.lastScrollTop) lw.scrollTop = state.lastScrollTop;
+        }
+      }, 60);
       return;
     }
     var catBtn = t.closest('[data-ms-cat]');
