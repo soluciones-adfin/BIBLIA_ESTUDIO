@@ -2943,6 +2943,28 @@ window.__b64ToBytesFast = async function(b64) {
   }
 </style>
 <!-- P365_PDF_STYLE_END -->
+<script id="perf-lazy-db-loader">
+(function() {
+  var queue = ["septuaginta_lxx_db.js", "chavez_hebreo_db.js", "kittel_griego_db.js", "manuscritos_biblicos_db.js"];
+  var loaded = {};
+  function loadScript(src) {
+    if (loaded[src]) return;
+    loaded[src] = true;
+    var s = document.createElement('script');
+    s.src = src;
+    s.async = true;
+    document.head.appendChild(s);
+  }
+  window.__ensureExternalDb = loadScript;
+  function startIdleLoad() {
+    queue.forEach(function(src, idx) {
+      setTimeout(function() { loadScript(src); }, 400 + idx * 650);
+    });
+  }
+  if (document.readyState === 'complete') startIdleLoad();
+  else window.addEventListener('load', startIdleLoad, { once: true });
+})();
+</script>
 </head>
 <body>
 
@@ -20017,7 +20039,7 @@ function buildTheologyHtml(db, vk, filterSrc, qText) {
         return;
       }
     }
-    if (navStack.length >= 12) navStack.shift();
+    /* cascada sin limite */
     navStack.push(snap);
   }
 
@@ -21621,7 +21643,7 @@ function closeBubble() {
     var top = navStack.length ? navStack[navStack.length - 1] : null;
     if (top && top.kind === snap.kind && top.label === snap.label) return;
     if (snap.kind === nextKind && snap.label === nextKey) return;
-    if (navStack.length >= 50) navStack.shift();
+    /* cascada sin limite */
     navStack.push(snap);
   }
 
@@ -29929,7 +29951,7 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
 <!-- STRONG_WORD_INDEX_END -->
 
 <!-- === MÓDULO DICCIONARIO DE HEBREO BÍBLICO — MOISÉS CHÁVEZ === -->
-<script src="chavez_hebreo_db.js" defer></script>
+
 <style id="chavez-dict-styles">
   .chavez-strong-card {
     margin-top: 12px;
@@ -30623,76 +30645,129 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
 
 <script id="global-cascade-nav-controller">
 (function() {
-  // Cierre ordenado en cascada: siempre cierra la capa superior sin romper las inferiores
+  // === MOTOR UNIVERSAL DE NAVEGACIÓN EN CASCADA INFINITA ===
+  var BASE_Z = 200000;
+  var zCounter = BASE_Z;
+  var layerStack = []; // [{ id, type: 'bubble'|'modal', z }]
+  var MODAL_IDS = [
+    'lxx-reader-modal',
+    'ms-catalog-modal',
+    'kittel-reading-modal', 'kittel-full-modal', 'kittel-entry-modal',
+    'chavez-reading-modal', 'chavez-full-modal', 'chavez-entry-modal',
+    'sz-fullscreen-reader', 'rsvp-overlay'
+  ];
+
+  function isElOpen(el) {
+    if (!el) return false;
+    if (el.id === 'verse-bubble') return el.classList.contains('open') && !el.classList.contains('swi-suspended');
+    return el.classList.contains('is-open') || el.classList.contains('open') ||
+      (el.style && el.style.display && el.style.display !== 'none' && el.offsetParent !== null);
+  }
+
+  function nextZ() {
+    zCounter += 20;
+    return zCounter;
+  }
+
+  function pushLayer(id) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    var z = nextZ();
+    el.style.setProperty('z-index', String(z), 'important');
+    // Evitar duplicados consecutivos del mismo modal
+    if (layerStack.length && layerStack[layerStack.length - 1].id === id) {
+      layerStack[layerStack.length - 1].z = z;
+      return;
+    }
+    layerStack.push({ id: id, type: id === 'verse-bubble' ? 'bubble' : 'modal', z: z });
+    try { history.pushState({ cascadeDepth: layerStack.length }, ''); } catch (e) {}
+  }
+
+  function syncOpenLayers() {
+    // Limpiar de la pila capas que ya se cerraron externamente
+    layerStack = layerStack.filter(function(item) {
+      return isElOpen(document.getElementById(item.id));
+    });
+  }
+
+  function closeModalById(id) {
+    var closeBtnMap = {
+      'lxx-reader-modal': 'lxx-close-btn',
+      'ms-catalog-modal': 'ms-close-btn',
+      'kittel-reading-modal': 'kittel-read-close',
+      'kittel-full-modal': 'kittel-full-close',
+      'kittel-entry-modal': 'kittel-entry-close',
+      'chavez-reading-modal': 'chavez-read-close',
+      'chavez-full-modal': 'chavez-full-close',
+      'chavez-entry-modal': 'chavez-entry-close'
+    };
+    var btnId = closeBtnMap[id];
+    var btn = btnId ? document.getElementById(btnId) : null;
+    if (btn) {
+      btn.click();
+      return true;
+    }
+    var el = document.getElementById(id);
+    if (el) {
+      el.classList.remove('is-open', 'open');
+      if (id === 'sz-fullscreen-reader' && typeof window.closeFullScreenReader === 'function') {
+        window.closeFullScreenReader();
+      } else if (id === 'rsvp-overlay' && typeof window.closeRsvpReader === 'function') {
+        window.closeRsvpReader();
+      }
+      return true;
+    }
+    return false;
+  }
+
   function stepBackCascade() {
-    // 0d. Catálogo de Manuscritos Bíblicos
-    var msMod = document.getElementById('ms-catalog-modal');
-    if (msMod && msMod.classList.contains('is-open')) {
-      var msClose = document.getElementById('ms-close-btn');
-      if (msClose) msClose.click(); else msMod.classList.remove('is-open');
-      return true;
-    }
-    // 0a. Modo Lectura de Kittel
-    var ktRead = document.getElementById('kittel-reading-modal');
-    if (ktRead && ktRead.classList.contains('is-open')) {
-      var kBtnR = document.getElementById('kittel-read-close');
-      if (kBtnR) kBtnR.click(); else ktRead.classList.remove('is-open');
-      return true;
-    }
-    // 0b. Diccionario Completo de Kittel
-    var ktFull = document.getElementById('kittel-full-modal');
-    if (ktFull && ktFull.classList.contains('is-open')) {
-      var kBtnF = document.getElementById('kittel-full-close');
-      if (kBtnF) kBtnF.click(); else ktFull.classList.remove('is-open');
-      return true;
-    }
-    // 0c. Ficha individual de Kittel
-    var ktEntry = document.getElementById('kittel-entry-modal');
-    if (ktEntry && ktEntry.classList.contains('is-open')) {
-      var kBtnE = document.getElementById('kittel-entry-close');
-      if (kBtnE) kBtnE.click(); else ktEntry.classList.remove('is-open');
-      return true;
-    }
-    // 1. Modo Lectura de Moisés Chávez
-    var chRead = document.getElementById('chavez-reading-modal');
-    if (chRead && chRead.classList.contains('is-open')) {
-      var btn = document.getElementById('chavez-read-close');
-      if (btn) btn.click(); else chRead.classList.remove('is-open');
-      return true;
-    }
-    // 2. Diccionario Completo de Moisés Chávez
-    var chFull = document.getElementById('chavez-full-modal');
-    if (chFull && chFull.classList.contains('is-open')) {
-      var btnF = document.getElementById('chavez-full-close');
-      if (btnF) btnF.click(); else chFull.classList.remove('is-open');
-      return true;
-    }
-    // 3. Ficha individual de Moisés Chávez
-    var chEntry = document.getElementById('chavez-entry-modal');
-    if (chEntry && chEntry.classList.contains('is-open')) {
-      var btnE = document.getElementById('chavez-entry-close');
-      if (btnE) btnE.click(); else chEntry.classList.remove('is-open');
-      return true;
-    }
-    // 4. Índice de palabras Strong (vuelve a Strong y restaura Análisis dedicado / Zona de Estudio)
+    syncOpenLayers();
+
+    // 1. Índice de palabras Strong (vista especial)
     var swiView = document.getElementById('strong-word-index-view');
     if (swiView) {
       var swiBack = document.getElementById('swi-back-study-btn');
-      if (swiBack) swiBack.click();
-      return true;
+      if (swiBack) { swiBack.click(); return true; }
     }
-    // 5. Burbuja activa: retrocede en navStack o cierra la burbuja
-    var bbl = document.getElementById('verse-bubble');
-    if (bbl && bbl.classList.contains('open') && !bbl.classList.contains('swi-suspended')) {
-      var vbBack = document.getElementById('vb-back');
-      if (vbBack && vbBack.style.display !== 'none' && !vbBack.disabled && vbBack.offsetParent !== null) {
-        vbBack.click();
+
+    // 2. Si hay capas en la pila dinámica, retroceder exactamente la capa superior
+    if (layerStack.length > 0) {
+      var top = layerStack[layerStack.length - 1];
+      if (top.id === 'verse-bubble') {
+        var vbBack = document.getElementById('vb-back');
+        if (vbBack && vbBack.style.display !== 'none' && !vbBack.disabled && vbBack.offsetParent !== null) {
+          vbBack.click();
+          return true;
+        }
+        layerStack.pop();
+        var vbClose = document.getElementById('vb-close');
+        if (vbClose) vbClose.click();
+        return true;
+      } else {
+        layerStack.pop();
+        closeModalById(top.id);
         return true;
       }
-      var vbClose = document.getElementById('vb-close');
-      if (vbClose) { vbClose.click(); return true; }
     }
-    // 6. En móvil: botón flotante de retorno a Biblia / panel
+
+    // 3. Respaldo: detectar cualquier modal o burbuja abierta fuera de la pila
+    for (var i = 0; i < MODAL_IDS.length; i++) {
+      var m = document.getElementById(MODAL_IDS[i]);
+      if (isElOpen(m)) {
+        closeModalById(MODAL_IDS[i]);
+        return true;
+      }
+    }
+    var bbl = document.getElementById('verse-bubble');
+    if (isElOpen(bbl)) {
+      var vbB = document.getElementById('vb-back');
+      if (vbB && vbB.style.display !== 'none' && !vbB.disabled && vbB.offsetParent !== null) {
+        vbB.click();
+        return true;
+      }
+      var vbC = document.getElementById('vb-close');
+      if (vbC) { vbC.click(); return true; }
+    }
     var fab = document.getElementById('mobile-sidebar-return-fab');
     if (fab && fab.classList.contains('is-visible')) {
       fab.click();
@@ -30701,7 +30776,50 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
     return false;
   }
 
-  // En PC: tecla Escape retrocede un nivel en la cascada
+  // Observar aperturas de cualquier modal o de #verse-bubble para apilarlo siempre arriba
+  var mo = new MutationObserver(function(muts) {
+    for (var i = 0; i < muts.length; i++) {
+      var t = muts[i].target;
+      if (!t || !t.id) continue;
+      if (t.id === 'verse-bubble' || MODAL_IDS.indexOf(t.id) !== -1) {
+        if (isElOpen(t)) {
+          var alreadyTop = layerStack.length && layerStack[layerStack.length - 1].id === t.id;
+          if (!alreadyTop) pushLayer(t.id);
+        } else {
+          syncOpenLayers();
+        }
+      }
+    }
+  });
+
+  function attachObserver() {
+    if (!document.body) return;
+    mo.observe(document.body, {
+      subtree: true,
+      attributes: true,
+      attributeFilter: ['class', 'style']
+    });
+  }
+  if (document.body) attachObserver();
+  else document.addEventListener('DOMContentLoaded', attachObserver, { once: true });
+
+  // Si se pulsa un enlace bíblico/Strong/Perspicacia DENTRO de cualquier modal,
+  // elevar #verse-bubble por encima del modal actual para continuar la cascada
+  document.addEventListener('click', function(ev) {
+    var tgt = ev.target && ev.target.closest ? ev.target.closest('.jw-verse, .jw-strong, .jw-persp, .jw-duff, .jw-wallace, a[data-strong]') : null;
+    if (!tgt) return;
+    var insideModal = tgt.closest('#lxx-reader-modal, #ms-catalog-modal, #kittel-entry-modal, #kittel-full-modal, #kittel-reading-modal, #chavez-entry-modal, #chavez-full-modal, #chavez-reading-modal, #sz-fullscreen-reader');
+    if (insideModal) {
+      setTimeout(function() {
+        var bbl = document.getElementById('verse-bubble');
+        if (bbl && bbl.classList.contains('open')) {
+          pushLayer('verse-bubble');
+        }
+      }, 30);
+    }
+  }, true);
+
+  // Tecla Escape en PC y botón Atrás en móvil/navegador retroceden un nivel exacto
   document.addEventListener('keydown', function(ev) {
     if (ev.key === 'Escape') {
       if (stepBackCascade()) {
@@ -30711,21 +30829,36 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
     }
   }, true);
 
-  // Asegurar que al abrir Análisis dedicado desde Strong/Biblia, si había un Índice de palabras abierto, se limpie swi-active
+  window.addEventListener('popstate', function() {
+    if (layerStack.length > 0) {
+      stepBackCascade();
+    }
+  });
+
+  // Limpiar swi-active al saltar a Análisis dedicado
   document.addEventListener('click', function(ev) {
     var btn = ev.target && ev.target.closest ? ev.target.closest('button[data-go-book-analysis]') : null;
-    if (btn) {
-      document.body.classList.remove('swi-active');
-    }
+    if (btn) document.body.classList.remove('swi-active');
   }, true);
 
+  window.__CASCADE__ = {
+    bringToFront: pushLayer,
+    stepBack: stepBackCascade,
+    getStack: function() { return layerStack.slice(); },
+    prepareBubbleAboveModal: function() {
+      var bbl = document.getElementById('verse-bubble');
+      if (bbl && bbl.classList.contains('open')) {
+        pushLayer('verse-bubble');
+      }
+    }
+  };
   window.__stepBackCascade = stepBackCascade;
 })();
 </script>
 
 
 <!-- === MÓDULO DICCIONARIO TEOLÓGICO DEL NUEVO TESTAMENTO — KITTEL === -->
-<script src="kittel_griego_db.js" defer></script>
+
 <style id="kittel-dict-styles">
   .kittel-strong-card {
     margin-top: 12px;
@@ -31524,8 +31657,8 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
 
 
 <!-- === MÓDULO CATÁLOGO DE MANUSCRITOS BÍBLICOS + CRUCE CON OBRAS === -->
-<script src="manuscritos_biblicos_db.js" defer></script>
-<script src="septuaginta_lxx_db.js" defer></script>
+
+
 <style id="manuscritos-catalog-styles">
   #ms-fab-btn { display: none !important; }
   #ms-catalog-modal {
@@ -31534,7 +31667,7 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
     top: 0; left: 0; right: 0; bottom: 0;
     width: 100vw;
     height: 100dvh;
-    z-index: 2147483645 !important;
+    z-index: 100015;
     background: #f8fafc !important;
     color: #0f172a !important;
     flex-direction: column;
@@ -32518,7 +32651,7 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
     inset: 0;
     width: 100vw;
     height: 100dvh;
-    z-index: 2147483646 !important;
+    z-index: 100020;
     background: #f8fafc !important;
     color: #0f172a !important;
     flex-direction: column;
@@ -33094,12 +33227,13 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
     var jumpStrongBtn = t.closest('[data-lxx-jump-strong]');
     if (jumpStrongBtn) {
       ev.preventDefault();
+      ev.stopImmediatePropagation();
       var scode = jumpStrongBtn.getAttribute('data-lxx-jump-strong');
-      var modL = document.getElementById('lxx-reader-modal');
-      if (modL) modL.classList.remove('is-open');
+      if (window.__CASCADE__) window.__CASCADE__.prepareBubbleAboveModal();
       if (typeof openStrongBubble === 'function') {
         openStrongBubble(null, { code: scode }, true);
       }
+      if (window.__CASCADE__) window.__CASCADE__.bringToFront('verse-bubble');
       return;
     }
 
