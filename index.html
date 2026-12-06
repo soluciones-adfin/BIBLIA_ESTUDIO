@@ -26116,13 +26116,23 @@ table.bible-table.tbl-4col[data-tab-mode="general"] tbody tr {
               var li = lis[x];
               if (li.tagName !== "LI") continue;
               var stLi = li.querySelector("strong");
+              var esTituloLi = false;
+              if (stLi) {
+                var fullTxtLi = (li.textContent || "").replace(/^[\s•·\-–—*]+/, "");
+                var stTxtLi = (stLi.textContent || "").trim();
+                var vLink = stLi.querySelector("a.jw-verse");
+                var soloVersiculo = !!vLink && stTxtLi === (vLink.textContent || "").trim();
+                if (stTxtLi && !soloVersiculo && fullTxtLi.indexOf(stTxtLi) === 0 && !/^significado\s+contextual/i.test(fullTxtLi)) {
+                  esTituloLi = true;
+                }
+              }
               var pNuevo = document.createElement("p");
               pNuevo.innerHTML = li.innerHTML;
-              if (!stLi && bloques.length > 0) {
+              if (!esTituloLi && bloques.length > 0) {
                 bloques[bloques.length - 1].nodos.push(pNuevo);
                 continue;
               }
-              var titLi = stLi ? stLi.textContent.trim() : ("Punto " + (bloques.length + 1));
+              var titLi = esTituloLi ? stLi.textContent.trim() : ("Punto " + (bloques.length + 1));
               var stClon = pNuevo.querySelector("strong");
               if (stClon && norm(stClon.textContent) === norm(titLi)) {
                 stClon.remove();
