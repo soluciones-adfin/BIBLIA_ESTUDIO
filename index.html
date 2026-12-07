@@ -22491,13 +22491,32 @@ function closeBubble() {
         } else {
           navStack = [];
         }
+        if (activeAnchor) activeAnchor.classList.remove('jw-verse-active');
         activeAnchor = anchorEl || null;
+        if (activeAnchor) activeAnchor.classList.add('jw-verse-active');
         renderPerspicaciaFromDb(itDb, {
-          artId: idNum, pageKey: '', parrHint: '', pageCandidates: [],
-          showFull: true, isChar: false, hitPara: 0
-        }, null);
+          artId: idNum,
+          pageKey: '',
+          parrHint: '',
+          pageCandidates: [],
+          showFull: true,
+          isChar: false,
+          hitPara: 0
+        }, 0);
+        bubble.classList.add('open');
         positionBubble(activeAnchor);
       };
+      if (gzCaches['it-gz-data']) {
+        runOpen(gzCaches['it-gz-data']);
+      } else if (typeof loadPerspicaciaDb === 'function') {
+        bubble.classList.add('open');
+        vbTitle.textContent = 'Perspicacia · Oración';
+        vbSub.textContent = 'Cargando artículo...';
+        vbBody.innerHTML = '<div class="vb-note-box">Cargando entrada de Perspicacia...</div>';
+        positionBubble(anchorEl || null);
+        loadPerspicaciaDb().then(runOpen);
+      }
+    };
       if (gzCaches['it-gz-data']) {
         runOpen(gzCaches['it-gz-data']);
       } else if (typeof loadGzJson === 'function') {
