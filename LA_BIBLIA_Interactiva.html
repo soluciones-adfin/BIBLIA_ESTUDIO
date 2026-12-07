@@ -31044,7 +31044,9 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
     }
   }, true);
 
-  // Observar aperturas/cierres de modales, burbuja, Zona de Estudio e Índice Strong
+  // Rastrear estado abierto previo para evitar falsos disparos por cambios de style/scroll
+  var prevOpenMap = Object.create(null);
+
   var mo = new MutationObserver(function(muts) {
     if (_isSteppingBack) return;
     var needsRefresh = false;
@@ -31052,30 +31054,45 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
       var t = muts[i].target;
       if (!t) continue;
       if (t.id === 'verse-bubble' || MODAL_IDS.indexOf(t.id) !== -1) {
-        if (isElOpen(t)) {
-          var top = timeline.length ? timeline[timeline.length - 1] : null;
-          if (!top || top.id !== t.id) {
-            pushLayer(t.id, false);
-          }
-        } else {
+        var nowOpen = isElOpen(t);
+        var wasOpen = !!prevOpenMap[t.id];
+        prevOpenMap[t.id] = nowOpen;
+        // SOLO elevar capa si transitó realmente de cerrado -> abierto
+        if (nowOpen && !wasOpen) {
+          pushLayer(t.id, false);
+        } else if (!nowOpen && wasOpen) {
           needsRefresh = true;
         }
       } else if (t.id === 'book-content') {
-        if (t.classList.contains('is-study-zone-mode')) {
+        var szOpen = t.classList.contains('is-study-zone-mode');
+        var szWas = !!prevOpenMap['central-sz'];
+        prevOpenMap['central-sz'] = szOpen;
+        if (szOpen && !szWas) {
           pushCentralLayer('central-sz');
-        } else {
+        } else if (!szOpen && szWas) {
           needsRefresh = true;
         }
       } else if (t === document.body) {
-        if (document.body.classList.contains('swi-active') && document.getElementById('strong-word-index-view')) {
+        var swiOpen = !!(document.body.classList.contains('swi-active') && document.getElementById('strong-word-index-view'));
+        var swiWas = !!prevOpenMap['central-swi'];
+        prevOpenMap['central-swi'] = swiOpen;
+        if (swiOpen && !swiWas) {
           pushCentralLayer('central-swi');
-        } else {
+        } else if (!swiOpen && swiWas) {
           needsRefresh = true;
         }
       }
     }
     if (needsRefresh) setTimeout(updateFloatingBar, 40);
   });
+
+  // Aislar eventos scroll dentro de modales para que no disparen reposicionamiento de capas inferiores
+  document.addEventListener('scroll', function(ev) {
+    var t = ev.target;
+    if (t && t.closest && t.closest(MODAL_SELECTOR)) {
+      ev.stopPropagation();
+    }
+  }, true);
 
   function startObserver() {
     if (!document.body) return;
