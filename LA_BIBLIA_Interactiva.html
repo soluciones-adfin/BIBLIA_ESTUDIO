@@ -22482,47 +22482,6 @@ function closeBubble() {
     var tabB = e.target.closest ? e.target.closest('[data-study-tab]') : null;
     if (tabB) { studyTab = tabB.getAttribute('data-study-tab'); refreshStudyPanel(); return; }
     var itB = e.target.closest ? e.target.closest('[data-study-it]') : null;
-    window.__openPerspicaciaArticulo = function(artId, anchorEl) {
-      var idNum = parseInt(artId, 10) || 3381;
-      var runOpen = function(itDb) {
-        if (!itDb) return;
-        if (typeof pushCurrentToNavStack === 'function' && bubble && bubble.classList.contains('open')) {
-          pushCurrentToNavStack();
-        } else {
-          navStack = [];
-        }
-        if (activeAnchor) activeAnchor.classList.remove('jw-verse-active');
-        activeAnchor = anchorEl || null;
-        if (activeAnchor) activeAnchor.classList.add('jw-verse-active');
-        renderPerspicaciaFromDb(itDb, {
-          artId: idNum,
-          pageKey: '',
-          parrHint: '',
-          pageCandidates: [],
-          showFull: true,
-          isChar: false,
-          hitPara: 0
-        }, 0);
-        bubble.classList.add('open');
-        positionBubble(activeAnchor);
-      };
-      if (gzCaches['it-gz-data']) {
-        runOpen(gzCaches['it-gz-data']);
-      } else if (typeof loadPerspicaciaDb === 'function') {
-        bubble.classList.add('open');
-        vbTitle.textContent = 'Perspicacia · Oración';
-        vbSub.textContent = 'Cargando artículo...';
-        vbBody.innerHTML = '<div class="vb-note-box">Cargando entrada de Perspicacia...</div>';
-        positionBubble(anchorEl || null);
-        loadPerspicaciaDb().then(runOpen);
-      }
-    };
-      if (gzCaches['it-gz-data']) {
-        runOpen(gzCaches['it-gz-data']);
-      } else if (typeof loadGzJson === 'function') {
-        loadGzJson('it-gz-data').then(runOpen);
-      }
-    };
     if (itB && gzCaches['it-gz-data']) {
       var ip = itB.getAttribute('data-study-it').split(':');
       pushCurrentToNavStack();
@@ -25303,15 +25262,14 @@ H4sIAGkyF2sC/8y9XY8cV5Il+FccAhYgG8EsRn4n9SCkkqlS1vCrSUqtWg0fPCM8I53l4R7lHp7F4GCB
         ? ('PÁGINA ' + range.start)
         : ('PÁGINAS ' + range.start + ' A ' + range.end + ' (ARTÍCULO COMPLETO)');
 
-      var perspOracionBtnHtml = (book.id === 'sz-9') ? '<button type="button" id="sz-open-perspicacia-oracion-btn" title="Abrir artículo Oración en Perspicacia (Tomo 2)" style="background:linear-gradient(135deg,#0f766e,#115e59);color:#fff;border:1px solid rgba(255,255,255,0.35);border-radius:7px;padding:7px 13px;font-size:12.5px;font-weight:800;letter-spacing:0.3px;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,0.2);">📚 PERSPICACIA</button>' : '';
-        var headerHtml =
+      var headerHtml =
         '<div class="chapter-ribbon" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">' +
           '<div>' +
             '<h1 class="chapter-title" style="margin:0;">' + escapeSz(book.title) + '</h1>' +
             '<span class="chapter-testament">ZONA DE ESTUDIO · ' + pageRangeLabel + '</span>' +
           '</div>' +
-          '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">' + perspOracionBtnHtml + '<button type="button" id="sz-exit-reader-btn" style="background:#1e3a8a;color:#fff;border:none;border-radius:7px;padding:7px 13px;font-size:12.5px;font-weight:700;cursor:pointer;">← Volver a la Biblia</button>' +
-        '</div>' + '</div>' +
+          '<button type="button" id="sz-exit-reader-btn" style="background:#1e3a8a;color:#fff;border:none;border-radius:7px;padding:7px 13px;font-size:12.5px;font-weight:700;cursor:pointer;">← Volver a la Biblia</button>' +
+        '</div>' +
         '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;background:#f1f5f9;border:1px solid #cbd5e1;border-radius:8px;padding:8px 12px;margin:12px 0;">' +
           '<button type="button" data-sz-open-toc="' + book.id + ':' + prevTocIdx + '" style="background:#fff;border:1px solid #94a3b8;border-radius:6px;padding:5px 11px;font-size:12.5px;font-weight:700;color:#1e293b;cursor:pointer;">‹ Tema anterior</button>' +
           '<span style="font-size:12.5px;font-weight:700;color:#334155;">Tema ' + (tocIdx + 1) + ' de ' + Math.max(1, toc.length) + '</span>' +
@@ -25429,15 +25387,6 @@ H4sIAGkyF2sC/8y9XY8cV5Il+FccAhYgG8EsRn4n9SCkkqlS1vCrSUqtWg0fPCM8I53l4R7lHp7F4GCB
       var parts = (openTocBtn.getAttribute('data-sz-open-toc') || '').split(':');
       if (parts.length === 2) {
         openStudyArticle(parts[0], parts[1], '', false);
-      }
-      return;
-    }
-
-    var perspOrBtn = e.target && e.target.closest && e.target.closest('#sz-open-perspicacia-oracion-btn');
-    if (perspOrBtn) {
-      e.preventDefault(); e.stopPropagation();
-      if (typeof window.__openPerspicaciaArticulo === 'function') {
-        window.__openPerspicaciaArticulo(3381, perspOrBtn);
       }
       return;
     }
