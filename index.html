@@ -2966,28 +2966,32 @@ window.__b64ToBytesFast = async function(b64) {
 })();
 </script>
 <style id="bible-root-sidebar-css">
-  /* Jerarquía limpia de capas:
-     - #top-bar (950): accesible en PC sobre la hoja y BIBLIA base, pero debajo de modales (LXX, Kittel, Chávez...)
-     - #nav-sidebar (1200): se despliega encima de #top-bar y de BIBLIA al pulsar '☰ Índice' */
+  /* Barra superior en PC: encima de la hoja y BIBLIA base, pero debajo de modales a pantalla completa (LXX, Kittel, etc.) */
   #top-bar {
     z-index: 950 !important;
   }
+
+  /* Cuando el usuario abre el Índice ('☰ Índice'), #nav-sidebar y su fondo oscuro suben por encima de BIBLIA en PC y Android */
   body:not(.sidebar-closed) #nav-sidebar,
   body.sidebar-open-mobile #nav-sidebar {
-    z-index: 1200 !important;
-    box-shadow: 6px 0 28px rgba(8, 21, 44, 0.36) !important;
+    display: flex !important;
+    visibility: visible !important;
+    transform: translateX(0) !important;
+    z-index: 2147483645 !important;
+    box-shadow: 6px 0 28px rgba(8, 21, 44, 0.42) !important;
   }
   body:not(.sidebar-closed) #sidebar-backdrop,
   body.sidebar-open-mobile #sidebar-backdrop {
     display: block !important;
-    z-index: 1190 !important;
+    z-index: 2147483640 !important;
   }
+
   /* Garantizar que el lector de la Septuaginta siempre quede integro encima de top-bar */
   #lxx-reader-modal.is-open {
     z-index: 200050 !important;
   }
 
-  /* Botón ☰ Índice dentro de la cabecera de BIBLIA (especialmente visible en celular donde BIBLIA cubre top-bar) */
+  /* Botón ☰ Índice dentro de la cabecera de BIBLIA (visible en celular donde BIBLIA cubre top-bar) */
   #vb-mobile-index-btn {
     display: none;
     align-items: center;
@@ -20020,8 +20024,8 @@ function buildTheologyHtml(db, vk, filterSrc, qText) {
     bibliaSidebarBtn.addEventListener('click', function(e) {
       e.preventDefault();
       e.stopPropagation();
-      if (typeof isNarrowScreen === 'function' && isNarrowScreen() && typeof setSidebarOpen === 'function') {
-        setSidebarOpen(false);
+      if (typeof isNarrowScreen === 'function' && isNarrowScreen() && typeof window.__setSidebarOpen === 'function') {
+        window.__setSidebarOpen(false);
       }
       navStack.length = 0;
       openBibleBooksGridBubble(null, true);
@@ -22544,7 +22548,7 @@ function closeBubble() {
       e.stopPropagation();
       pointerDownInsideBubble = false;
       var inBubbleGm = bubble.contains(gmOpenBtn);
-      if (!inBubbleGm && isNarrowScreen()) setSidebarOpen(false);
+      if (!inBubbleGm && isNarrowScreen()) window.__setSidebarOpen(false);
       var gp = gmOpenBtn.getAttribute('data-open-gm').split(':');
       openGmBubble(inBubbleGm ? activeAnchor : null, {
         eventId: parseInt(gp[0], 10) || 0,
@@ -22794,7 +22798,7 @@ function closeBubble() {
       e.preventDefault();
       e.stopPropagation();
       pointerDownInsideBubble = false;
-      if (isNarrowScreen()) setSidebarOpen(false);
+      if (isNarrowScreen()) window.__setSidebarOpen(false);
       openPerspicaciaBubble(null, { artId: itResBtn.getAttribute('data-it-id'), isChar: false });
       return;
     }
@@ -22805,7 +22809,7 @@ function closeBubble() {
       e.preventDefault();
       e.stopPropagation();
       pointerDownInsideBubble = false;
-      if (isNarrowScreen()) setSidebarOpen(false);
+      if (isNarrowScreen()) window.__setSidebarOpen(false);
       openStrongBubble(null, { code: stResBtn.getAttribute('data-strong') }, false);
       return;
     }
@@ -22816,7 +22820,7 @@ function closeBubble() {
       e.preventDefault();
       e.stopPropagation();
       pointerDownInsideBubble = false;
-      if (isNarrowScreen()) setSidebarOpen(false);
+      if (isNarrowScreen()) window.__setSidebarOpen(false);
       openDuffBubble(null, duffResBtn.getAttribute('data-duff-page'), false);
       return;
     }
@@ -22841,7 +22845,7 @@ function closeBubble() {
   document.addEventListener('keydown', function(e) {
     if (e.key === 'Escape') {
       if (bubble.classList.contains('open')) closeBubble();
-      else if (document.body.classList.contains('sidebar-open-mobile')) setSidebarOpen(false);
+      else if (document.body.classList.contains('sidebar-open-mobile')) window.__setSidebarOpen(false);
     }
   });
 
@@ -22941,12 +22945,12 @@ function closeBubble() {
     }
   }
   window.__setSidebarOpen = setSidebarOpen;
-  if (window.innerWidth <= 1180) setSidebarOpen(false);
+  if (window.innerWidth <= 1180) window.__setSidebarOpen(false);
 
   sidebarToggle.addEventListener('click', function() {
     setSidebarOpen(document.body.classList.contains('sidebar-closed'));
   });
-  sidebarBackdrop.addEventListener('click', function() { setSidebarOpen(false); });
+  sidebarBackdrop.addEventListener('click', function() { window.__setSidebarOpen(false); });
 
   function switchSidebarTab(tab) {
     var isBook = (tab === 'book');
@@ -23337,7 +23341,7 @@ function closeBubble() {
   for (var si = 0; si < sbItems.length; si++) {
     sbItems[si].addEventListener('click', function() {
       closeBubble();
-      if (isNarrowScreen()) setSidebarOpen(false);
+      if (isNarrowScreen()) window.__setSidebarOpen(false);
     });
   }
 
@@ -29690,7 +29694,7 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
     };
 
     if (typeof window.__setSidebarOpen === 'function' && window.innerWidth <= 1080) {
-      window.__setSidebarOpen(false);
+      window.__window.__setSidebarOpen(false);
     }
 
     Promise.all([ensureInvertedStrongIndex(), getStrongData(), getAlignedData()]).then(function(res) {
@@ -29935,7 +29939,7 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
       if (vb) vb.classList.remove('open');
       if (typeof window.__setSidebarOpen === 'function' && window.innerWidth <= 1080) {
         setTimeout(function() {
-          window.__setSidebarOpen(false);
+          window.__window.__setSidebarOpen(false);
           showMobileSidebarFab(true);
         }, 30);
       }
@@ -30023,7 +30027,7 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
           if (activeSwi) closeStrongWordIndexView();
 
           if (typeof window.__setSidebarOpen === 'function') {
-            setTimeout(function() { window.__setSidebarOpen(false); }, 20);
+            setTimeout(function() { window.__window.__setSidebarOpen(false); }, 20);
           }
 
           var bbl = document.getElementById('verse-bubble');
@@ -30057,7 +30061,7 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
     if (activeSwi) closeStrongWordIndexView();
 
     if (typeof window.__setSidebarOpen === 'function') {
-      setTimeout(function() { window.__setSidebarOpen(false); }, 20);
+      setTimeout(function() { window.__window.__setSidebarOpen(false); }, 20);
     }
 
     var bbl = document.getElementById('verse-bubble');
@@ -30889,8 +30893,8 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
 
   function closeMobileSidebarIfOpen() {
     if (window.innerWidth <= 1080 && document.body.classList.contains('sidebar-open-mobile')) {
-      if (typeof setSidebarOpen === 'function') {
-        try { setSidebarOpen(false); } catch (e) {}
+      if (typeof window.__setSidebarOpen === 'function') {
+        try { window.__setSidebarOpen(false); } catch (e) {}
       } else {
         document.body.classList.remove('sidebar-open-mobile');
         document.body.classList.add('sidebar-closed');
@@ -33794,8 +33798,8 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
       ev.preventDefault();
       ev.stopPropagation();
       var isClosed = document.body.classList.contains('sidebar-closed');
-      if (typeof setSidebarOpen === 'function') {
-        setSidebarOpen(isClosed);
+      if (typeof window.__setSidebarOpen === 'function') {
+        window.__setSidebarOpen(isClosed);
       } else {
         document.body.classList.toggle('sidebar-closed', !isClosed);
         document.body.classList.toggle('sidebar-open-mobile', isClosed);
@@ -33848,7 +33852,7 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
     }
 
     setTimeout(function() {
-      if (typeof setSidebarOpen === 'function') setSidebarOpen(false);
+      if (typeof window.__setSidebarOpen === 'function') window.__setSidebarOpen(false);
       else {
         document.body.classList.add('sidebar-closed');
         document.body.classList.remove('sidebar-open-mobile');
@@ -33861,8 +33865,8 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
     ensureMobileIndexButton();
     ensureMobileBibleFab();
 
-    if (typeof setSidebarOpen === 'function') {
-      setSidebarOpen(false);
+    if (typeof window.__setSidebarOpen === 'function') {
+      window.__setSidebarOpen(false);
     } else {
       document.body.classList.add('sidebar-closed');
       document.body.classList.remove('sidebar-open-mobile');
