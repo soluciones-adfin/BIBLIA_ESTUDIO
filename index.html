@@ -1811,7 +1811,7 @@
       width: 100vw !important; max-width: 100vw !important;
       height: 100dvh !important; max-height: 100dvh !important;
       border-radius: 0 !important; margin: 0 !important; transform: none !important;
-      z-index: 2000 !important;
+      z-index: 2000;
     }
     #verse-bubble #vb-arrow { display: none !important; }
     #verse-bubble #vb-body { max-height: none !important; flex: 1 1 auto; }
@@ -21508,12 +21508,34 @@ function syncBackButton() {
 
   var overlayBubbleStack = [];
   var skipNextDocClose = false;
-  function pushCurrentBubbleToOverlayStack() {
-    if (!bubble.classList.contains('open') || !activeMode) return;
+  function pushCurrentBubbleToOverlayStack(savedZ) {
+    if (!bubble.classList.contains('open') || !activeMode) return false;
     var snap = snapshotCurrentBubbleState();
-    if (!snap) return;
-    overlayBubbleStack.push({ snap: snap, navStack: navStack.slice(), anchor: activeAnchor, trail: (window._vbTrailApi ? window._vbTrailApi.get() : []) });
+    if (!snap) return false;
+    overlayBubbleStack.push({
+      snap: snap,
+      navStack: navStack.slice(),
+      anchor: activeAnchor,
+      trail: (window._vbTrailApi ? window._vbTrailApi.get() : []),
+      savedZ: savedZ || bubble.style.zIndex || ''
+    });
+    return true;
   }
+  window.__CASCADE_BUBBLE_BRIDGE__ = {
+    isOpen: function() { return bubble.classList.contains('open') && !bubble.classList.contains('swi-suspended'); },
+    getNavDepth: function() { return navStack.length; },
+    getOverlayDepth: function() { return overlayBubbleStack.length; },
+    pushToOverlay: function(prevZ) { return pushCurrentBubbleToOverlayStack(prevZ); },
+    stepBackOrClose: function() {
+      if (navStack.length > 0 && typeof vbBack !== 'undefined' && vbBack) {
+        vbBack.click();
+        return 'nav';
+      }
+      var hadOverlay = overlayBubbleStack.length > 0;
+      closeBubble();
+      return hadOverlay ? 'overlay-restored' : 'closed';
+    }
+  };
   function restoreOverlayEntry(entry) {
     if (!entry || !entry.snap) return;
     if (activeAnchor && activeAnchor !== entry.anchor) activeAnchor.classList.remove('jw-verse-active');
@@ -21568,7 +21590,11 @@ function closeBubble() {
 
     if (!bubble.classList.contains('open')) return;
     if (overlayBubbleStack.length > 0) {
-      restoreOverlayEntry(overlayBubbleStack.pop());
+      var poppedOverlay = overlayBubbleStack.pop();
+      restoreOverlayEntry(poppedOverlay);
+      if (poppedOverlay && poppedOverlay.savedZ) {
+        bubble.style.setProperty('z-index', String(poppedOverlay.savedZ), 'important');
+      }
       if (typeof window.__onOverlayPopped === 'function') {
         window.__onOverlayPopped(overlayBubbleStack.length);
       }
@@ -30643,12 +30669,79 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
 </script>
 
 
+<style id="cascade-universal-v2-css">
+  #cascade-floating-back-bar {
+    position: fixed;
+    left: 14px;
+    bottom: 16px;
+    z-index: 2147483640 !important;
+    display: none;
+    align-items: center;
+    gap: 6px;
+    pointer-events: auto;
+  }
+  #cascade-floating-back-bar.is-visible {
+    display: inline-flex !important;
+  }
+  #cascade-fab-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 9px 15px;
+    border-radius: 999px;
+    border: 1.5px solid rgba(255,255,255,0.45);
+    background: linear-gradient(135deg, #1e3a8a 0%, #0f172a 100%);
+    color: #ffffff;
+    font-family: system-ui, -apple-system, sans-serif;
+    font-size: 13.5px;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 6px 20px rgba(15, 23, 42, 0.38);
+    -webkit-tap-highlight-color: transparent;
+  }
+  #cascade-fab-back:active {
+    transform: scale(0.96);
+  }
+  #cascade-fab-depth {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 6px;
+    border-radius: 999px;
+    background: #facc15;
+    color: #1e293b;
+    font-size: 11.5px;
+    font-weight: 900;
+  }
+  @media (max-width: 768px) {
+    #cascade-floating-back-bar {
+      left: 12px;
+      bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+    }
+    #cascade-fab-back {
+      padding: 10px 16px;
+      font-size: 14px;
+    }
+    /* Asegurar que todos los modales ocupen bien la pantalla en Android */
+    #kittel-entry-modal, #kittel-full-modal, #kittel-reading-modal,
+    #chavez-entry-modal, #chavez-full-modal, #chavez-reading-modal,
+    #lxx-reader-modal, #ms-catalog-modal {
+      max-width: 100vw !important;
+      max-height: 100dvh !important;
+    }
+  }
+</style>
 <script id="global-cascade-nav-controller">
 (function() {
-  // === MOTOR UNIVERSAL DE NAVEGACIÓN EN CASCADA INFINITA ===
+  // === MOTOR UNIVERSAL DE NAVEGACIÓN EN CASCADA V2 (PC + ANDROID) ===
   var BASE_Z = 200000;
   var zCounter = BASE_Z;
-  var layerStack = []; // [{ id, type: 'bubble'|'modal', z }]
+  var timeline = []; // [{ type: 'bubble'|'modal'|'central-sz'|'central-swi', id, z, prevScrollY }]
+  var _isSteppingBack = false;
+  var _ignoreNextPopState = false;
+
   var MODAL_IDS = [
     'lxx-reader-modal',
     'ms-catalog-modal',
@@ -30656,10 +30749,13 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
     'chavez-reading-modal', 'chavez-full-modal', 'chavez-entry-modal',
     'sz-fullscreen-reader', 'rsvp-overlay'
   ];
+  var MODAL_SELECTOR = MODAL_IDS.map(function(id) { return '#' + id; }).join(', ');
 
   function isElOpen(el) {
     if (!el) return false;
-    if (el.id === 'verse-bubble') return el.classList.contains('open') && !el.classList.contains('swi-suspended');
+    if (el.id === 'verse-bubble') {
+      return el.classList.contains('open') && !el.classList.contains('swi-suspended');
+    }
     return el.classList.contains('is-open') || el.classList.contains('open') ||
       (el.style && el.style.display && el.style.display !== 'none' && el.offsetParent !== null);
   }
@@ -30669,25 +30765,110 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
     return zCounter;
   }
 
-  function pushLayer(id) {
-    var el = document.getElementById(id);
-    if (!el) return;
-    var z = nextZ();
-    el.style.setProperty('z-index', String(z), 'important');
-    // Evitar duplicados consecutivos del mismo modal
-    if (layerStack.length && layerStack[layerStack.length - 1].id === id) {
-      layerStack[layerStack.length - 1].z = z;
-      return;
+  function closeMobileSidebarIfOpen() {
+    if (window.innerWidth <= 1080 && document.body.classList.contains('sidebar-open-mobile')) {
+      if (typeof setSidebarOpen === 'function') {
+        try { setSidebarOpen(false); } catch (e) {}
+      } else {
+        document.body.classList.remove('sidebar-open-mobile');
+        document.body.classList.add('sidebar-closed');
+      }
     }
-    layerStack.push({ id: id, type: id === 'verse-bubble' ? 'bubble' : 'modal', z: z });
-    try { history.pushState({ cascadeDepth: layerStack.length }, ''); } catch (e) {}
   }
 
-  function syncOpenLayers() {
-    // Limpiar de la pila capas que ya se cerraron externamente
-    layerStack = layerStack.filter(function(item) {
+  function ensureFloatingBackBar() {
+    var bar = document.getElementById('cascade-floating-back-bar');
+    if (bar) return bar;
+    if (!document.body) return null;
+    bar = document.createElement('div');
+    bar.id = 'cascade-floating-back-bar';
+    bar.innerHTML =
+      '<button type="button" id="cascade-fab-back" title="Volver al nivel anterior (Esc)">' +
+        '<span>← Volver</span>' +
+        '<span id="cascade-fab-depth">1</span>' +
+      '</button>';
+    document.body.appendChild(bar);
+    var btn = document.getElementById('cascade-fab-back');
+    if (btn) {
+      btn.addEventListener('click', function(ev) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        stepBackCascade();
+      });
+    }
+    return bar;
+  }
+
+  function pruneClosedLayers() {
+    timeline = timeline.filter(function(item) {
+      if (item.type === 'central-sz') {
+        var bc = document.getElementById('book-content');
+        return !!(bc && bc.classList.contains('is-study-zone-mode'));
+      }
+      if (item.type === 'central-swi') {
+        return !!document.getElementById('strong-word-index-view');
+      }
+      if (item.type === 'bubble') {
+        var bbl = document.getElementById('verse-bubble');
+        return !!(bbl && bbl.classList.contains('open'));
+      }
       return isElOpen(document.getElementById(item.id));
     });
+  }
+
+  function getTotalDepth() {
+    pruneClosedLayers();
+    var navExtra = (window.__CASCADE_BUBBLE_BRIDGE__ && window.__CASCADE_BUBBLE_BRIDGE__.isOpen())
+      ? window.__CASCADE_BUBBLE_BRIDGE__.getNavDepth()
+      : 0;
+    return timeline.length + navExtra;
+  }
+
+  function updateFloatingBar() {
+    var bar = ensureFloatingBackBar();
+    if (!bar) return;
+    var depth = getTotalDepth();
+    var badge = document.getElementById('cascade-fab-depth');
+    if (badge) badge.textContent = String(depth);
+    bar.classList.toggle('is-visible', depth > 0);
+  }
+
+  function pushHistoryTick() {
+    try { history.pushState({ cascadeV2: true, ts: Date.now() }, ''); } catch (e) {}
+  }
+
+  function pushLayer(id, forceNewBubbleLayer) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    closeMobileSidebarIfOpen();
+    var z = nextZ();
+    el.style.setProperty('z-index', String(z), 'important');
+
+    var isBubble = (id === 'verse-bubble');
+    if (!forceNewBubbleLayer && timeline.length && timeline[timeline.length - 1].id === id) {
+      timeline[timeline.length - 1].z = z;
+      updateFloatingBar();
+      return;
+    }
+    timeline.push({
+      type: isBubble ? 'bubble' : 'modal',
+      id: id,
+      z: z
+    });
+    pushHistoryTick();
+    updateFloatingBar();
+  }
+
+  function pushCentralLayer(type) {
+    closeMobileSidebarIfOpen();
+    if (timeline.length && timeline[timeline.length - 1].type === type) return;
+    timeline.push({
+      type: type,
+      id: type,
+      prevScrollY: window.scrollY || window.pageYOffset || 0
+    });
+    pushHistoryTick();
+    updateFloatingBar();
   }
 
   function closeModalById(id) {
@@ -30721,105 +30902,195 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
   }
 
   function stepBackCascade() {
-    syncOpenLayers();
+    if (_isSteppingBack) return false;
+    _isSteppingBack = true;
+    try {
+      pruneClosedLayers();
 
-    // 1. Índice de palabras Strong (vista especial)
-    var swiView = document.getElementById('strong-word-index-view');
-    if (swiView) {
-      var swiBack = document.getElementById('swi-back-study-btn');
-      if (swiBack) { swiBack.click(); return true; }
-    }
+      if (timeline.length > 0) {
+        var top = timeline[timeline.length - 1];
 
-    // 2. Si hay capas en la pila dinámica, retroceder exactamente la capa superior
-    if (layerStack.length > 0) {
-      var top = layerStack[layerStack.length - 1];
-      if (top.id === 'verse-bubble') {
-        var vbBack = document.getElementById('vb-back');
-        if (vbBack && vbBack.style.display !== 'none' && !vbBack.disabled && vbBack.offsetParent !== null) {
-          vbBack.click();
+        if (top.type === 'bubble') {
+          var bridge = window.__CASCADE_BUBBLE_BRIDGE__;
+          if (bridge) {
+            var res = bridge.stepBackOrClose();
+            if (res !== 'nav') {
+              timeline.pop();
+            }
+          } else {
+            var vbBack = document.getElementById('vb-back');
+            if (vbBack && vbBack.style.display !== 'none' && !vbBack.disabled && vbBack.offsetParent !== null) {
+              vbBack.click();
+            } else {
+              timeline.pop();
+              var vbClose = document.getElementById('vb-close');
+              if (vbClose) vbClose.click();
+            }
+          }
+          setTimeout(updateFloatingBar, 40);
           return true;
         }
-        layerStack.pop();
-        var vbClose = document.getElementById('vb-close');
-        if (vbClose) vbClose.click();
-        return true;
-      } else {
-        layerStack.pop();
-        closeModalById(top.id);
-        return true;
-      }
-    }
 
-    // 3. Respaldo: detectar cualquier modal o burbuja abierta fuera de la pila
-    for (var i = 0; i < MODAL_IDS.length; i++) {
-      var m = document.getElementById(MODAL_IDS[i]);
-      if (isElOpen(m)) {
-        closeModalById(MODAL_IDS[i]);
+        if (top.type === 'modal') {
+          timeline.pop();
+          closeModalById(top.id);
+          setTimeout(updateFloatingBar, 40);
+          return true;
+        }
+
+        if (top.type === 'central-swi') {
+          timeline.pop();
+          var swiBack = document.getElementById('swi-back-study-btn');
+          if (swiBack) swiBack.click();
+          else if (typeof window.closeStrongWordIndexView === 'function') window.closeStrongWordIndexView();
+          setTimeout(updateFloatingBar, 40);
+          return true;
+        }
+
+        if (top.type === 'central-sz') {
+          timeline.pop();
+          var exitSz = document.getElementById('sz-exit-reader-btn');
+          if (exitSz) exitSz.click();
+          else if (typeof window.closeStudySheet === 'function') window.closeStudySheet();
+          if (typeof top.prevScrollY === 'number') {
+            setTimeout(function() { window.scrollTo(0, top.prevScrollY); }, 60);
+          }
+          setTimeout(updateFloatingBar, 40);
+          return true;
+        }
+      }
+
+      // Respaldo de seguridad si alguna vista quedó abierta fuera de timeline
+      var swiView = document.getElementById('strong-word-index-view');
+      if (swiView) {
+        var swiB = document.getElementById('swi-back-study-btn');
+        if (swiB) { swiB.click(); setTimeout(updateFloatingBar, 40); return true; }
+      }
+      for (var i = 0; i < MODAL_IDS.length; i++) {
+        var m = document.getElementById(MODAL_IDS[i]);
+        if (isElOpen(m)) {
+          closeModalById(MODAL_IDS[i]);
+          setTimeout(updateFloatingBar, 40);
+          return true;
+        }
+      }
+      var bbl = document.getElementById('verse-bubble');
+      if (isElOpen(bbl)) {
+        if (window.__CASCADE_BUBBLE_BRIDGE__) window.__CASCADE_BUBBLE_BRIDGE__.stepBackOrClose();
+        else {
+          var vc = document.getElementById('vb-close');
+          if (vc) vc.click();
+        }
+        setTimeout(updateFloatingBar, 40);
         return true;
       }
-    }
-    var bbl = document.getElementById('verse-bubble');
-    if (isElOpen(bbl)) {
-      var vbB = document.getElementById('vb-back');
-      if (vbB && vbB.style.display !== 'none' && !vbB.disabled && vbB.offsetParent !== null) {
-        vbB.click();
+      var bc = document.getElementById('book-content');
+      if (bc && bc.classList.contains('is-study-zone-mode')) {
+        var ex = document.getElementById('sz-exit-reader-btn');
+        if (ex) ex.click();
+        setTimeout(updateFloatingBar, 40);
         return true;
       }
-      var vbC = document.getElementById('vb-close');
-      if (vbC) { vbC.click(); return true; }
+      var fab = document.getElementById('mobile-sidebar-return-fab');
+      if (fab && fab.classList.contains('is-visible')) {
+        fab.click();
+        return true;
+      }
+      return false;
+    } finally {
+      _isSteppingBack = false;
     }
-    var fab = document.getElementById('mobile-sidebar-return-fab');
-    if (fab && fab.classList.contains('is-visible')) {
-      fab.click();
-      return true;
-    }
-    return false;
   }
 
-  // Observar aperturas de cualquier modal o de #verse-bubble para apilarlo siempre arriba
+  // Preservar la burbuja subyacente ANTES de que un enlace dentro de un modal abra una nueva burbuja
+  function prepareBubbleAboveModal() {
+    var bbl = document.getElementById('verse-bubble');
+    if (bbl && bbl.classList.contains('open') && !bbl.classList.contains('swi-suspended')) {
+      var prevZ = bbl.style.zIndex || '200020';
+      if (window.__CASCADE_BUBBLE_BRIDGE__) {
+        window.__CASCADE_BUBBLE_BRIDGE__.pushToOverlay(prevZ);
+      }
+    }
+  }
+
+  // Interceptar clics en enlaces interactivos DENTRO de cualquier modal
+  document.addEventListener('click', function(ev) {
+    var tgt = ev.target && ev.target.closest
+      ? ev.target.closest('.jw-verse, .jw-strong, .jw-persp, .jw-duff, .jw-wallace, a[data-strong], [data-lxx-jump-strong]')
+      : null;
+    if (!tgt) return;
+
+    var insideModal = tgt.closest(MODAL_SELECTOR);
+    if (insideModal) {
+      // Guardar la burbuja que estaba debajo del modal ANTES de que el destino sobrescriba #verse-bubble
+      prepareBubbleAboveModal();
+      setTimeout(function() {
+        var bbl = document.getElementById('verse-bubble');
+        if (bbl && bbl.classList.contains('open')) {
+          pushLayer('verse-bubble', true);
+        }
+      }, 35);
+    } else {
+      setTimeout(updateFloatingBar, 80);
+    }
+  }, true);
+
+  // Evitar que pulsar fuera de #verse-bubble cierre la burbuja si hay un modal abierto encima
+  document.addEventListener('click', function(ev) {
+    var btn = ev.target && ev.target.closest ? ev.target.closest('button[data-go-book-analysis]') : null;
+    if (btn) {
+      document.body.classList.remove('swi-active');
+      closeMobileSidebarIfOpen();
+    }
+  }, true);
+
+  // Observar aperturas/cierres de modales, burbuja, Zona de Estudio e Índice Strong
   var mo = new MutationObserver(function(muts) {
+    if (_isSteppingBack) return;
+    var needsRefresh = false;
     for (var i = 0; i < muts.length; i++) {
       var t = muts[i].target;
-      if (!t || !t.id) continue;
+      if (!t) continue;
       if (t.id === 'verse-bubble' || MODAL_IDS.indexOf(t.id) !== -1) {
         if (isElOpen(t)) {
-          var alreadyTop = layerStack.length && layerStack[layerStack.length - 1].id === t.id;
-          if (!alreadyTop) pushLayer(t.id);
+          var top = timeline.length ? timeline[timeline.length - 1] : null;
+          if (!top || top.id !== t.id) {
+            pushLayer(t.id, false);
+          }
         } else {
-          syncOpenLayers();
+          needsRefresh = true;
+        }
+      } else if (t.id === 'book-content') {
+        if (t.classList.contains('is-study-zone-mode')) {
+          pushCentralLayer('central-sz');
+        } else {
+          needsRefresh = true;
+        }
+      } else if (t === document.body) {
+        if (document.body.classList.contains('swi-active') && document.getElementById('strong-word-index-view')) {
+          pushCentralLayer('central-swi');
+        } else {
+          needsRefresh = true;
         }
       }
     }
+    if (needsRefresh) setTimeout(updateFloatingBar, 40);
   });
 
-  function attachObserver() {
+  function startObserver() {
     if (!document.body) return;
+    ensureFloatingBackBar();
     mo.observe(document.body, {
       subtree: true,
       attributes: true,
       attributeFilter: ['class', 'style']
     });
+    updateFloatingBar();
   }
-  if (document.body) attachObserver();
-  else document.addEventListener('DOMContentLoaded', attachObserver, { once: true });
+  if (document.body) startObserver();
+  else document.addEventListener('DOMContentLoaded', startObserver, { once: true });
 
-  // Si se pulsa un enlace bíblico/Strong/Perspicacia DENTRO de cualquier modal,
-  // elevar #verse-bubble por encima del modal actual para continuar la cascada
-  document.addEventListener('click', function(ev) {
-    var tgt = ev.target && ev.target.closest ? ev.target.closest('.jw-verse, .jw-strong, .jw-persp, .jw-duff, .jw-wallace, a[data-strong]') : null;
-    if (!tgt) return;
-    var insideModal = tgt.closest('#lxx-reader-modal, #ms-catalog-modal, #kittel-entry-modal, #kittel-full-modal, #kittel-reading-modal, #chavez-entry-modal, #chavez-full-modal, #chavez-reading-modal, #sz-fullscreen-reader');
-    if (insideModal) {
-      setTimeout(function() {
-        var bbl = document.getElementById('verse-bubble');
-        if (bbl && bbl.classList.contains('open')) {
-          pushLayer('verse-bubble');
-        }
-      }, 30);
-    }
-  }, true);
-
-  // Tecla Escape en PC y botón Atrás en móvil/navegador retroceden un nivel exacto
+  // Tecla Escape (PC) y botón/gesto Atrás (Android / navegador)
   document.addEventListener('keydown', function(ev) {
     if (ev.key === 'Escape') {
       if (stepBackCascade()) {
@@ -30830,27 +31101,21 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
   }, true);
 
   window.addEventListener('popstate', function() {
-    if (layerStack.length > 0) {
+    if (_ignoreNextPopState) {
+      _ignoreNextPopState = false;
+      return;
+    }
+    if (getTotalDepth() > 0) {
       stepBackCascade();
     }
   });
 
-  // Limpiar swi-active al saltar a Análisis dedicado
-  document.addEventListener('click', function(ev) {
-    var btn = ev.target && ev.target.closest ? ev.target.closest('button[data-go-book-analysis]') : null;
-    if (btn) document.body.classList.remove('swi-active');
-  }, true);
-
   window.__CASCADE__ = {
-    bringToFront: pushLayer,
+    bringToFront: function(id) { pushLayer(id, id === 'verse-bubble'); },
     stepBack: stepBackCascade,
-    getStack: function() { return layerStack.slice(); },
-    prepareBubbleAboveModal: function() {
-      var bbl = document.getElementById('verse-bubble');
-      if (bbl && bbl.classList.contains('open')) {
-        pushLayer('verse-bubble');
-      }
-    }
+    getStack: function() { return timeline.slice(); },
+    prepareBubbleAboveModal: prepareBubbleAboveModal,
+    refreshUi: updateFloatingBar
   };
   window.__stepBackCascade = stepBackCascade;
 })();
