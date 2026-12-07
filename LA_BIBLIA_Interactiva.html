@@ -33103,6 +33103,72 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
     padding: 10px 12px;
     margin-bottom: 9px;
   }
+
+  /* === MODO INTERLINEAL SEPTUAGINTA === */
+  .lxx-verses-pane.is-interlinear .lxx-verse-row {
+    line-height: 1.35;
+    margin-bottom: 14px;
+    padding: 8px 10px;
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 8px;
+  }
+  .lxx-verses-pane.is-interlinear .lxx-vnum {
+    display: inline-block;
+    vertical-align: top;
+    margin-top: 4px;
+    margin-right: 8px;
+    padding: 1px 6px;
+    background: #EFF6FF;
+    border-radius: 5px;
+  }
+  .lxx-verses-pane.is-interlinear .lxx-tok {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    vertical-align: top;
+    margin: 2px 3px 6px 3px;
+    padding: 4px 6px;
+    border-radius: 7px;
+    border: 1px solid #E2E8F0;
+    background: #F8FAFC;
+    min-width: 44px;
+    text-align: center;
+  }
+  .lxx-verses-pane.is-interlinear .lxx-tok:hover {
+    background: #EFF6FF;
+    border-color: #93C5FD;
+  }
+  .lxx-verses-pane.is-interlinear .lxx-tok.is-selected {
+    background: #FEF9C3;
+    border-color: #EAB308;
+  }
+  .lxx-verses-pane.is-interlinear .lxx-grk-word {
+    font-size: 1.02em;
+    font-weight: 700;
+    color: #0F172A;
+    line-height: 1.25;
+  }
+  .lxx-verses-pane.is-interlinear .lxx-es-gloss {
+    display: block;
+    margin-top: 3px;
+    font-family: system-ui, -apple-system, sans-serif;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #1D4ED8;
+    line-height: 1.15;
+    max-width: 130px;
+    word-break: break-word;
+  }
+  .lxx-verses-pane:not(.is-interlinear) .lxx-es-gloss {
+    display: none;
+  }
+  .lxx-verses-pane.is-interlinear .lxx-code-tag {
+    margin-top: 2px;
+    margin-left: 0;
+    font-size: 9.5px;
+  }
+
 </style>
 
 <script id="lxx-reader-module">
@@ -33138,7 +33204,7 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
     if (Array.isArray(raw)) return raw;
     return String(raw).split(' ').map(function(part) {
       var sp = part.split('|');
-      return [sp[0] || '', parseInt(sp[1], 10), parseInt(sp[2], 10)];
+      return [sp[0] || '', parseInt(sp[1], 10), parseInt(sp[2], 10), sp.length >= 4 ? parseInt(sp[3], 10) : -1];
     });
   }
 
@@ -33260,6 +33326,7 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
           '<div class="lxx-hdr-sub" id="lxx-sub-info">Texto crítico griego con códigos léxicos Strong (G) y Rahlfs (L7)</div>' +
         '</div>' +
         '<div class="lxx-hdr-actions">' +
+          '<button type="button" class="lxx-btn-top is-active" id="lxx-toggle-interlinear-btn">Interlineal: ON</button>' +
           '<button type="button" class="lxx-btn-top is-active" id="lxx-toggle-codes-btn">Códigos G/L7: ON</button>' +
           '<button type="button" class="lxx-btn-top" id="lxx-close-btn">← Volver a Strong</button>' +
         '</div>' +
