@@ -2965,6 +2965,84 @@ window.__b64ToBytesFast = async function(b64) {
   else window.addEventListener('load', startIdleLoad, { once: true });
 })();
 </script>
+<style id="bible-root-sidebar-css">
+  /* Elevar #nav-sidebar y su backdrop por encima de BIBLIA (#verse-bubble) cuando se despliega el Índice */
+  body:not(.sidebar-closed) #nav-sidebar,
+  body.sidebar-open-mobile #nav-sidebar {
+    z-index: 2147483635 !important;
+    box-shadow: 6px 0 28px rgba(8, 21, 44, 0.36) !important;
+  }
+  body:not(.sidebar-closed) #sidebar-backdrop,
+  body.sidebar-open-mobile #sidebar-backdrop {
+    display: block !important;
+    z-index: 2147483630 !important;
+  }
+  /* Asegurar que la barra superior siga accesible en PC */
+  #top-bar {
+    z-index: 2147483636 !important;
+  }
+
+  /* Botón ☰ Índice dentro de la cabecera de BIBLIA (especialmente visible en celular donde BIBLIA cubre top-bar) */
+  #vb-mobile-index-btn {
+    display: none;
+    align-items: center;
+    gap: 5px;
+    background: #144187;
+    color: #ffffff;
+    border: 1px solid #1e3a8a;
+    border-radius: 6px;
+    padding: 4px 10px;
+    font-size: 12.5px;
+    font-weight: 700;
+    font-family: inherit;
+    cursor: pointer;
+    white-space: nowrap;
+    margin-right: 4px;
+  }
+  #vb-mobile-index-btn:active {
+    transform: scale(0.96);
+  }
+  @media (max-width: 768px) {
+    #vb-mobile-index-btn {
+      display: inline-flex !important;
+    }
+    body.sidebar-open-mobile #nav-sidebar {
+      top: 0 !important;
+      height: 100dvh !important;
+      max-height: 100dvh !important;
+      width: min(86vw, 340px) !important;
+    }
+    body.sidebar-open-mobile #sidebar-backdrop {
+      inset: 0 !important;
+    }
+  }
+
+  /* Botón flotante para volver a desplegar BIBLIA en celular si el usuario la minimizó para ver la hoja central */
+  #mobile-open-bible-fab {
+    position: fixed;
+    right: 14px;
+    bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+    z-index: 2147483620 !important;
+    display: none;
+    align-items: center;
+    gap: 6px;
+    padding: 10px 15px;
+    border-radius: 999px;
+    border: 1.5px solid #facc15;
+    background: linear-gradient(135deg, #0B2859 0%, #1B52A4 100%);
+    color: #ffffff;
+    font-family: system-ui, -apple-system, sans-serif;
+    font-size: 13.5px;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 6px 20px rgba(8, 21, 44, 0.36);
+  }
+  @media (max-width: 768px) {
+    #mobile-open-bible-fab.is-visible {
+      display: inline-flex !important;
+    }
+  }
+</style>
 </head>
 <body>
 
@@ -19944,6 +20022,15 @@ function buildTheologyHtml(db, vk, filterSrc, qText) {
       openBibleBooksGridBubble(null, true);
     });
   }
+  window.__openRootBiblePanel = function() {
+    window.__HIDE_BIBLE_FOR_CENTRAL__ = false;
+    navStack = [];
+    openBibleBooksGridBubble(null, true);
+    if (typeof window.__syncMobileBibleFab === 'function') window.__syncMobileBibleFab();
+  };
+  window.__isAtRootBible = function() {
+    return !!(bubble && bubble.classList.contains('open') && activeMode === 'books' && !window._activeBooksSelBook && navStack.length === 0);
+  };
   function openBibleBooksGridBubble(selBook, isBackRestore) {
     var nextSel = selBook ? Number(selBook) : null;
     if (!isBackRestore) {
@@ -21600,11 +21687,32 @@ function closeBubble() {
       }
       return;
     }
-    bubble.classList.remove('open', 'pos-above', 'pos-below', 'pos-sheet', 'pos-center', 'mode-persp', 'mode-strong', 'mode-duff', 'mode-gmaster', 'with-orig');
     if (activeAnchor) {
       activeAnchor.classList.remove('jw-verse-active');
       activeAnchor = null;
     }
+    showStudyPanel = false;
+    studyTab = '';
+    if (typeof refreshStudyPanel === 'function') refreshStudyPanel();
+
+    // Si está activo el modo BIBLIA raíz permanente:
+    if (window.__KEEP_BIBLE_ROOT__ && !window.__HIDE_BIBLE_FOR_CENTRAL__) {
+      var isAlreadyRootBible = (activeMode === 'books' && !window._activeBooksSelBook && bubble.classList.contains('open'));
+      if (!isAlreadyRootBible && typeof openBibleBooksGridBubble === 'function') {
+        navStack = [];
+        openBibleBooksGridBubble(null, true);
+        if (window.__CASCADE__ && typeof window.__CASCADE__.refreshUi === 'function') {
+          setTimeout(window.__CASCADE__.refreshUi, 30);
+        }
+        return;
+      }
+      // En PC (> 768px), BIBLIA permanece fija como panel lateral base
+      if (window.innerWidth > 768) {
+        return;
+      }
+    }
+
+    bubble.classList.remove('open', 'pos-above', 'pos-below', 'pos-sheet', 'pos-center', 'mode-persp', 'mode-strong', 'mode-duff', 'mode-gmaster', 'with-orig');
     activeMode = '';
     activeParsed = null;
     activePerspState = null;
@@ -21612,9 +21720,9 @@ function closeBubble() {
     activeDuffState = null;
     activeGmState = null;
     navStack = [];
-    showStudyPanel = false;
-    studyTab = '';
-    if (typeof refreshStudyPanel === 'function') refreshStudyPanel();
+    if (typeof window.__syncMobileBibleFab === 'function') {
+      setTimeout(window.__syncMobileBibleFab, 30);
+    }
   }
 
   function openVerseForAnchor(anchor, fromInsideBubble) {
@@ -30821,7 +30929,13 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
     var navExtra = (window.__CASCADE_BUBBLE_BRIDGE__ && window.__CASCADE_BUBBLE_BRIDGE__.isOpen())
       ? window.__CASCADE_BUBBLE_BRIDGE__.getNavDepth()
       : 0;
-    return timeline.length + navExtra;
+    var effectiveTimeline = timeline.filter(function(item) {
+      if (item.type === 'bubble' && typeof window.__isAtRootBible === 'function' && window.__isAtRootBible()) {
+        return false;
+      }
+      return true;
+    });
+    return effectiveTimeline.length + navExtra;
   }
 
   function updateFloatingBar() {
@@ -33649,6 +33763,114 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
 })();
 </script>
 
+<script id="bible-root-sidebar-controller">
+(function() {
+  window.__KEEP_BIBLE_ROOT__ = true;
+  window.__HIDE_BIBLE_FOR_CENTRAL__ = false;
+
+  function ensureMobileIndexButton() {
+    var actions = document.querySelector('#verse-bubble .vb-header-actions');
+    if (!actions || document.getElementById('vb-mobile-index-btn')) return;
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.id = 'vb-mobile-index-btn';
+    btn.innerHTML = '☰ Índice';
+    btn.title = 'Abrir Índice y herramientas (Texto Diario, Zona de Estudio...)';
+    btn.addEventListener('click', function(ev) {
+      ev.preventDefault();
+      ev.stopPropagation();
+      var isClosed = document.body.classList.contains('sidebar-closed');
+      if (typeof setSidebarOpen === 'function') {
+        setSidebarOpen(isClosed);
+      } else {
+        document.body.classList.toggle('sidebar-closed', !isClosed);
+        document.body.classList.toggle('sidebar-open-mobile', isClosed);
+      }
+    });
+    actions.insertBefore(btn, actions.firstChild);
+  }
+
+  function ensureMobileBibleFab() {
+    if (!document.body || document.getElementById('mobile-open-bible-fab')) return;
+    var fab = document.createElement('button');
+    fab.type = 'button';
+    fab.id = 'mobile-open-bible-fab';
+    fab.innerHTML = '📖 BIBLIA';
+    fab.addEventListener('click', function(ev) {
+      ev.preventDefault();
+      ev.stopPropagation();
+      window.__HIDE_BIBLE_FOR_CENTRAL__ = false;
+      if (typeof window.__openRootBiblePanel === 'function') {
+        window.__openRootBiblePanel();
+      }
+    });
+    document.body.appendChild(fab);
+  }
+
+  function syncMobileBibleFab() {
+    ensureMobileBibleFab();
+    var fab = document.getElementById('mobile-open-bible-fab');
+    var bbl = document.getElementById('verse-bubble');
+    if (!fab || !bbl) return;
+    var bblVisible = bbl.classList.contains('open') && !bbl.classList.contains('swi-suspended');
+    fab.classList.toggle('is-visible', window.innerWidth <= 768 && !bblVisible);
+  }
+  window.__syncMobileBibleFab = syncMobileBibleFab;
+
+  // Cerrar el menú Índice automáticamente al elegir una sección/herramienta dentro de #nav-sidebar
+  document.addEventListener('click', function(ev) {
+    var sbItem = ev.target && ev.target.closest
+      ? ev.target.closest('#nav-sidebar a, #nav-sidebar button:not(.sb-tab)')
+      : null;
+    if (!sbItem) return;
+
+    // Si en móvil se abre Zona de Estudio u otro contenido central desde el Índice, ocultar BIBLIA temporalmente para mostrarlo
+    var isCentralTool = ev.target.closest('.jw-zona-estudio-btn, .jw-reflex-btn, #sb-list a.sb-item');
+    if (window.innerWidth <= 768 && isCentralTool) {
+      window.__HIDE_BIBLE_FOR_CENTRAL__ = true;
+      var bbl = document.getElementById('verse-bubble');
+      if (bbl) bbl.classList.remove('open');
+      syncMobileBibleFab();
+    }
+
+    setTimeout(function() {
+      if (typeof setSidebarOpen === 'function') setSidebarOpen(false);
+      else {
+        document.body.classList.add('sidebar-closed');
+        document.body.classList.remove('sidebar-open-mobile');
+      }
+    }, 60);
+  }, true);
+
+  // Al iniciar la aplicación: cerrar #nav-sidebar y abrir BIBLIA fija como vista principal
+  function bootIntoBible() {
+    ensureMobileIndexButton();
+    ensureMobileBibleFab();
+
+    if (typeof setSidebarOpen === 'function') {
+      setSidebarOpen(false);
+    } else {
+      document.body.classList.add('sidebar-closed');
+      document.body.classList.remove('sidebar-open-mobile');
+    }
+
+    if (typeof window.__openRootBiblePanel === 'function') {
+      window.__openRootBiblePanel();
+    }
+    syncMobileBibleFab();
+    if (window.__CASCADE__ && typeof window.__CASCADE__.refreshUi === 'function') {
+      setTimeout(window.__CASCADE__.refreshUi, 80);
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', function() { setTimeout(bootIntoBible, 80); }, { once: true });
+  } else {
+    setTimeout(bootIntoBible, 80);
+  }
+  window.addEventListener('resize', syncMobileBibleFab);
+})();
+</script>
 </body>
 
 </html>
