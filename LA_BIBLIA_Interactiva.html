@@ -2966,20 +2966,25 @@ window.__b64ToBytesFast = async function(b64) {
 })();
 </script>
 <style id="bible-root-sidebar-css">
-  /* Elevar #nav-sidebar y su backdrop por encima de BIBLIA (#verse-bubble) cuando se despliega el Índice */
+  /* Jerarquía limpia de capas:
+     - #top-bar (950): accesible en PC sobre la hoja y BIBLIA base, pero debajo de modales (LXX, Kittel, Chávez...)
+     - #nav-sidebar (1200): se despliega encima de #top-bar y de BIBLIA al pulsar '☰ Índice' */
+  #top-bar {
+    z-index: 950 !important;
+  }
   body:not(.sidebar-closed) #nav-sidebar,
   body.sidebar-open-mobile #nav-sidebar {
-    z-index: 2147483635 !important;
+    z-index: 1200 !important;
     box-shadow: 6px 0 28px rgba(8, 21, 44, 0.36) !important;
   }
   body:not(.sidebar-closed) #sidebar-backdrop,
   body.sidebar-open-mobile #sidebar-backdrop {
     display: block !important;
-    z-index: 2147483630 !important;
+    z-index: 1190 !important;
   }
-  /* Asegurar que la barra superior siga accesible en PC */
-  #top-bar {
-    z-index: 2147483636 !important;
+  /* Garantizar que el lector de la Septuaginta siempre quede integro encima de top-bar */
+  #lxx-reader-modal.is-open {
+    z-index: 200050 !important;
   }
 
   /* Botón ☰ Índice dentro de la cabecera de BIBLIA (especialmente visible en celular donde BIBLIA cubre top-bar) */
