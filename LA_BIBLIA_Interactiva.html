@@ -3077,6 +3077,35 @@ window.__b64ToBytesFast = async function(b64) {
     box-shadow: 0 6px 20px rgba(8, 21, 44, 0.36);
   }
 </style>
+<style id="android-central-final-override-css">
+  @media (max-width: 900px) {
+    html body.mobile-reading-central #verse-bubble,
+    html body.mobile-reading-central #verse-bubble.open,
+    html body.mobile-reading-central #verse-bubble.vb-docked,
+    html body.mobile-reading-central #verse-bubble.vb-docked.open {
+      display: none !important;
+      visibility: hidden !important;
+      opacity: 0 !important;
+      pointer-events: none !important;
+      transform: translateX(-110%) !important;
+      z-index: -1 !important;
+    }
+
+    html body.mobile-reading-central #main-shell {
+      display: block !important;
+      visibility: visible !important;
+      opacity: 1 !important;
+      padding-left: 0 !important;
+    }
+
+    html body.mobile-reading-central #mobile-open-bible-fab {
+      display: inline-flex !important;
+      visibility: visible !important;
+      opacity: 1 !important;
+      pointer-events: auto !important;
+    }
+  }
+</style>
 </head>
 <body>
 
@@ -34258,6 +34287,108 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
     document.addEventListener('DOMContentLoaded', initObserver, { once: true });
   } else {
     initObserver();
+  }
+})();
+</script>
+<script id="android-central-final-override-js">
+(function() {
+  function isMobile() {
+    return window.innerWidth <= 900;
+  }
+
+  function enterMobileCentralReading() {
+    if (!isMobile()) return;
+    window.__HIDE_BIBLE_FOR_CENTRAL__ = true;
+    document.body.classList.add('mobile-reading-central');
+    document.body.classList.add('sidebar-closed');
+    document.body.classList.remove('sidebar-open-mobile');
+    document.body.classList.remove('vb-dock-active');
+
+    var bbl = document.getElementById('verse-bubble');
+    if (bbl) {
+      bbl.classList.remove('open');
+      bbl.style.setProperty('display', 'none', 'important');
+    }
+    if (typeof window.__syncMobileBibleFab === 'function') {
+      window.__syncMobileBibleFab();
+    }
+  }
+
+  function exitMobileCentralReading() {
+    window.__HIDE_BIBLE_FOR_CENTRAL__ = false;
+    document.body.classList.remove('mobile-reading-central');
+    var bbl = document.getElementById('verse-bubble');
+    if (bbl) {
+      bbl.style.removeProperty('display');
+      bbl.classList.remove('swi-suspended');
+      bbl.classList.add('open');
+    }
+    if (typeof window.__syncMobileBibleFab === 'function') {
+      window.__syncMobileBibleFab();
+    }
+  }
+
+  window.__enterMobileCentralReading = enterMobileCentralReading;
+  window.__exitMobileCentralReading = exitMobileCentralReading;
+
+  // Interceptar en captura cualquier clic sobre temas de Zona de Estudio o secciones centrales
+  document.addEventListener('click', function(ev) {
+    var t = ev.target;
+    if (!t || !t.closest) return;
+
+    // 1. Si toca el botón flotante BIBLIA o "Volver a la Biblia" -> restaurar BIBLIA
+    if (t.closest('#mobile-open-bible-fab') || t.closest('#jw-biblia-btn') ||
+        (t.closest('#main-shell') && /volver a la biblia/i.test(String(t.textContent || '')))) {
+      exitMobileCentralReading();
+      return;
+    }
+
+    // 2. Si toca una cita bíblica o Strong dentro de Zona de Estudio -> mostrar burbuja encima
+    if (t.closest('#main-shell') && t.closest('.jw-verse, .jw-strong, .jw-persp, a.jw-reflex-btn')) {
+      exitMobileCentralReading();
+      return;
+    }
+
+    // 3. Si en Android toca un tema dentro de .sz-toc-list o un enlace de libro/sección (#libro-XX, #portada, etc.)
+    if (isMobile() && t.closest('#nav-sidebar')) {
+      var tocBox = t.closest('.sz-toc-list');
+      var isTopic = !!(tocBox && t !== tocBox);
+      var sbItem = t.closest('#sb-list a.sb-item');
+      var href = sbItem ? (sbItem.getAttribute('href') || '') : '';
+      var isSectionHash = (href.charAt(0) === '#' && href.length > 1);
+
+      if (isTopic || isSectionHash) {
+        enterMobileCentralReading();
+        setTimeout(enterMobileCentralReading, 80);
+        setTimeout(enterMobileCentralReading, 250);
+      }
+    }
+  }, true);
+
+  // Observar también el cambio de modo en #book-content y #zona-estudio-reader
+  function bindMobileObservers() {
+    var bc = document.getElementById('book-content');
+    if (bc) {
+      new MutationObserver(function() {
+        if (isMobile() && bc.classList.contains('is-study-zone-mode')) {
+          enterMobileCentralReading();
+        }
+      }).observe(bc, { attributes: true, attributeFilter: ['class'] });
+    }
+    var szReader = document.getElementById('zona-estudio-reader');
+    if (szReader) {
+      new MutationObserver(function() {
+        if (isMobile() && szReader.style.display !== 'none') {
+          enterMobileCentralReading();
+        }
+      }).observe(szReader, { attributes: true, attributeFilter: ['style'] });
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', bindMobileObservers, { once: true });
+  } else {
+    bindMobileObservers();
   }
 })();
 </script>
