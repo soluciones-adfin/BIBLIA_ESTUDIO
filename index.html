@@ -25341,7 +25341,16 @@ document.addEventListener('click', function(ev) {
     html+='<div class="vb-reflex-footer"><span>Fuente: <strong>Tu palabra es la verdad</strong></span><a class="vb-reflex-ext-link" href="https://www.jw.org/finder?wtlocale=S&docid='+entry.docId+'" target="_blank" rel="noopener">Abrir en jw.org ↗</a></div></div>';
     vbBody.innerHTML=html;
     vbBody.scrollTop = (typeof restoreScroll === 'number') ? restoreScroll : 0;
+    window.__HIDE_BIBLE_FOR_CENTRAL__ = false;
+    bubble.classList.remove('swi-suspended');
     bubble.classList.add('open');
+    if (typeof window.__syncMobileBibleFab === 'function') window.__syncMobileBibleFab();
+    if (window.__CASCADE__ && typeof window.__CASCADE__.pushLayer === 'function') {
+      window.__CASCADE__.pushLayer('verse-bubble', true);
+    }
+    if (window.__CASCADE__ && typeof window.__CASCADE__.refreshUi === 'function') {
+      setTimeout(window.__CASCADE__.refreshUi, 20);
+    }
   };
   document.addEventListener('click',function(ev){
     var btn=ev.target.closest('a.jw-reflex-btn');
