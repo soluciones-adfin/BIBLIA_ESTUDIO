@@ -33871,6 +33871,211 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
   window.addEventListener('resize', syncMobileBibleFab);
 })();
 </script>
+<script id="strong-lxx-kittel-hydrator">
+(function() {
+  var BNAME_TO_NUM = {
+    'genesis':1,'exodo':2,'levitico':3,'numeros':4,'deuteronomio':5,
+    'josue':6,'jueces':7,'rut':8,'1 samuel':9,'2 samuel':10,
+    '1 reyes':11,'2 reyes':12,'1 cronicas':13,'2 cronicas':14,
+    'esdras':15,'nehemias':16,'ester':17,'job':18,'salmos':19,'salmo':19,
+    'proverbios':20,'eclesiastes':21,'el cantar de los cantares':22,'cantares':22,'cantar de los cantares':22,
+    'isaias':23,'jeremias':24,'lamentaciones':25,'ezequiel':26,'daniel':27,
+    'oseas':28,'joel':29,'amos':30,'abdias':31,'jonas':32,'miqueas':33,
+    'nahum':34,'habacuc':35,'sofonias':36,'hageo':37,'zacarias':38,'malaquias':39
+  };
+
+  function normStr(s) {
+    return String(s || '').toLowerCase()
+      .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+      .replace(/\s+/g, ' ').trim();
+  }
+
+  function escHtml(s) {
+    return String(s || '')
+      .replace(/&/g, '&').replace(/</g, '<')
+      .replace(/>/g, '>').replace(/"/g, '"');
+  }
+
+  function parseRefToKey(refText) {
+    var m = String(refText || '').match(/^\s*((?:[123]\s+)?[A-Za-zÁÉÍÓÚÜÑáéíóúüñ\s]+?)\s+(\d+)(?::(\d+))?\s*$/);
+    if (!m) return null;
+    var bNum = BNAME_TO_NUM[normStr(m[1])];
+    if (!bNum) return null;
+    var ch = m[3] ? m[2] : '1';
+    var vs = m[3] ? m[3] : m[2];
+    return bNum + ':' + ch + ':' + vs;
+  }
+
+  function decodeWlcMorph(code) {
+    var raw = String(code || '').trim();
+    if (!raw) return '';
+    var seg = raw.split('/').pop();
+    if (!/^H[VNPADRCPTS]/i.test(seg)) return '';
+    var pos = seg.charAt(1).toUpperCase();
+    var out = [];
+    if (pos === 'V') {
+      var stemMap = { q:'Qal', N:'Nifal', p:'Piel', P:'Pual', h:'Hifil', H:'Hofal', t:'Hitpael', o:'Polel', O:'Polal', r:'Hitpolel', m:'Poel', M:'Poal', k:'Palel', K:'Pulal', q:'Qal' };
+      var conjMap = { p:'Perfecto', q:'Perfecto consecutivo', i:'Imperfecto', w:'Imperfecto consecutivo', h:'Cohortativo', j:'Yusivo', v:'Imperativo', r:'Participio activo', s:'Participio pasivo', a:'Infinitivo absoluto', c:'Infinitivo constructo' };
+      var persMap = { '1':'1.ª pers.', '2':'2.ª pers.', '3':'3.ª pers.' };
+      var genMap = { m:'masc.', f:'fem.', c:'común' };
+      var numMap = { s:'sing.', p:'pl.', d:'dual' };
+      var st = seg.charAt(2);
+      var cj = seg.charAt(3);
+      if (stemMap[st]) out.push(stemMap[st]);
+      if (conjMap[cj]) out.push(conjMap[cj]);
+      for (var i = 4; i < seg.length; i++) {
+        var ch = seg.charAt(i);
+        if (persMap[ch]) out.push(persMap[ch]);
+        else if (genMap[ch]) out.push(genMap[ch]);
+        else if (numMap[ch]) out.push(numMap[ch]);
+      }
+      return out.length ? ('Verbo ' + out.join(' · ')) : '';
+    }
+    if (pos === 'N') {
+      var nType = { c:'Sustantivo común', p:'Nombre propio', g:'Gentilicio' }[seg.charAt(2)] || 'Sustantivo';
+      var g2 = { m:'masc.', f:'fem.', c:'común', b:'ambos' }[seg.charAt(3)] || '';
+      var n2 = { s:'sing.', p:'pl.', d:'dual' }[seg.charAt(4)] || '';
+      var st2 = { a:'absoluto', c:'constructo', d:'determinado' }[seg.charAt(5)] || '';
+      return [nType, g2, n2, st2].filter(Boolean).join(' · ');
+    }
+    if (pos === 'A') {
+      var aType = { a:'Adjetivo', c:'Numeral cardinal', o:'Numeral ordinal', g:'Gentilicio' }[seg.charAt(2)] || 'Adjetivo';
+      var g3 = { m:'masc.', f:'fem.', c:'común' }[seg.charAt(3)] || '';
+      var n3 = { s:'sing.', p:'pl.', d:'dual' }[seg.charAt(4)] || '';
+      return [aType, g3, n3].filter(Boolean).join(' · ');
+    }
+    return '';
+  }
+
+  function ensureScriptLoaded(src, checkFn, cb) {
+    if (checkFn()) { cb(); return; }
+    if (typeof window.__ensureExternalDb === 'function') {
+      window.__ensureExternalDb(src);
+    } else if (!document.querySelector('script[src^="' + src + '"]')) {
+      var s = document.createElement('script');
+      s.src = src;
+      s.async = true;
+      document.head.appendChild(s);
+    }
+    var tries = 0;
+    var iv = setInterval(function() {
+      tries++;
+      if (checkFn()) {
+        clearInterval(iv);
+        cb();
+      } else if (tries > 60) {
+        clearInterval(iv);
+      }
+    }, 250);
+  }
+
+  function lookupLxxEntry(refText, hCode) {
+    var db = window.__LXX_SEPTUAGINTA_DB__;
+    if (!db || !db.v) return null;
+    var key = parseRefToKey(refText);
+    if (!key || !db.v[key]) return null;
+    var entry = db.v[key][hCode];
+    if (!entry) return null;
+    var lexItem = (typeof entry[1] === 'number' && entry[1] >= 0 && db.lex) ? db.lex[entry[1]] : null;
+    return {
+      greek: entry[0] || '',
+      lemma: lexItem ? (lexItem[0] || '') : '',
+      gcode: lexItem ? (lexItem[1] || '') : '',
+      def: lexItem ? (lexItem[2] || '') : ''
+    };
+  }
+
+  function hydrateStrongBubbleIfNeeded() {
+    var bbl = document.getElementById('verse-bubble');
+    var vbBody = document.getElementById('vb-body');
+    var vbTitle = document.getElementById('vb-title');
+    if (!bbl || !vbBody || !vbTitle || !bbl.classList.contains('open') || !bbl.classList.contains('mode-strong')) {
+      return;
+    }
+    var mCode = String(vbTitle.textContent || '').match(/\b([HG]\d+)\b/i);
+    if (!mCode) return;
+    var code = mCode[1].toUpperCase();
+    var isHeb = code.charAt(0) === 'H';
+
+    // 1. Enriquecer etiqueta morfológica WLC si aparece entre paréntesis (HVqp3ms)
+    var ctxBanner = vbBody.querySelector('.st-ctx-banner');
+    if (ctxBanner && !ctxBanner.getAttribute('data-morph-decoded')) {
+      ctxBanner.setAttribute('data-morph-decoded', '1');
+      ctxBanner.innerHTML = ctxBanner.innerHTML.replace(/\((H[VNPADRCPTS][A-Za-z0-9/]+)\)/g, function(full, mc) {
+        var dec = decodeWlcMorph(mc);
+        return dec ? ('(' + mc + ' · ' + escHtml(dec) + ')') : full;
+      });
+    }
+
+    if (!isHeb) return;
+
+    // 2. Extraer referencia del versículo desde el banner de contexto ("En Génesis 1:1:")
+    var refText = '';
+    if (ctxBanner) {
+      var mRef = String(ctxBanner.textContent || '').match(/En\s+([^:]+:\d+)\s*:/);
+      if (mRef) refText = mRef[1].trim();
+    }
+    if (!refText) return;
+
+    // 3. Garantizar que el bloque de Septuaginta LXX esté presente e hidratado
+    ensureScriptLoaded('septuaginta_lxx_db.js', function() {
+      return !!(window.__LXX_SEPTUAGINTA_DB__ && window.__LXX_SEPTUAGINTA_DB__.v);
+    }, function() {
+      // Verificar que sigamos en el mismo código Strong
+      var curTitle = document.getElementById('vb-title');
+      if (!curTitle || String(curTitle.textContent || '').indexOf(code) === -1) return;
+
+      var hit = lookupLxxEntry(refText, code);
+      if (!hit || !hit.greek) return;
+
+      var banner = vbBody.querySelector('.st-ctx-banner');
+      if (banner && !banner.querySelector('.st-ctx-lxx')) {
+        var lxxHtml = '<span class="st-ctx-lxx" style="display:block;margin-top:8px;padding-top:8px;border-top:1px dashed rgba(30,64,175,0.28);color:#1e3a8a;font-size:13px;line-height:1.45;">' +
+          '<strong>En la SEPTUAGINTA</strong> la palabra griega utilizada es <strong lang="el" style="font-size:15px;color:#7c2d12;">' + escHtml(hit.greek) + '</strong>';
+        var metaParts = [];
+        if (hit.lemma && hit.lemma !== hit.greek) metaParts.push('<em lang="el">' + escHtml(hit.lemma) + '</em>');
+        if (hit.gcode) metaParts.push('<a class="jw-strong" data-strong="' + escHtml(hit.gcode) + '" href="#strong-' + escHtml(hit.gcode) + '">' + escHtml(hit.gcode) + '</a>');
+        if (metaParts.length) lxxHtml += ' (' + metaParts.join(' · ') + ')';
+        if (hit.def) lxxHtml += ', cuyo significado es <em>' + escHtml(hit.def) + '</em>.';
+        else lxxHtml += '.';
+        lxxHtml += ' <button type="button" class="st-lxx-open-btn" data-lxx-ref="' + escHtml(refText) + '" data-lxx-greek="' + escHtml(hit.greek) + '" title="Abrir versículo en el Interlineal de la Septuaginta">📜 LXX</button>';
+        lxxHtml += '</span>';
+        banner.insertAdjacentHTML('beforeend', lxxHtml);
+      }
+
+      // 4. Si el equivalente griego en LXX tiene código Gxxxx, habilitar también el acceso directo a Kittel
+      if (hit.gcode && /^G\d+$/i.test(hit.gcode) && !vbBody.querySelector('[data-kittel-via-lxx]')) {
+        ensureScriptLoaded('kittel_griego_db.js', function() {
+          return !!(window.__KITTEL && window.__KITTEL.byStrong);
+        }, function() {
+          if (typeof window.__appendKittelStrongButton === 'function' && !vbBody.querySelector('[data-kittel-via-lxx]')) {
+            var holder = document.createElement('div');
+            holder.setAttribute('data-kittel-via-lxx', hit.gcode);
+            vbBody.appendChild(holder);
+            window.__appendKittelStrongButton(hit.gcode, holder);
+          }
+        });
+      }
+    });
+  }
+
+  function initObserver() {
+    var vbBody = document.getElementById('vb-body');
+    if (!vbBody) return;
+    var mo = new MutationObserver(function() {
+      setTimeout(hydrateStrongBubbleIfNeeded, 25);
+    });
+    mo.observe(vbBody, { childList: true });
+    hydrateStrongBubbleIfNeeded();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initObserver, { once: true });
+  } else {
+    initObserver();
+  }
+})();
+</script>
 </body>
 
 </html>
