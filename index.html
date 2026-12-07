@@ -2966,24 +2966,57 @@ window.__b64ToBytesFast = async function(b64) {
 })();
 </script>
 <style id="bible-root-sidebar-css">
-  /* Barra superior en PC: encima de la hoja y BIBLIA base, pero debajo de modales a pantalla completa (LXX, Kittel, etc.) */
+  /* Barra superior en PC: accesible sobre la hoja, debajo de modales a pantalla completa (LXX, Kittel, etc.) */
   #top-bar {
     z-index: 950 !important;
   }
 
-  /* Cuando el usuario abre el Índice ('☰ Índice'), #nav-sidebar y su fondo oscuro suben por encima de BIBLIA en PC y Android */
+  /* Panel lateral Índice al estar abierto */
   body:not(.sidebar-closed) #nav-sidebar,
   body.sidebar-open-mobile #nav-sidebar {
     display: flex !important;
     visibility: visible !important;
     transform: translateX(0) !important;
     z-index: 2147483645 !important;
-    box-shadow: 6px 0 28px rgba(8, 21, 44, 0.42) !important;
+    box-shadow: 4px 0 22px rgba(8, 21, 44, 0.22) !important;
   }
-  body:not(.sidebar-closed) #sidebar-backdrop,
-  body.sidebar-open-mobile #sidebar-backdrop {
-    display: block !important;
-    z-index: 2147483640 !important;
+
+  /* EN PC (>= 769px): SIN velo gris (#sidebar-backdrop), contenido 100% activo junto al panel fijo */
+  @media (min-width: 769px) {
+    #sidebar-backdrop {
+      display: none !important;
+      pointer-events: none !important;
+    }
+    /* Al desplegar el Índice en PC, ocultar la franja de BIBLIA que asoma detrás y ajustar el margen del contenido */
+    body:not(.sidebar-closed) #verse-bubble.vb-docked {
+      opacity: 0 !important;
+      pointer-events: none !important;
+      visibility: hidden !important;
+    }
+    body:not(.sidebar-closed) #main-shell {
+      padding-left: calc(var(--sidebar-w) + 24px) !important;
+    }
+  }
+
+  /* EN CELULAR (<= 768px): velo oscuro solo mientras el Índice móvil está abierto */
+  @media (max-width: 768px) {
+    body.sidebar-open-mobile #sidebar-backdrop {
+      display: block !important;
+      inset: 0 !important;
+      z-index: 2147483640 !important;
+    }
+    body.sidebar-open-mobile #nav-sidebar {
+      top: 0 !important;
+      height: 100dvh !important;
+      max-height: 100dvh !important;
+      width: min(86vw, 340px) !important;
+    }
+    #vb-mobile-index-btn {
+      display: inline-flex !important;
+    }
+    #mobile-open-bible-fab.is-visible {
+      display: inline-flex !important;
+    }
   }
 
   /* Garantizar que el lector de la Septuaginta siempre quede integro encima de top-bar */
@@ -2991,7 +3024,7 @@ window.__b64ToBytesFast = async function(b64) {
     z-index: 200050 !important;
   }
 
-  /* Botón ☰ Índice dentro de la cabecera de BIBLIA (visible en celular donde BIBLIA cubre top-bar) */
+  /* Botón ☰ Índice dentro de la cabecera de BIBLIA en celular */
   #vb-mobile-index-btn {
     display: none;
     align-items: center;
@@ -3011,22 +3044,8 @@ window.__b64ToBytesFast = async function(b64) {
   #vb-mobile-index-btn:active {
     transform: scale(0.96);
   }
-  @media (max-width: 768px) {
-    #vb-mobile-index-btn {
-      display: inline-flex !important;
-    }
-    body.sidebar-open-mobile #nav-sidebar {
-      top: 0 !important;
-      height: 100dvh !important;
-      max-height: 100dvh !important;
-      width: min(86vw, 340px) !important;
-    }
-    body.sidebar-open-mobile #sidebar-backdrop {
-      inset: 0 !important;
-    }
-  }
 
-  /* Botón flotante para volver a desplegar BIBLIA en celular si el usuario la minimizó para ver la hoja central */
+  /* Botón flotante para volver a desplegar BIBLIA en celular cuando estás leyendo Zona de Estudio o un libro */
   #mobile-open-bible-fab {
     position: fixed;
     right: 14px;
@@ -3045,11 +3064,6 @@ window.__b64ToBytesFast = async function(b64) {
     font-weight: 800;
     cursor: pointer;
     box-shadow: 0 6px 20px rgba(8, 21, 44, 0.36);
-  }
-  @media (max-width: 768px) {
-    #mobile-open-bible-fab.is-visible {
-      display: inline-flex !important;
-    }
   }
 </style>
 </head>
@@ -33795,6 +33809,16 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
     }
   }
 
+  function hideBibleForMobileCentral() {
+    window.__HIDE_BIBLE_FOR_CENTRAL__ = true;
+    var bbl = document.getElementById('verse-bubble');
+    if (bbl) {
+      bbl.classList.remove('open');
+    }
+    document.body.classList.remove('vb-dock-active');
+    syncMobileBibleFab();
+  }
+
   function ensureMobileIndexButton() {
     var actions = document.querySelector('#verse-bubble .vb-header-actions');
     if (!actions || document.getElementById('vb-mobile-index-btn')) return;
@@ -33830,6 +33854,7 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
       if (typeof window.__openRootBiblePanel === 'function') {
         window.__openRootBiblePanel();
       }
+      syncMobileBibleFab();
     });
     document.body.appendChild(fab);
   }
@@ -33844,14 +33869,26 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
   }
   window.__syncMobileBibleFab = syncMobileBibleFab;
 
-  // Manejo inteligente de clics dentro de #nav-sidebar (en fase de burbujeo para respetar desplegables)
+  // FASE DE CAPTURA (true): se ejecuta ANTES de que los handlers de Zona de Estudio llamen a stopPropagation()
   document.addEventListener('click', function(ev) {
     var target = ev.target;
     if (!target || !target.closest) return;
+
+    // A) Si en PC el usuario pincha una cita bíblica o Strong dentro de Zona de Estudio / hoja central,
+    //    replegar el Índice para que se vea inmediatamente la burbuja de la cita (ej. Juan 8:32)
+    if (window.innerWidth > 768 && target.closest('#main-shell')) {
+      if (target.closest('.jw-verse, .jw-strong, .jw-persp, a.jw-reflex-btn')) {
+        if (!document.body.classList.contains('sidebar-closed')) {
+          closeSidebarNow();
+        }
+      }
+      return;
+    }
+
     var inSidebar = target.closest('#nav-sidebar');
     if (!inSidebar) return;
 
-    // 1. CONTROLES DESPLEGABLES O DE BÚSQUEDA -> NUNCA CERRAR EL ÍNDICE
+    // 1. DESPLEGABLES Y CONTROLES DE BÚSQUEDA -> NUNCA CERRAR EL ÍNDICE (ni en PC ni en Android)
     if (
       target.closest('#jw-zona-estudio-btn') ||
       target.closest('[data-sz-toggle-book]') ||
@@ -33866,7 +33903,7 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
       return;
     }
 
-    // 2. BOTÓN BIBLIA DENTRO DEL ÍNDICE -> restaurar BIBLIA y cerrar Índice
+    // 2. BOTÓN BIBLIA EN EL ÍNDICE -> volver a BIBLIA y cerrar Índice
     if (target.closest('#jw-biblia-btn')) {
       window.__HIDE_BIBLE_FOR_CENTRAL__ = false;
       setTimeout(function() {
@@ -33879,23 +33916,25 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
       return;
     }
 
-    // 3. DESTINO DE CONTENIDO CENTRAL (capítulo de Zona de Estudio o sección/libro #libro-XX en la hoja central)
-    var tocItem = target.closest('.sz-toc-list a, .sz-toc-list button');
+    // 3. TEMAS DE ZONA DE ESTUDIO (.sz-toc-list) O SECCIONES/LIBROS EN LA HOJA CENTRAL (#libro-XX, #portada, etc.)
+    var tocContainer = target.closest('.sz-toc-list');
+    var isSzTopicClick = !!(tocContainer && target !== tocContainer);
     var sbLink = target.closest('#sb-list a.sb-item');
     var isCentralHashLink = !!(sbLink && sbLink.getAttribute('href') && sbLink.getAttribute('href').charAt(0) === '#' && sbLink.getAttribute('href').length > 1);
 
-    if (tocItem || isCentralHashLink) {
+    if (isSzTopicClick || isCentralHashLink) {
       if (window.innerWidth <= 768) {
-        window.__HIDE_BIBLE_FOR_CENTRAL__ = true;
-        var bbl = document.getElementById('verse-bubble');
-        if (bbl) bbl.classList.remove('open');
-        syncMobileBibleFab();
+        // En Android: ocultar BIBLIA y cerrar el Índice para dejar el contenido a pantalla completa
+        setTimeout(function() {
+          hideBibleForMobileCentral();
+          closeSidebarNow();
+        }, 50);
       }
-      setTimeout(closeSidebarNow, 60);
+      // En Windows (PC): NO cerramos el Índice; queda fijo a la izquierda mientras navegas el contenido a la derecha
       return;
     }
 
-    // 4. HERRAMIENTAS / MODALES / RESULTADOS DE DICCIONARIOS (Texto del Día, Plan 365, Manuscritos, Reuniones, Persp/Strong/Duff/Gm)
+    // 4. HERRAMIENTAS / MODALES / DICCIONARIOS (Texto del Día, Plan 365, Manuscritos, Reuniones, Persp/Strong/Griego/Comparado)
     var actionItem = target.closest(
       '#jw-texto-dia-btn, #btn-plan-lectura-365, #jw-reuniones-link, #sz-open-manuscritos-btn, ' +
       '#sb-panel-it a, #sb-panel-it button:not([id$="-clear"]), ' +
@@ -33910,7 +33949,7 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
         syncMobileBibleFab();
       }, 60);
     }
-  }, false);
+  }, true);
 
   // Al iniciar la aplicación: cerrar #nav-sidebar y abrir BIBLIA fija como vista principal
   function bootIntoBible() {
