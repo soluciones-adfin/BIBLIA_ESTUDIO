@@ -33163,6 +33163,7 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
   .lxx-verses-pane:not(.is-interlinear) .lxx-es-gloss {
     display: none;
   }
+  .lxx-verses-pane.is-interlinear .lxx-sup,
   .lxx-verses-pane.is-interlinear .lxx-code-tag {
     margin-top: 2px;
     margin-left: 0;
@@ -33179,6 +33180,7 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
     targetVerse: 1,
     targetGreekNorms: [],
     showCodes: true,
+    showInterlinear: true,
     dictQuery: '',
     selectedTok: null,
     strongCache: null
@@ -33399,8 +33401,11 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
         var isTargetW = isTargetV && lxxState.targetGreekNorms.indexOf(normGreek(w)) !== -1;
         var cls = 'lxx-tok' + (isTargetW ? ' is-target-tok' : '');
         var supCls = 'lxx-sup' + (pCode.indexOf('L7') === 0 ? ' is-l7' : '');
+        var igIdx = (tk.length >= 4) ? tk[3] : -1;
+        var igEs = (igIdx >= 0 && db.igloss && db.igloss[igIdx]) ? db.igloss[igIdx] : (lex && lex[5] ? String(lex[5]).split(',')[0].trim() : '');
+        var esHtml = igEs ? ('<span class="lxx-es-gloss">' + esc(igEs) + '</span>') : '';
         var supHtml = pCode ? ('<sup class="' + supCls + '">' + esc(pCode) + '</sup>') : '';
-        return '<span class="' + cls + '" data-lxx-v="' + v + '" data-lxx-ti="' + ti + '">' + esc(w) + supHtml + '</span>';
+        return '<span class="' + cls + '" data-lxx-v="' + v + '" data-lxx-ti="' + ti + '"><span class="lxx-grk-word">' + esc(w) + '</span>' + esHtml + supHtml + '</span>';
       }).join(' ');
       return '<div class="lxx-verse-row' + (isTargetV ? ' is-target-verse' : '') + '" data-lxx-verse-box="' + v + '">' +
         '<span class="lxx-vnum">' + v + '</span>' + toksHtml + '</div>';
@@ -33549,6 +33554,20 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
       ev.stopImmediatePropagation();
       var mod = document.getElementById('lxx-reader-modal');
       if (mod) mod.classList.remove('is-open');
+      return;
+    }
+
+    if (t.closest('#lxx-toggle-interlinear-btn')) {
+      ev.preventDefault();
+      ev.stopImmediatePropagation();
+      lxxState.showInterlinear = !lxxState.showInterlinear;
+      var btnI = document.getElementById('lxx-toggle-interlinear-btn');
+      if (btnI) {
+        btnI.textContent = 'Interlineal: ' + (lxxState.showInterlinear ? 'ON' : 'OFF');
+        btnI.classList.toggle('is-active', lxxState.showInterlinear);
+      }
+      var paneI = document.getElementById('lxx-verses-pane');
+      if (paneI) paneI.classList.toggle('is-interlinear', lxxState.showInterlinear);
       return;
     }
 
