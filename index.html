@@ -2945,7 +2945,7 @@ window.__b64ToBytesFast = async function(b64) {
 <!-- P365_PDF_STYLE_END -->
 <script id="perf-lazy-db-loader">
 (function() {
-  var queue = ["septuaginta_lxx_db.js", "chavez_hebreo_db.js", "kittel_griego_db.js", "manuscritos_biblicos_db.js"];
+  var queue = ["septuaginta_lxx_db.js?v=2", "chavez_hebreo_db.js", "kittel_griego_db.js", "manuscritos_biblicos_db.js"];
   var loaded = {};
   function loadScript(src) {
     if (loaded[src]) return;
@@ -33969,19 +33969,44 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
     }, 250);
   }
 
+  var _hToLxxFallbackCache = null;
+  function getFallbackLxxForHebrew(db, hCode) {
+    if (!_hToLxxFallbackCache) {
+      _hToLxxFallbackCache = Object.create(null);
+      var keys = Object.keys(db.v);
+      for (var i = 0; i < keys.length; i++) {
+        var row = db.v[keys[i]];
+        if (!row) continue;
+        var hcList = Object.keys(row);
+        for (var j = 0; j < hcList.length; j++) {
+          var hc = hcList[j];
+          if (!_hToLxxFallbackCache[hc]) {
+            _hToLxxFallbackCache[hc] = row[hc];
+          }
+        }
+      }
+    }
+    return _hToLxxFallbackCache[hCode] || null;
+  }
+
   function lookupLxxEntry(refText, hCode) {
     var db = window.__LXX_SEPTUAGINTA_DB__;
     if (!db || !db.v) return null;
     var key = parseRefToKey(refText);
-    if (!key || !db.v[key]) return null;
-    var entry = db.v[key][hCode];
+    var isExactVerse = true;
+    var entry = (key && db.v[key]) ? db.v[key][hCode] : null;
+    if (!entry) {
+      entry = getFallbackLxxForHebrew(db, hCode);
+      isExactVerse = false;
+    }
     if (!entry) return null;
     var lexItem = (typeof entry[1] === 'number' && entry[1] >= 0 && db.lex) ? db.lex[entry[1]] : null;
     return {
       greek: entry[0] || '',
       lemma: lexItem ? (lexItem[0] || '') : '',
       gcode: lexItem ? (lexItem[1] || '') : '',
-      def: lexItem ? (lexItem[2] || '') : ''
+      def: lexItem ? (lexItem[2] || '') : '',
+      isExactVerse: isExactVerse
     };
   }
 
@@ -34018,7 +34043,7 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
     if (!refText) return;
 
     // 3. Garantizar que el bloque de Septuaginta LXX esté presente e hidratado
-    ensureScriptLoaded('septuaginta_lxx_db.js', function() {
+    ensureScriptLoaded('septuaginta_lxx_db.js?v=2', function() {
       return !!(window.__LXX_SEPTUAGINTA_DB__ && window.__LXX_SEPTUAGINTA_DB__.v);
     }, function() {
       // Verificar que sigamos en el mismo código Strong
@@ -34030,8 +34055,11 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
 
       var banner = vbBody.querySelector('.st-ctx-banner');
       if (banner && !banner.querySelector('.st-ctx-lxx')) {
+        var introPhrase = hit.isExactVerse
+          ? ' la palabra griega utilizada es '
+          : ' este término hebreo se vierte como ';
         var lxxHtml = '<span class="st-ctx-lxx" style="display:block;margin-top:8px;padding-top:8px;border-top:1px dashed rgba(30,64,175,0.28);color:#1e3a8a;font-size:13px;line-height:1.45;">' +
-          '<strong>En la SEPTUAGINTA</strong> la palabra griega utilizada es <strong lang="el" style="font-size:15px;color:#7c2d12;">' + escHtml(hit.greek) + '</strong>';
+          '<strong>En la SEPTUAGINTA</strong>' + introPhrase + '<strong lang="el" style="font-size:15px;color:#7c2d12;">' + escHtml(hit.greek) + '</strong>';
         var metaParts = [];
         if (hit.lemma && hit.lemma !== hit.greek) metaParts.push('<em lang="el">' + escHtml(hit.lemma) + '</em>');
         if (hit.gcode) metaParts.push('<a class="jw-strong" data-strong="' + escHtml(hit.gcode) + '" href="#strong-' + escHtml(hit.gcode) + '">' + escHtml(hit.gcode) + '</a>');
