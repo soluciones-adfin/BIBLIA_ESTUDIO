@@ -2401,6 +2401,23 @@ mark.main-hit-mark.is-active {
   box-shadow: 0 0 0 2px #fde68a;
 }
 
+
+.crono-it-hit-para {
+  background: linear-gradient(90deg, rgba(254, 243, 199, 0.72), rgba(254, 249, 195, 0.25)) !important;
+  border-left: 4px solid #d97706 !important;
+  padding: 8px 10px !important;
+  border-radius: 6px;
+  transition: background 0.3s ease;
+}
+mark.crono-it-mark {
+  background: #fde047;
+  color: #1e293b;
+  padding: 0 3px;
+  border-radius: 3px;
+  font-weight: 700;
+  box-shadow: 0 1px 0 rgba(217, 119, 6, 0.35);
+}
+
 </style>
 <style>#tb-resume-btn, #tb-quick-search { display: none !important; }</style>
 
@@ -35298,16 +35315,21 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
       var eventHtml;
       if (r.perspId) {
         var pTitle = r.perspTitle || 'Perspicacia';
+        var pSub = r.perspSub || '';
         var pVol = r.perspVol || '1';
         var pParr = r.perspParr || 1;
+        var pHl = Array.isArray(r.perspHl) ? r.perspHl.join('|') : '';
+        var pillLbl = pSub ? (pTitle + ' · ' + pSub) : pTitle;
         eventHtml =
           '<a class="jw-persp crono-event-link" ' +
              'data-it-id="' + esc(r.perspId) + '" ' +
              'data-it-parr="' + esc(pParr) + '" ' +
+             'data-crono-parr="' + esc(pParr) + '" ' +
+             'data-crono-hl="' + esc(pHl) + '" ' +
              'href="#it-crono-' + esc(r.perspId) + '" ' +
-             'title="Abrir en Perspicacia: ' + esc(pTitle) + ' (Tomo ' + esc(pVol) + ' · párr. ' + esc(pParr) + ')">' +
+             'title="Abrir en Perspicacia: ' + esc(pillLbl) + ' (Tomo ' + esc(pVol) + ' · párr. ' + esc(pParr) + ')">' +
             '<span class="crono-ev-txt">' + esc(r.event || '') + '</span>' +
-            '<span class="crono-it-pill">📖 ' + esc(pTitle) + '</span>' +
+            '<span class="crono-it-pill">📖 ' + esc(pillLbl) + '</span>' +
           '</a>';
       } else {
         eventHtml = esc(r.event || '');
@@ -35410,6 +35432,133 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
     ev.preventDefault();
     ev.stopPropagation();
     openCronologiaView();
+  }, true);
+})();
+</script>
+
+<script data-crono-persp-hl="1">
+(function() {
+  var pendingTarget = null;
+
+  function normStr(s) {
+    return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  }
+
+  function highlightTermsInEl(el, terms) {
+    if (!el || !terms || !terms.length) return;
+    var cleanTerms = terms
+      .map(function(t) { return (t || '').trim(); })
+      .filter(function(t) { return t.length >= 2; })
+      .sort(function(a, b) { return b.length - a.length; });
+    if (!cleanTerms.length) return;
+
+    // Construir regex tolerante a tildes para los términos clave
+    function toAccentRegex(str) {
+      var map = { a:'[aá]', e:'[eé]', i:'[ií]', o:'[oó]', u:'[uúü]', n:'[nñ]' };
+      var out = '';
+      var low = normStr(str);
+      for (var i = 0; i < low.length; i++) {
+        var ch = low.charAt(i);
+        if (map[ch]) out += map[ch];
+        else if (/[.*+?^${}()|[\]\\]/.test(ch)) out += '\\' + ch;
+        else out += ch;
+      }
+      return out;
+    }
+
+    var re = new RegExp('(' + cleanTerms.map(toAccentRegex).join('|') + ')', 'gi');
+    var walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null, false);
+    var nodes = [];
+    var n;
+    while ((n = walker.nextNode())) {
+      if (n.parentNode && n.parentNode.tagName !== 'MARK' && n.nodeValue && re.test(n.nodeValue)) {
+        re.lastIndex = 0;
+        nodes.push(n);
+      }
+    }
+    for (var k = 0; k < nodes.length; k++) {
+      var tn = nodes[k];
+      var frag = document.createDocumentFragment();
+      var txt = tn.nodeValue;
+      var last = 0;
+      re.lastIndex = 0;
+      var m;
+      while ((m = re.exec(txt)) !== null) {
+        if (m.index > last) frag.appendChild(document.createTextNode(txt.slice(last, m.index)));
+        var mk = document.createElement('mark');
+        mk.className = 'crono-it-mark';
+        mk.textContent = m[0];
+        frag.appendChild(mk);
+        last = m.index + m[0].length;
+      }
+      if (last < txt.length) frag.appendChild(document.createTextNode(txt.slice(last)));
+      if (tn.parentNode) tn.parentNode.replaceChild(frag, tn);
+    }
+  }
+
+  function applyHighlightAndScroll(target) {
+    var vbBody = document.getElementById('vb-body');
+    var bub = document.getElementById('verse-bubble');
+    if (!vbBody || !bub || !bub.classList.contains('open') || !bub.classList.contains('mode-persp')) return false;
+
+    var paras = vbBody.querySelectorAll('p');
+    if (!paras || !paras.length) return false;
+
+    // Limpiar resaltados previos
+    var prev = vbBody.querySelectorAll('.crono-it-hit-para');
+    for (var i = 0; i < prev.length; i++) prev[i].classList.remove('crono-it-hit-para');
+
+    var idx = Math.max(0, (target.parr || 1) - 1);
+    var targetP = paras[idx] || null;
+
+    // Si hay términos clave y el índice no contiene el primer término (por ej. por barras insertadas), buscar el mejor <p>
+    if (target.terms && target.terms.length) {
+      var firstTermN = normStr(target.terms[0]);
+      if (!targetP || normStr(targetP.textContent).indexOf(firstTermN) === -1) {
+        for (var j = 0; j < paras.length; j++) {
+          if (normStr(paras[j].textContent).indexOf(firstTermN) !== -1) {
+            targetP = paras[j];
+            break;
+          }
+        }
+      }
+    }
+
+    if (!targetP) return false;
+
+    targetP.classList.add('crono-it-hit-para');
+    highlightTermsInEl(targetP, target.terms);
+
+    setTimeout(function() {
+      try {
+        targetP.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      } catch (e) {
+        vbBody.scrollTop = Math.max(0, targetP.offsetTop - 60);
+      }
+    }, 60);
+    return true;
+  }
+
+  document.addEventListener('click', function(ev) {
+    var link = ev.target && ev.target.closest ? ev.target.closest('a.crono-event-link') : null;
+    if (!link) return;
+    var parr = parseInt(link.getAttribute('data-crono-parr') || '1', 10) || 1;
+    var hlRaw = link.getAttribute('data-crono-hl') || '';
+    var terms = hlRaw ? hlRaw.split('|').filter(Boolean) : [];
+    pendingTarget = { parr: parr, terms: terms, ts: Date.now() };
+
+    var attempts = 0;
+    var timer = setInterval(function() {
+      attempts++;
+      if (!pendingTarget || attempts > 25) {
+        clearInterval(timer);
+        return;
+      }
+      if (applyHighlightAndScroll(pendingTarget)) {
+        pendingTarget = null;
+        clearInterval(timer);
+      }
+    }, 70);
   }, true);
 })();
 </script>
