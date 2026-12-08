@@ -2646,9 +2646,11 @@ window.__b64ToBytesFast = async function(b64) {
 .p365-tbl-month-row td { background: #e8f0fc; color: #143f85; font-weight: 900; font-size: 12px; letter-spacing: 0.5px; padding: 7px 10px; }
 .p365-tbl-row.is-today { background: #eff6ff; }
 .p365-tbl-row.is-done { background: #f0fdf4; }
-.p365-col-day { width: 64px; font-weight: 800; color: #475569; white-space: nowrap; }
-.p365-col-date { width: 138px; font-weight: 700; color: #0f172a; white-space: nowrap; }
-.p365-today-badge { display: inline-block; background: #facc15; color: #1e293b; font-size: 10px; font-weight: 900; padding: 1px 6px; border-radius: 999px; margin-left: 4px; }
+.p365-col-day { width: 76px; min-width: 76px; max-width: 76px; text-align: center; white-space: nowrap; padding: 8px 6px !important; }
+.p365-day-num { display: block; font-size: 12.5px; font-weight: 900; color: #143f85; line-height: 1.2; }
+.p365-day-shortdate { display: inline-block; margin-top: 3px; padding: 1px 6px; border-radius: 5px; background: #f1f5f9; border: 1px solid #cbd5e1; font-size: 11px; font-weight: 800; color: #334155; letter-spacing: 0.2px; }
+.p365-tbl-row.is-today .p365-day-shortdate { background: #dbeafe; border-color: #93c5fd; color: #1e3a8a; }
+.p365-today-badge { display: inline-block; margin-top: 3px; background: #facc15; color: #1e293b; font-size: 9.5px; font-weight: 900; padding: 1px 6px; border-radius: 999px; letter-spacing: 0.3px; }
 .p365-task-stack { display: flex; flex-direction: column; gap: 6px; }
 .p365-task-line { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 5px 8px; border-radius: 7px; background: #f8fafc; border: 1px solid #e2e8f0; }
 .p365-task-line.is-done { background: #dcfce7; border-color: #86efac; }
@@ -27961,6 +27963,10 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
     'Enero','Febrero','Marzo','Abril','Mayo','Junio',
     'Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'
   ];
+  var MONTH_SHORT = [
+    'Ene','Feb','Mar','Abr','May','Jun',
+    'Jul','Ago','Sep','Oct','Nov','Dic'
+  ];
 
   function esc(s) {
     return String(s || '')
@@ -27989,8 +27995,9 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
       var d = dCur.getDate();
       var mmdd = (m < 10 ? '0' + m : '' + m) + '-' + (d < 10 ? '0' + d : '' + d);
       var dateLabel = (d < 10 ? '0' + d : '' + d) + ' de ' + MONTH_NAMES[m - 1];
+      var shortDate = (d < 10 ? '0' + d : '' + d) + '|' + MONTH_SHORT[m - 1];
       var sectionKey = MONTH_NAMES[m - 1].toUpperCase();
-      cal.push({ dayNum: i + 1, month: m, day: d, mmdd: mmdd, dateLabel: dateLabel, section: sectionKey });
+      cal.push({ dayNum: i + 1, month: m, day: d, mmdd: mmdd, dateLabel: dateLabel, shortDate: shortDate, section: sectionKey });
       dCur.setDate(dCur.getDate() + 1);
     }
 
@@ -28023,6 +28030,7 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
         dayNum: dayNumber,
         mmdd: cal[dayIdx].mmdd,
         dateLabel: cal[dayIdx].dateLabel,
+        shortDate: cal[dayIdx].shortDate,
         section: cal[dayIdx].section,
         capsCount: slice.length,
         label: labelParts.join('; '),
@@ -28266,7 +28274,7 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
       if (currentFilterStatus === 'DONE' && !dayDone) continue;
 
       if (item.section !== lastSection) {
-        rowsHtml += '<tr class="p365-tbl-month-row"><td colspan="4">' + item.section + '</td></tr>';
+        rowsHtml += '<tr class="p365-tbl-month-row"><td colspan="3">' + item.section + '</td></tr>';
         lastSection = item.section;
       }
 
@@ -28301,8 +28309,11 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
         '</div>';
 
       rowsHtml += '<tr class="p365-tbl-row' + (dayDone ? ' is-done' : '') + (isToday ? ' is-today' : '') + '" data-p365-card="' + item.dayNum + '"' + (isToday ? ' id="p365-today-card"' : '') + '>' +
-        '<td class="p365-col-day">Día ' + item.dayNum + '</td>' +
-        '<td class="p365-col-date">' + item.dateLabel + (isToday ? ' <span class="p365-today-badge">HOY</span>' : '') + '</td>' +
+        '<td class="p365-col-day">' +
+          '<span class="p365-day-num">Día ' + item.dayNum + '</span>' +
+          '<span class="p365-day-shortdate">' + item.shortDate + '</span>' +
+          (isToday ? '<br><span class="p365-today-badge">HOY</span>' : '') +
+        '</td>' +
         '<td><div class="p365-task-stack">' + bibleLineHtml + studyLineHtml + '</div></td>' +
         '<td class="p365-col-check">' +
           '<button type="button" class="p365-tbl-checkbox' + (dayDone ? ' is-done' : '') + '" data-p365-toggle="' + item.dayNum + '" title="Marcar o desmarcar todo el día">' + (dayDone ? '✓' : '') + '</button>' +
@@ -28318,8 +28329,7 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
         '<table class="p365-pdf-table">' +
           '<thead>' +
             '<tr>' +
-              '<th class="p365-col-day">Día</th>' +
-              '<th class="p365-col-date">Fecha</th>' +
+              '<th class="p365-col-day" style="text-align:center;">Día</th>' +
               '<th>Material del Día (Lectura Bíblica + Estudio)</th>' +
               '<th class="p365-col-check">Todo</th>' +
             '</tr>' +
