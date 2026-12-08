@@ -23111,14 +23111,17 @@ function closeBubble() {
     }
 
     var todayHtml = todayDays.map(renderOneDtCard).join('');
-    var restHeaderHtml = restDays.length
-      ? '<div style="display:flex;align-items:center;gap:10px;margin:14px 0 10px 0;">' +
-          '<span style="font-size:11.5px;font-weight:900;letter-spacing:0.7px;color:#143f85;text-transform:uppercase;white-space:nowrap;">RESTO DE LA SEMANA</span>' +
-          '<div style="flex:1;height:1.5px;background:#cbd5e1;"></div>' +
+    var restHtml = restDays.map(renderOneDtCard).join('');
+    var restSectionHtml = restDays.length
+      ? '<div style="margin-top:14px;">' +
+          '<button type="button" data-dt-rest-week-toggle="dt-rest-week-panel" aria-expanded="false" style="width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;border-radius:9px;border:1.5px solid #94a3b8;background:#e2e8f0;color:#143f85;font-size:12.5px;font-weight:900;letter-spacing:0.6px;text-transform:uppercase;cursor:pointer;">' +
+            '<span>▸ RESTO DE LA SEMANA (' + restDays.length + ' días)</span>' +
+            '<span data-dt-rest-week-hint style="font-size:11px;font-weight:700;color:#475569;text-transform:none;letter-spacing:0;">Mostrar</span>' +
+          '</button>' +
+          '<div id="dt-rest-week-panel" style="display:none;margin-top:10px;">' + restHtml + '</div>' +
         '</div>'
       : '';
-    var restHtml = restDays.map(renderOneDtCard).join('');
-    var cardsHtml = todayHtml + restHeaderHtml + restHtml;
+    var cardsHtml = todayHtml + restSectionHtml;
 
     vbBody.innerHTML = toolbarHtml + cardsHtml;
     if (!bubble.classList.contains('open')) { positionBubble(document.getElementById('jw-texto-dia-btn') || document.body); bubble.classList.add('open'); }
@@ -28263,12 +28266,15 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
     }
   }
 
-  function returnFromStudyZoneIfNeeded() {
+  window.__restoreBubbleFromStudyZoneCascade = function() {
     var st = window.__SZ_RETURN_STATE__;
     if (!st) return false;
     window.__SZ_RETURN_STATE__ = null;
-    var bc = document.getElementById('book-content');
-    if (bc) bc.classList.remove('is-study-zone-mode');
+    var bubble = document.getElementById('verse-bubble');
+    if (bubble) {
+      bubble.classList.remove('swi-suspended');
+      bubble.classList.add('open');
+    }
     if (st.origin === 'dailytext' && typeof window.__openDailyTextFromExternal === 'function') {
       window.__openDailyTextFromExternal(st.scrollTop || 0);
       return true;
@@ -28282,7 +28288,7 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
       return true;
     }
     return false;
-  }
+  };
 
   function openStudyZoneSegment(seg, returnOrigin) {
     var bubble = document.getElementById('verse-bubble');
@@ -28291,12 +28297,12 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
 
     if (returnOrigin === 'plan365' || returnOrigin === 'dailytext') {
       window.__SZ_RETURN_STATE__ = { origin: returnOrigin, scrollTop: savedScroll };
+      // Mantener la burbuja viva en la pila de cascada (suspendida visualmente mientras se lee Zona de Estudio)
+      if (bubble && bubble.classList.contains('open')) {
+        bubble.classList.add('swi-suspended');
+      }
     } else {
       window.__SZ_RETURN_STATE__ = null;
-    }
-
-    if (bubble && bubble.classList.contains('open')) {
-      bubble.classList.remove('open');
     }
 
     var tocBtn = document.querySelector('[data-sz-open-toc="' + seg.bookId + ':' + seg.tocIdx + '"]');
@@ -28314,32 +28320,12 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
         tbCur.textContent = bTitle + ' · ' + (seg.p1 === seg.p2 ? ('Pág. ' + seg.p1) : ('Págs. ' + seg.p1 + '–' + seg.p2));
       }
       if (sheetBody) {
+        var oldBar = document.getElementById('sz-return-plan365-bar');
+        if (oldBar) oldBar.remove();
         var pageCards = sheetBody.querySelectorAll('[data-sz-page]');
         for (var i = 0; i < pageCards.length; i++) {
           var pn = parseInt(pageCards[i].getAttribute('data-sz-page'), 10);
           if (pn < seg.p1 || pn > seg.p2) pageCards[i].style.display = 'none';
-        }
-        var oldBar = document.getElementById('sz-return-plan365-bar');
-        if (oldBar) oldBar.remove();
-
-        if (window.__SZ_RETURN_STATE__) {
-          var isDt = (window.__SZ_RETURN_STATE__.origin === 'dailytext');
-          var badgeTxt = isDt ? '📅 Abierto desde Texto del Día' : '📖 Abierto desde Plan de Lectura Anual';
-          var btnTxt = isDt ? '← Volver a Texto del Día' : '← Volver a Plan de Lectura Anual';
-          var retBar = document.createElement('div');
-          retBar.id = 'sz-return-plan365-bar';
-          retBar.style.cssText = 'margin:0 0 12px 0;padding:8px 12px;border-radius:8px;background:#eff6ff;border:1.5px solid #93c5fd;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;';
-          retBar.innerHTML = '<span style="font-size:12.5px;font-weight:800;color:#143f85;">' + badgeTxt + '</span>' +
-            '<button type="button" id="sz-return-plan365-btn" style="background:#143f85;color:#fff;border:none;border-radius:6px;padding:6px 12px;font-size:12px;font-weight:700;cursor:pointer;">' + btnTxt + '</button>';
-          sheetBody.insertBefore(retBar, sheetBody.firstChild);
-          var rBtn = document.getElementById('sz-return-plan365-btn');
-          if (rBtn) {
-            rBtn.addEventListener('click', function(evR) {
-              evR.preventDefault();
-              evR.stopPropagation();
-              returnFromStudyZoneIfNeeded();
-            });
-          }
         }
         sheetBody.scrollTop = 0;
       }
@@ -28629,22 +28615,27 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
     var t = ev.target;
     if (!t || !t.closest) return;
 
-    // Interceptar botón Volver de la barra superior mientras Zona de Estudio tenga origen en Texto del Día o Plan Anual
-    if (window.__SZ_RETURN_STATE__) {
-      var bcActive = document.getElementById('book-content');
-      if (bcActive && bcActive.classList.contains('is-study-zone-mode')) {
-        var backTrigger = t.closest('#sz-return-plan365-btn, #tb-back, #sz-back-btn, [data-sz-back], [data-sz-close]');
-        if (!backTrigger) {
-          var anyBtn = t.closest('button, a');
-          if (anyBtn && /volver/i.test(anyBtn.textContent || '')) backTrigger = anyBtn;
+    // Expandir / contraer bloque completo "RESTO DE LA SEMANA" en Texto del Día
+    var restWeekBtn = t.closest('[data-dt-rest-week-toggle]');
+    if (restWeekBtn) {
+      ev.preventDefault();
+      ev.stopPropagation();
+      var rPanelId = restWeekBtn.getAttribute('data-dt-rest-week-toggle');
+      var rPanel = rPanelId ? document.getElementById(rPanelId) : null;
+      if (rPanel) {
+        var willExpand = (rPanel.style.display === 'none');
+        rPanel.style.display = willExpand ? 'block' : 'none';
+        restWeekBtn.setAttribute('aria-expanded', willExpand ? 'true' : 'false');
+        var firstSpan = restWeekBtn.querySelector('span');
+        var hintSpan = restWeekBtn.querySelector('[data-dt-rest-week-hint]');
+        if (firstSpan) {
+          firstSpan.textContent = firstSpan.textContent.replace(/^[▸▾]/, willExpand ? '▾' : '▸');
         }
-        if (backTrigger) {
-          ev.preventDefault();
-          ev.stopPropagation();
-          returnFromStudyZoneIfNeeded();
-          return;
+        if (hintSpan) {
+          hintSpan.textContent = willExpand ? 'Ocultar' : 'Mostrar';
         }
       }
+      return;
     }
 
     // Expandir / contraer días de la semana en Texto del Día (ignorando clic en botón JW)
@@ -32604,6 +32595,10 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
           var rSec = document.getElementById('zona-estudio-reader');
           if (bcEl) bcEl.classList.remove('is-study-zone-mode');
           if (rSec) rSec.style.display = 'none';
+          if (typeof window.__restoreBubbleFromStudyZoneCascade === 'function' && window.__restoreBubbleFromStudyZoneCascade()) {
+            setTimeout(updateFloatingBar, 55);
+            return true;
+          }
           if (typeof top.prevScrollY === 'number') {
             setTimeout(function() { window.scrollTo(0, top.prevScrollY); }, 50);
           }
