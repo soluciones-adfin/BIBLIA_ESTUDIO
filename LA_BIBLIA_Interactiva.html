@@ -3444,6 +3444,11 @@ window.__b64ToBytesFast = async function(b64) {
   .crono-table tbody td { border: none; padding: 3px 2px; width: 100% !important; white-space: normal !important; }
 }
 </style>
+<style data-hide-vb-trail="1">
+#vb-trail, #vb-breadcrumbs, .vb-trail, .vb-breadcrumbs, [data-vb-trail="1"] {
+  display: none !important;
+}
+</style>
 </head>
 <body>
 
@@ -19826,11 +19831,19 @@ window.__b64ToBytesFast = async function(b64) {
     var isSingle = !!SINGLE_CHAP[p.b1];
     if (p.type === 'chapter') return isSingle ? name : (name + ' ' + p.c1);
     if (p.type === 'single') return isSingle ? (name + ' ' + p.v1) : (name + ' ' + p.c1 + ':' + p.v1);
-    if (p.b1 === p.b2) {
-      if (p.c1 === p.c2) return isSingle ? (name + ' ' + p.v1 + '-' + p.v2) : (name + ' ' + p.c1 + ':' + p.v1 + '-' + p.v2);
-      return name + ' ' + p.c1 + ':' + p.v1 + '–' + p.c2 + ':' + p.v2;
+    var v2Disp = p.v2;
+    if (v2Disp >= 900 && typeof NWT !== 'undefined' && NWT[String(p.b2)] && NWT[String(p.b2)][String(p.c2)]) {
+      var _chObj = NWT[String(p.b2)][String(p.c2)];
+      var _vKeys = (typeof getSortedVerseKeys === 'function')
+        ? getSortedVerseKeys(_chObj)
+        : Object.keys(_chObj).map(function(k) { return parseInt(k, 10); }).filter(function(n) { return n > 0; }).sort(function(a, b) { return a - b; });
+      if (_vKeys.length) v2Disp = _vKeys[_vKeys.length - 1];
     }
-    return name + ' ' + p.c1 + ':' + p.v1 + ' – ' + bookDisplayName(p.b2) + ' ' + p.c2 + ':' + p.v2;
+    if (p.b1 === p.b2) {
+      if (p.c1 === p.c2) return isSingle ? (name + ' ' + p.v1 + '-' + v2Disp) : (name + ' ' + p.c1 + ':' + p.v1 + '-' + v2Disp);
+      return name + ' ' + p.c1 + ':' + p.v1 + '–' + p.c2 + ':' + v2Disp;
+    }
+    return name + ' ' + p.c1 + ':' + p.v1 + ' – ' + bookDisplayName(p.b2) + ' ' + p.c2 + ':' + v2Disp;
   }
 
   function renderVerseLinesHtml(text) {
@@ -20260,6 +20273,44 @@ function buildTheologyHtml(db, vk, filterSrc, qText) {
     vbCopy.innerHTML = '&#128203; Copiar';
   }
 
+
+  function restoreVerseOpenTools(prev) {
+    if (!prev || prev.kind !== 'verse') return;
+    if (prev.showStudyPanelTop && typeof showStudyPanel !== 'undefined') {
+      showStudyPanel = true;
+      if (activeParsed && typeof renderLangBarForBook === 'function') renderLangBarForBook(activeParsed.b1);
+      if (typeof refreshStudyPanel === 'function') refreshStudyPanel();
+    }
+    var savedScroll = prev.scrollTop || 0;
+    setTimeout(function() {
+      if (!vbBody) return;
+      if (Array.isArray(prev.openStrongKeys) && prev.openStrongKeys.length) {
+        for (var i = 0; i < prev.openStrongKeys.length; i++) {
+          var vkS = prev.openStrongKeys[i];
+          var bS = vbBody.querySelector('button[data-v-strong="' + vkS + '"]');
+          var pS = vbBody.querySelector('[data-verse-p="' + vkS + '"]');
+          if (bS) bS.classList.add('open');
+          if (pS) {
+            pS.classList.remove('v-hide-strongs');
+            pS.classList.add('v-show-strongs');
+          }
+        }
+      }
+      if (Array.isArray(prev.openStudyKeys) && prev.openStudyKeys.length) {
+        for (var j = 0; j < prev.openStudyKeys.length; j++) {
+          var vkE = prev.openStudyKeys[j];
+          var bE = vbBody.querySelector('button[data-v-study="' + vkE + '"]');
+          if (bE && !bE.classList.contains('open')) {
+            bE.click();
+          }
+        }
+      }
+      if (savedScroll > 0) {
+        setTimeout(function() { vbBody.scrollTop = savedScroll; }, 60);
+      }
+    }, 35);
+  }
+
   function snapshotCurrentBubbleState() {
     if (!bubble.classList.contains('open')) return null;
     if (activeMode === 'reflex' && window._activeReflexState) {
@@ -20289,6 +20340,29 @@ function buildTheologyHtml(db, vk, filterSrc, qText) {
         href: activeVerseHref,
         openGreekKeys: openGreekKeys,
         greekTab: window.greekVerseActiveTab || 'duff',
+        showStudyPanelTop: !!(typeof showStudyPanel !== 'undefined' && showStudyPanel),
+        openStrongKeys: (function() {
+          var arrS = [];
+          if (vbBody) {
+            var sBtns = vbBody.querySelectorAll('button[data-v-strong].open');
+            for (var si = 0; si < sBtns.length; si++) {
+              var sk = sBtns[si].getAttribute('data-v-strong');
+              if (sk) arrS.push(sk);
+            }
+          }
+          return arrS;
+        })(),
+        openStudyKeys: (function() {
+          var arrE = [];
+          if (vbBody) {
+            var eBtns = vbBody.querySelectorAll('button[data-v-study].open');
+            for (var ei = 0; ei < eBtns.length; ei++) {
+              var ek = eBtns[ei].getAttribute('data-v-study');
+              if (ek) arrE.push(ek);
+            }
+          }
+          return arrE;
+        })(),
         openTheoKeys: (function() {
           var arrT = [];
           if (vbBody) {
@@ -22034,7 +22108,7 @@ function syncBackButton() {
     navStack = entry.navStack || [];
     if (window._vbTrailApi && entry.trail) window._vbTrailApi.set(entry.trail);
     var prev = entry.snap;
-    if (prev.kind === 'verse') renderVerseBubble(prev.parsed, prev.href, prev.scrollTop);
+    if (prev.kind === 'verse') renderVerseBubble(prev.parsed, prev.href, prev.scrollTop); restoreVerseOpenTools(prev);
     else if (prev.kind === 'persp' && gzCaches['it-gz-data']) renderPerspBubble(prev.artId, prev.tabKey, false, prev.scrollTop);
     else if (prev.kind === 'strong' && gzCaches['st-gz-data']) renderStrongBubble(prev.code, false, prev.scrollTop);
     else if (prev.kind === 'duff' && gzCaches['duff-gz-data']) renderDuffBubble(prev.page, false, prev.scrollTop);
@@ -22304,7 +22378,7 @@ function closeBubble() {
       bubble.removeAttribute('data-book-mode');
       var chapToolsR = bubble.querySelectorAll('.vb-chap-tools, .vb-tools-row, #vb-chap-tools');
       for (var ctr = 0; ctr < chapToolsR.length; ctr++) chapToolsR[ctr].style.display = '';
-      renderVerseBubble(prev.parsed, prev.href, prev.scrollTop);
+      renderVerseBubble(prev.parsed, prev.href, prev.scrollTop); restoreVerseOpenTools(prev);
       if (prev.openGreekKeys && prev.openGreekKeys.length && typeof buildGreekVerseTabsHtml === 'function') {
         window.greekVerseActiveTab = prev.greekTab || 'duff';
         for (var rgi = 0; rgi < prev.openGreekKeys.length; rgi++) {
@@ -29255,18 +29329,22 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
   function getCurrentBookAndChap() {
     var vbJw = document.getElementById('vb-jw-link');
     if (vbJw && vbJw.href) {
-      var m = vbJw.href.match(/bible=(\d{2})(\d{3})(\d{3})/);
+      var m = vbJw.href.match(/bible=(\d{2})(\d{3})(\d{3})(?:-(\d{2})(\d{3})(\d{3}))?/);
       if (m) {
-        var b = parseInt(m[1], 10);
-        var c = parseInt(m[2], 10);
-        if (b >= 1 && b <= 66 && c >= 1) return { b: b, c: c };
+        var b1 = parseInt(m[1], 10);
+        var c1 = parseInt(m[2], 10);
+        var b2 = m[4] ? parseInt(m[4], 10) : b1;
+        var c2 = (m[5] && b2 === b1) ? parseInt(m[5], 10) : c1;
+        if (c2 < c1) c2 = c1;
+        if (b1 >= 1 && b1 <= 66 && c1 >= 1) return { b: b1, c: c1, c2: c2 };
       }
     }
     var aud = document.querySelector('#vb-lang-bar [data-play-audio]');
     if (aud) {
       var parts = (aud.getAttribute('data-play-audio') || '').split(':');
       if (parts.length === 2) {
-        return { b: parseInt(parts[0], 10), c: parseInt(parts[1], 10) };
+        var bc = parseInt(parts[1], 10);
+        return { b: parseInt(parts[0], 10), c: bc, c2: bc };
       }
     }
     return null;
@@ -29289,7 +29367,22 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
       return;
     }
 
-    var cols = findChapterTabularColumns(bc.b, bc.c);
+    var cols = [];
+    var _cStart = bc.c;
+    var _cEnd = (bc.c2 && bc.c2 >= _cStart) ? bc.c2 : _cStart;
+    var _isMultiC = (_cEnd > _cStart);
+    for (var _cc = _cStart; _cc <= _cEnd; _cc++) {
+      var _oneCols = findChapterTabularColumns(bc.b, _cc);
+      if (_oneCols && _oneCols.length) {
+        for (var _ci = 0; _ci < _oneCols.length; _ci++) {
+          cols.push({
+            label: (_isMultiC ? ('Cap. ' + _cc + ' · ') : '') + _oneCols[_ci].label,
+            html: _oneCols[_ci].html
+          });
+        }
+      }
+    }
+    if (!cols.length) cols = null;
     if (!cols || !cols.length) {
       if (existing) existing.remove();
       return;
