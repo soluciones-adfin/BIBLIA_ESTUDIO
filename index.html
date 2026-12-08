@@ -3240,6 +3240,140 @@ window.__b64ToBytesFast = async function(b64) {
   .sv-modal-card { width: 100vw; max-height: 100dvh; height: 100dvh; border-radius: 0; }
 }
 </style>
+<style data-cronologia-sz="1">
+.crono-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  margin: 14px 0 12px;
+  padding: 10px 12px;
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+}
+.crono-search {
+  flex: 1 1 240px;
+  min-width: 180px;
+  padding: 8px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font-size: 13.5px;
+  font-family: inherit;
+  background: #fff;
+  color: #0f172a;
+}
+.crono-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+.crono-pill {
+  padding: 6px 11px;
+  border-radius: 999px;
+  border: 1px solid #cbd5e1;
+  background: #fff;
+  color: #1e293b;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.crono-pill.active {
+  background: #103774;
+  color: #fff;
+  border-color: #103774;
+}
+.crono-count {
+  font-size: 12px;
+  font-weight: 700;
+  color: #475569;
+  padding: 0 4px;
+}
+.crono-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+}
+.crono-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  line-height: 1.55;
+}
+.crono-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: linear-gradient(135deg, #0d2f66, #164896);
+  color: #fff;
+  text-align: left;
+  padding: 11px 13px;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.crono-table tbody td {
+  padding: 10px 13px;
+  border-bottom: 1px solid #e2e8f0;
+  vertical-align: top;
+  color: #1e293b;
+}
+.crono-table tbody tr:nth-child(even):not(.crono-sec-row) {
+  background: #f8fafc;
+}
+.crono-table tbody tr:not(.crono-sec-row):hover {
+  background: #eff6ff;
+}
+.crono-sec-row td {
+  background: linear-gradient(90deg, #e0ecff, #f1f5f9) !important;
+  color: #0d2f66 !important;
+  font-weight: 800;
+  font-size: 12.5px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  padding: 9px 13px !important;
+  border-top: 2px solid #93c5fd;
+  border-bottom: 1px solid #bfdbfe;
+}
+.crono-date-cell {
+  white-space: nowrap;
+  width: 155px;
+}
+.crono-date-badge {
+  display: inline-block;
+  padding: 3px 9px;
+  border-radius: 6px;
+  font-weight: 800;
+  font-size: 12.5px;
+}
+.crono-date-badge.era-aec {
+  background: #fef3c7;
+  color: #92400e;
+  border: 1px solid #fcd34d;
+}
+.crono-date-badge.era-ec {
+  background: #d1fae5;
+  color: #065f46;
+  border: 1px solid #6ee7b7;
+}
+.crono-ref-cell {
+  width: 26%;
+  font-size: 13px;
+  color: #334155;
+}
+@media (max-width: 680px) {
+  .crono-table thead { display: none; }
+  .crono-table, .crono-table tbody, .crono-table tr, .crono-table td { display: block; width: 100%; }
+  .crono-table tbody tr:not(.crono-sec-row) { padding: 8px 10px; border-bottom: 2px solid #e2e8f0; }
+  .crono-table tbody td { border: none; padding: 3px 2px; width: 100% !important; white-space: normal !important; }
+}
+</style>
 </head>
 <body>
 
@@ -3348,6 +3482,7 @@ window.__b64ToBytesFast = async function(b64) {
           <div class="sz-book-node" data-sz-book-node="sz-7" style="margin:3px 0;"><button type="button" class="sz-pdf-btn" data-sz-toggle-book="sz-7" style="width:100%;text-align:left;display:flex;align-items:center;justify-content:space-between;gap:6px;padding:7px 9px;border-radius:7px;border:1px solid rgba(148,163,184,0.35);background:rgba(255,255,255,0.06);color:inherit;font-size:12px;font-weight:700;cursor:pointer;"><span style="display:flex;align-items:center;gap:6px;min-width:0;"><span style="flex-shrink:0;">📄</span><span style="overflow:hidden;text-overflow:ellipsis;">RELIGION</span></span><span style="font-size:10.5px;opacity:0.75;flex-shrink:0;">89p ▸</span></button><div class="sz-toc-list" data-sz-toc="sz-7" style="display:none;padding:4px 0 6px 10px;border-left:2px solid #38bdf8;margin:4px 0 4px 8px;"></div></div>
           <div class="sz-book-node" data-sz-book-node="sz-8" style="margin:3px 0;"><button type="button" class="sz-pdf-btn" data-sz-toggle-book="sz-8" style="width:100%;text-align:left;display:flex;align-items:center;justify-content:space-between;gap:6px;padding:7px 9px;border-radius:7px;border:1px solid rgba(148,163,184,0.35);background:rgba(255,255,255,0.06);color:inherit;font-size:12px;font-weight:700;cursor:pointer;"><span style="display:flex;align-items:center;gap:6px;min-width:0;"><span style="flex-shrink:0;">📄</span><span style="overflow:hidden;text-overflow:ellipsis;">SERIE TRINIDAD</span></span><span style="font-size:10.5px;opacity:0.75;flex-shrink:0;">77p ▸</span></button><div class="sz-toc-list" data-sz-toc="sz-8" style="display:none;padding:4px 0 6px 10px;border-left:2px solid #38bdf8;margin:4px 0 4px 8px;"></div></div>
           <div class="sz-book-node" data-sz-book-node="sz-9" style="margin:3px 0;"><button type="button" class="sz-pdf-btn" data-sz-toggle-book="sz-9" style="width:100%;text-align:left;display:flex;align-items:center;justify-content:space-between;gap:6px;padding:7px 9px;border-radius:7px;border:1px solid rgba(148,163,184,0.35);background:rgba(255,255,255,0.06);color:inherit;font-size:12px;font-weight:700;cursor:pointer;"><span style="display:flex;align-items:center;gap:6px;min-width:0;"><span style="flex-shrink:0;">🙏</span><span style="overflow:hidden;text-overflow:ellipsis;">ORACIÓN</span></span><span style="font-size:10.5px;opacity:0.75;flex-shrink:0;">47L · 82P ▸</span></button><div class="sz-toc-list" data-sz-toc="sz-9" style="display:none;padding:4px 0 6px 10px;border-left:2px solid #38bdf8;margin:4px 0 4px 8px;"></div></div>
+        <div class="sz-book-node" id="sz-cronologia-node" style="margin:3px 0;"><button type="button" id="sz-open-cronologia-btn" style="width:100%;text-align:left;display:flex;align-items:center;justify-content:space-between;gap:6px;padding:7px 9px;border-radius:7px;border:1px solid rgba(148,163,184,0.35);background:rgba(255,255,255,0.06);color:inherit;font-size:12px;font-weight:700;cursor:pointer;"><span style="display:flex;align-items:center;gap:6px;min-width:0;"><span style="flex-shrink:0;">🕰️</span><span style="overflow:hidden;text-overflow:ellipsis;">CRONOLOGÍA</span></span><span style="font-size:10.5px;opacity:0.75;flex-shrink:0;">298 fechas ▸</span></button></div>
         </div>
       </div>
       <div class="sb-group" data-group="general">
@@ -35010,6 +35145,205 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
   } else {
     initReflexJwObserver();
   }
+})();
+</script>
+<script data-cronologia-sz="1">
+(function() {
+  var CRONO_PERSP_ID = "1195";
+  var CRONO_PERSP_VOL = "1";
+  var cronoDbPromise = null;
+  var curEraFilter = 'ALL';
+  var curQuery = '';
+
+  function esc(s) {
+    return String(s || '')
+      .replace(/&/g, '&')
+      .replace(/</g, '<')
+      .replace(/>/g, '>')
+      .replace(/"/g, '"');
+  }
+
+  function normTxt(s) {
+    return String(s || '')
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '');
+  }
+
+  // Normaliza abreviaturas compactas y clásicas de jw.org (ej. 1Re, Gé, Mr, Lu, Éxo, Hech, Rev) y enlaza todas las citas
+  function linkifyCronoRefs(txt) {
+    var s = esc(txt);
+    var mapAbbr = [
+      [/\b1\s*Re\b/g, '1 Rey.'],
+      [/\b2\s*Re\b/g, '2 Rey.'],
+      [/\b1\s*Sa\b/g, '1 Sam.'],
+      [/\b2\s*Sa\b/g, '2 Sam.'],
+      [/\b1\s*Cr\b/g, '1 Cró.'],
+      [/\b2\s*Cr\b/g, '2 Cró.'],
+      [/\bGé\b/g, 'Gén.'],
+      [/\bÉxo\./g, 'Éx.'],
+      [/\bDeu\./g, 'Deut.'],
+      [/\bPro\./g, 'Prov.'],
+      [/\bMr\b/g, 'Mar.'],
+      [/\bLu\b/g, 'Luc.'],
+      [/\bHech\./g, 'Hch.'],
+      [/\bFili\./g, 'Flp.'],
+      [/\bRev\./g, 'Apoc.'],
+      [/\bRevelación\b/g, 'Apocalipsis']
+    ];
+    for (var i = 0; i < mapAbbr.length; i++) {
+      s = s.replace(mapAbbr[i][0], mapAbbr[i][1]);
+    }
+    var reCite = /\b([1-3]?\s*(?:Gén|Génesis|Éx|Éxodo|Lev|Levítico|Núm|Números|Deut|Deuteronomio|Jos|Josué|Jue|Jueces|Rut|Sam|Samuel|Rey|Reyes|Cró|Crónicas|Esd|Esdras|Neh|Nehemías|Est|Ester|Job|Sal|Salmos|Prov|Proverbios|Ecl|Eclesiastés|Cant|Cantar|Isa|Isaías|Jer|Jeremías|Lam|Lamentaciones|Eze|Ezequiel|Dan|Daniel|Ose|Oseas|Joel|Amós|Abd|Abdías|Jon|Jonás|Miq|Miqueas|Nah|Nahúm|Hab|Habacuc|Sof|Sofonías|Hag|Hageo|Zac|Zacarías|Mal|Malaquías|Mat|Mateo|Mar|Marcos|Luc|Lucas|Juan|Hch|Hechos|Rom|Romanos|Cor|Corintios|Gál|Gálatas|Efe|Efesios|Flp|Filipenses|Col|Colosenses|Tes|Tesalonicenses|Tim|Timoteo|Tit|Tito|Flm|Filemón|Heb|Hebreos|Sant|Santiago|Ped|Pedro|Jud|Judas|Apoc|Apocalipsis)\.?\s+\d{1,3}\s*:\s*\d{1,3}(?:\s*[-–]\s*\d{1,3})?)\b/g;
+    return s.replace(reCite, '<a href="#" class="jw-ref" data-ref="$1">$1</a>');
+  }
+
+  function loadCronoDb() {
+    if (window.CRONOLOGIA_DB) return Promise.resolve(window.CRONOLOGIA_DB);
+    if (cronoDbPromise) return cronoDbPromise;
+    cronoDbPromise = new Promise(function(resolve, reject) {
+      var sc = document.createElement('script');
+      sc.src = 'cronologia_db.js';
+      sc.async = true;
+      sc.onload = function() {
+        if (window.CRONOLOGIA_DB) resolve(window.CRONOLOGIA_DB);
+        else reject(new Error('No se cargó window.CRONOLOGIA_DB'));
+      };
+      sc.onerror = function() {
+        cronoDbPromise = null;
+        reject(new Error('No se pudo cargar cronologia_db.js'));
+      };
+      document.head.appendChild(sc);
+    });
+    return cronoDbPromise;
+  }
+
+  function renderCronoTableRows(db) {
+    var tbody = document.getElementById('crono-tbody');
+    var countEl = document.getElementById('crono-count');
+    if (!tbody || !db) return;
+
+    var qNorm = normTxt(curQuery.trim());
+    var rows = db.rows || [];
+    var htmlRows = [];
+    var visibleCount = 0;
+
+    for (var i = 0; i < rows.length; i++) {
+      var r = rows[i];
+      if (r.kind === 'section') {
+        if (curEraFilter !== 'ALL' && r.era !== curEraFilter) continue;
+        if (qNorm) continue;
+        htmlRows.push('<tr class="crono-sec-row"><td colspan="3">' + esc(r.title) + '</td></tr>');
+        continue;
+      }
+      if (curEraFilter !== 'ALL' && r.era !== curEraFilter) continue;
+      if (qNorm) {
+        var hay = normTxt((r.date || '') + ' ' + (r.event || '') + ' ' + (r.ref || ''));
+        if (hay.indexOf(qNorm) === -1) continue;
+      }
+      visibleCount++;
+      var eraCls = (r.era === 'EC') ? 'era-ec' : 'era-aec';
+      var dateHtml = r.date
+        ? ('<span class="crono-date-badge ' + eraCls + '">' + esc(r.date) + '</span>')
+        : '<span style="opacity:0.45;">—</span>';
+      htmlRows.push(
+        '<tr>' +
+          '<td class="crono-date-cell">' + dateHtml + '</td>' +
+          '<td>' + linkifyCronoRefs(r.event || '') + '</td>' +
+          '<td class="crono-ref-cell">' + linkifyCronoRefs(r.ref || '') + '</td>' +
+        '</tr>'
+      );
+    }
+
+    if (!htmlRows.length) {
+      tbody.innerHTML = '<tr><td colspan="3" style="text-align:center;padding:24px;color:#64748b;">No se encontraron sucesos que coincidan con tu búsqueda.</td></tr>';
+    } else {
+      tbody.innerHTML = htmlRows.join('');
+    }
+    if (countEl) countEl.textContent = visibleCount + ' sucesos';
+  }
+
+  function openCronologiaView() {
+    var sheetBody = document.getElementById('zona-estudio-sheet-body');
+    var bookContent = document.getElementById('book-content');
+    var readerSec = document.getElementById('zona-estudio-reader');
+    if (!sheetBody || !bookContent) return;
+
+    bookContent.classList.add('is-study-zone-mode');
+    if (readerSec) readerSec.style.display = 'block';
+
+    if (window.innerWidth <= 1080) {
+      if (typeof window.__setSidebarOpen === 'function') window.__setSidebarOpen(false);
+      else document.body.classList.add('sidebar-closed');
+    }
+
+    sheetBody.innerHTML =
+      '<div class="chapter-ribbon" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">' +
+        '<div>' +
+          '<h1 class="chapter-title" style="margin:0;">CRONOLOGÍA</h1>' +
+          '<span class="chapter-testament">ZONA DE ESTUDIO · SUCESOS FECHADOS EN LA CORRIENTE DEL TIEMPO (TODA ESCRITURA, ESTUDIO 3)</span>' +
+        '</div>' +
+        '<div style="display:flex;align-items:center;flex-wrap:wrap;gap:6px;">' +
+          '<a class="jw-persp" data-it-id="' + esc(CRONO_PERSP_ID) + '" data-it-parr="1" href="#it-p-' + esc(CRONO_PERSP_VOL) + '-cronologia" ' +
+            'title="Abrir artículo Cronología en Perspicacia (Tomo ' + esc(CRONO_PERSP_VOL) + ')" ' +
+            'style="display:inline-flex;align-items:center;gap:5px;background:#0f766e;color:#fff;' +
+            'border:1px solid rgba(255,255,255,0.35);border-radius:7px;padding:7px 13px;' +
+            'font-size:12.5px;font-weight:700;text-decoration:none;cursor:pointer;margin-right:4px;">' +
+            '📚 PERSPICACIA</a>' +
+          '<button type="button" id="sz-exit-reader-btn" style="background:rgba(255,255,255,0.16);color:#fff;border:1px solid rgba(255,255,255,0.35);border-radius:7px;padding:7px 13px;font-size:12.5px;font-weight:700;cursor:pointer;">← Volver a la Biblia</button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="crono-toolbar">' +
+        '<input type="search" id="crono-search-input" class="crono-search" placeholder="Buscar fecha (ej. 1513, 607, 33), suceso, personaje o cita bíblica...">' +
+        '<div class="crono-filters">' +
+          '<button type="button" class="crono-pill active" data-crono-era="ALL">Todos</button>' +
+          '<button type="button" class="crono-pill" data-crono-era="AEC">a. E. C.</button>' +
+          '<button type="button" class="crono-pill" data-crono-era="EC">E. C.</button>' +
+          '<span class="crono-count" id="crono-count">Cargando...</span>' +
+        '</div>' +
+      '</div>' +
+      '<div class="crono-table-wrap">' +
+        '<table class="crono-table">' +
+          '<thead><tr><th>Fecha</th><th>Suceso</th><th>Referencia</th></tr></thead>' +
+          '<tbody id="crono-tbody"><tr><td colspan="3" style="text-align:center;padding:24px;color:#64748b;">Cargando tabla de cronología desde cronologia_db.js...</td></tr></tbody>' +
+        '</table>' +
+      '</div>';
+
+    window.scrollTo({ top: 0, behavior: 'auto' });
+
+    curEraFilter = 'ALL';
+    curQuery = '';
+
+    loadCronoDb().then(function(db) {
+      renderCronoTableRows(db);
+      var inp = document.getElementById('crono-search-input');
+      if (inp) {
+        inp.addEventListener('input', function() {
+          curQuery = inp.value || '';
+          renderCronoTableRows(db);
+        });
+      }
+      var pills = sheetBody.querySelectorAll('[data-crono-era]');
+      for (var p = 0; p < pills.length; p++) {
+        pills[p].addEventListener('click', function() {
+          curEraFilter = this.getAttribute('data-crono-era') || 'ALL';
+          for (var j = 0; j < pills.length; j++) pills[j].classList.toggle('active', pills[j] === this);
+          renderCronoTableRows(db);
+        });
+      }
+    }, function(err) {
+      var tb = document.getElementById('crono-tbody');
+      if (tb) tb.innerHTML = '<tr><td colspan="3" style="color:#b91c1c;padding:20px;">Error al cargar cronologia_db.js: ' + esc(err && err.message ? err.message : err) + '</td></tr>';
+    });
+  }
+
+  document.addEventListener('click', function(ev) {
+    var btn = ev.target && ev.target.closest ? ev.target.closest('#sz-open-cronologia-btn') : null;
+    if (!btn) return;
+    ev.preventDefault();
+    ev.stopPropagation();
+    openCronologiaView();
+  }, true);
 })();
 </script>
 </body>
