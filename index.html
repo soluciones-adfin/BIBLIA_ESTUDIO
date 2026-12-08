@@ -21007,20 +21007,23 @@ function syncBackButton() {
     vbLangBar.classList.add('visible');
   }
 
-  window.__openPlan365Verse = function(p, fromPlan365) {
-    if (fromPlan365) {
+  function _pushStudyOriginToNav(originKind) {
+    if (originKind === 'plan365' || originKind === true) {
       navStack.push({ kind: 'plan365', label: 'Plan de Lectura Anual', scrollTop: vbBody.scrollTop });
+    } else if (originKind === 'dailytext' || activeMode === 'dailytext') {
+      navStack.push({ kind: 'dailytext', label: 'Texto del Día', scrollTop: vbBody.scrollTop });
+    } else if (bubble.classList.contains('open')) {
+      pushCurrentToNavStack();
     }
+  }
+  window.__openPlan365Verse = function(p, originKind) {
+    _pushStudyOriginToNav(originKind);
     renderVerseBubble(p);
     bubble.classList.add('open');
     positionBubble(activeAnchor);
   };
-  window.__openPlan365Persp = function(st, fromPlan365) {
-    if (fromPlan365) {
-      navStack.push({ kind: 'plan365', label: 'Plan de Lectura Anual', scrollTop: vbBody.scrollTop });
-    } else if (bubble.classList.contains('open')) {
-      pushCurrentToNavStack();
-    }
+  window.__openPlan365Persp = function(st, originKind) {
+    _pushStudyOriginToNav(originKind);
     var artId = parseInt(st.perspId, 10) || 0;
     var hitPara = Math.max(0, (parseInt(st.perspParr, 10) || 1) - 1);
     var pState = {
@@ -21058,20 +21061,27 @@ function syncBackButton() {
       loadPerspicaciaDb().then(finishPersp);
     }
   };
-  window.__openPlan365Gm = function(st, fromPlan365) {
-    if (fromPlan365) {
-      navStack.push({ kind: 'plan365', label: 'Plan de Lectura Anual', scrollTop: vbBody.scrollTop });
-      var targetRow0 = (st.part === 2 && st.rowsCount > 2) ? Math.floor(st.rowsCount * 0.5) : -1;
-      if (gzCaches['gm-gz-data']) {
-        renderGmFromDb(gzCaches['gm-gz-data'], { eventId: st.eventId, rowIdx: targetRow0, sec: st.sec, srcRef: 'Plan de Lectura Anual' }, null);
-        bubble.classList.add('open');
-        positionBubble(activeAnchor);
-      } else {
-        openGmBubble(null, { eventId: st.eventId, rowIdx: targetRow0, sec: st.sec, srcRef: 'Plan de Lectura Anual' }, true);
-      }
+  window.__openPlan365Gm = function(st, originKind) {
+    _pushStudyOriginToNav(originKind);
+    var srcLbl = (originKind === 'plan365' || originKind === true) ? 'Plan de Lectura Anual' : 'Texto del Día';
+    var targetRow = (st.part === 2 && st.rowsCount > 2) ? Math.floor(st.rowsCount * 0.5) : -1;
+    var gmSt = { eventId: st.eventId, rowIdx: targetRow, sec: st.sec, srcRef: srcLbl };
+    if (gzCaches['gm-gz-data']) {
+      renderGmFromDb(gzCaches['gm-gz-data'], gmSt, null);
+      bubble.classList.add('open');
+      positionBubble(activeAnchor);
     } else {
-      var targetRow1 = (st.part === 2 && st.rowsCount > 2) ? Math.floor(st.rowsCount * 0.5) : -1;
-      openGmBubble(null, { eventId: st.eventId, rowIdx: targetRow1, sec: st.sec, srcRef: 'Texto del Día' }, bubble.classList.contains('open'));
+      bubble.classList.remove('mode-persp', 'mode-strong', 'mode-duff', 'with-orig');
+      bubble.classList.add('mode-gmaster');
+      syncBackButton();
+      vbTitle.textContent = 'Evangelio Comparado';
+      vbSub.textContent = 'Cargando suceso...';
+      vbBody.innerHTML = '<div class="vb-note-box">Cargando Evangelio Comparado...</div>';
+      bubble.classList.add('open');
+      loadGzJson('gm-gz-data').then(function(db) {
+        renderGmFromDb(db, gmSt, null);
+        positionBubble(activeAnchor);
+      });
     }
   };
   function renderVerseBubble(parsed, originalHref, restoreScrollTop) {
@@ -23010,7 +23020,11 @@ function closeBubble() {
   };
 
   function renderDailyTextBubble(skipAutoSync) {
-    if (typeof _autoPushIfOpen === 'function' && activeMode !== 'dailytext') {
+    if (window.__RESET_BUBBLE_FOR_INDEX_ENTRY__) {
+      window.__RESET_BUBBLE_FOR_INDEX_ENTRY__ = false;
+      navStack = [];
+      overlayBubbleStack = [];
+    } else if (typeof _autoPushIfOpen === 'function' && activeMode !== 'dailytext') {
       _autoPushIfOpen('dailytext', 'Texto del Día');
     }
     activeMode = 'dailytext';
@@ -28230,13 +28244,13 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
     return (mmdd === '02-29') ? '02-28' : mmdd;
   }
 
-  function openSegmentInBubble(seg, fromPlan365) {
+  function openSegmentInBubble(seg, originKind) {
     var parsed = (seg.c1 === seg.c2)
       ? { type: 'chapter', b1: seg.b, c1: seg.c1 }
       : { type: 'range', b1: seg.b, c1: seg.c1, v1: 1, b2: seg.b, c2: seg.c2, v2: 999 };
 
     if (typeof window.__openPlan365Verse === 'function') {
-      window.__openPlan365Verse(parsed, !!fromPlan365);
+      window.__openPlan365Verse(parsed, originKind || 'dailytext');
       return;
     }
     var p2 = function(n) { return n < 10 ? '0' + n : '' + n; };
@@ -28257,12 +28271,12 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
     }
   }
 
-  function openStudyItem(st, fromPlan365) {
+  function openStudyItem(st, originKind) {
     if (!st) return;
     if (st.kind === 'crono' && typeof window.__openPlan365Persp === 'function') {
-      window.__openPlan365Persp(st, !!fromPlan365);
+      window.__openPlan365Persp(st, originKind || 'dailytext');
     } else if (st.kind === 'gm' && typeof window.__openPlan365Gm === 'function') {
-      window.__openPlan365Gm(st, !!fromPlan365);
+      window.__openPlan365Gm(st, originKind || 'dailytext');
     }
   }
 
@@ -28471,6 +28485,8 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
     html += '</div>';
     vbBody.innerHTML = html;
     bubble.classList.add('open');
+    if (typeof window.__syncBubbleBack === 'function') window.__syncBubbleBack();
+    if (window.__CASCADE__ && typeof window.__CASCADE__.refreshUi === 'function') setTimeout(window.__CASCADE__.refreshUi, 40);
 
     if (scrollToToday) {
       setTimeout(function() {
@@ -28657,13 +28673,33 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
       }
     }
 
+    // Al pulsar TEXTO DEL DÍA desde Índice: limpiar historial previo para que el retorno sea directo a Índice
+    var dtSideBtn = t.closest('#jw-texto-dia-btn');
+    if (dtSideBtn) {
+      window.__RESET_BUBBLE_FOR_INDEX_ENTRY__ = true;
+      if (typeof window.__CASCADE_START_FROM_INDEX_BUBBLE__ === 'function') {
+        window.__CASCADE_START_FROM_INDEX_BUBBLE__();
+      }
+      setTimeout(function() {
+        if (typeof window.__syncBubbleBack === 'function') window.__syncBubbleBack();
+        if (window.__CASCADE__ && typeof window.__CASCADE__.refreshUi === 'function') window.__CASCADE__.refreshUi();
+      }, 60);
+    }
+
     var menuBtn = t.closest('#btn-plan-lectura-365');
     if (menuBtn) {
       ev.preventDefault();
       ev.stopPropagation();
+      if (typeof window.__CASCADE_START_FROM_INDEX_BUBBLE__ === 'function') {
+        window.__CASCADE_START_FROM_INDEX_BUBBLE__();
+      }
       currentFilterSection = 'ALL';
       currentFilterStatus = 'ALL';
       renderPlan365Bubble(true);
+      if (typeof window.__syncBubbleBack === 'function') window.__syncBubbleBack();
+      if (window.__CASCADE__ && typeof window.__CASCADE__.refreshUi === 'function') {
+        setTimeout(window.__CASCADE__.refreshUi, 50);
+      }
       return;
     }
 
@@ -28739,7 +28775,7 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
       var ezYmd = ezBridgeBtn.getAttribute('data-ez2026-ymd');
       var ezEntry = EZEKIEL_2026_BRIDGE[ezYmd];
       if (ezEntry && ezEntry.segments && ezEntry.segments[0]) {
-        openSegmentInBubble(ezEntry.segments[0]);
+        openSegmentInBubble(ezEntry.segments[0], 'dailytext');
       }
       return;
     }
@@ -28763,7 +28799,7 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
     if (openSegBtn) {
       ev.preventDefault();
       ev.stopPropagation();
-      var fromPlanB = !!openSegBtn.closest('.p365-wrap');
+      var fromPlanB = openSegBtn.closest('.p365-wrap') ? 'plan365' : 'dailytext';
       var dOpen = parseInt(openSegBtn.getAttribute('data-p365-open-day'), 10);
       var sOpen = parseInt(openSegBtn.getAttribute('data-p365-seg') || '0', 10);
       var pObj = PLAN_BY_DAY[dOpen];
@@ -28793,7 +28829,7 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
     if (openStudyBtn) {
       ev.preventDefault();
       ev.stopPropagation();
-      var fromPlanS = !!openStudyBtn.closest('.p365-wrap');
+      var fromPlanS = openStudyBtn.closest('.p365-wrap') ? 'plan365' : 'dailytext';
       var dSt = parseInt(openStudyBtn.getAttribute('data-p365-open-study'), 10);
       var pObjSt = PLAN_BY_DAY[dSt];
       if (pObjSt && pObjSt.study) {
@@ -32450,6 +32486,21 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
     pushHistoryTick();
     updateFloatingBar();
   }
+
+  window.__CASCADE_START_FROM_INDEX_BUBBLE__ = function() {
+    timeline = [{
+      type: 'bubble',
+      id: 'verse-bubble',
+      z: nextZ()
+    }];
+    chainOrigin = 'INDICE';
+    originScrollY = window.scrollY || window.pageYOffset || 0;
+    var br = window.__CASCADE_BUBBLE_BRIDGE__;
+    if (br && typeof br.clearExternalStacks === 'function') {
+      br.clearExternalStacks();
+    }
+    setTimeout(updateFloatingBar, 45);
+  };
 
   function pushCentralLayer(type) {
     captureOriginIfEmpty();
