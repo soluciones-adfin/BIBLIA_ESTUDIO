@@ -25268,7 +25268,7 @@ H4sIAGkyF2sC/8y9XY8cV5Il+FccAhYgG8EsRn4n9SCkkqlS1vCrSUqtWg0fPCM8I53l4R7lHp7F4GCB
             '<h1 class="chapter-title" style="margin:0;">' + escapeSz(book.title) + '</h1>' +
             '<span class="chapter-testament">ZONA DE ESTUDIO · ' + pageRangeLabel + '</span>' +
           '</div>' +
-          '' + (book.id === 'sz-9' ? '<button type="button" id="sz-persp-oracion-btn" style="background:#0f766e;color:#fff;border:1px solid rgba(255,255,255,0.35);border-radius:7px;padding:7px 13px;font-size:12.5px;font-weight:700;cursor:pointer;margin-right:8px;">📚 PERSPICACIA</button>' : '') + '<button type="button" id="sz-exit-reader-btn" style="background:#1e3a8a;color:#fff;border:none;border-radius:7px;padding:7px 13px;font-size:12.5px;font-weight:700;cursor:pointer;">← Volver a la Biblia</button>' +
+          '' + (book.id === 'sz-9' ? '<a class="jw-persp" data-it-id="3381" data-it-parr="1" href="#it-p-2-oracion" title="Abrir artículo Oración en Perspicacia (Tomo 2)" style="display:inline-flex;align-items:center;gap:5px;background:#0f766e;color:#fff;border:1px solid rgba(255,255,255,0.35);border-radius:7px;padding:7px 13px;font-size:12.5px;font-weight:700;text-decoration:none;cursor:pointer;margin-right:8px;">📚 PERSPICACIA</a>' : '') + '<button type="button" id="sz-exit-reader-btn" style="background:#1e3a8a;color:#fff;border:none;border-radius:7px;padding:7px 13px;font-size:12.5px;font-weight:700;cursor:pointer;">← Volver a la Biblia</button>' +
         '</div>' +
         '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;background:#f1f5f9;border:1px solid #cbd5e1;border-radius:8px;padding:8px 12px;margin:12px 0;">' +
           '<button type="button" data-sz-open-toc="' + book.id + ':' + prevTocIdx + '" style="background:#fff;border:1px solid #94a3b8;border-radius:6px;padding:5px 11px;font-size:12.5px;font-weight:700;color:#1e293b;cursor:pointer;">‹ Tema anterior</button>' +
@@ -34455,63 +34455,6 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
   } else {
     bindMobileObservers();
   }
-})();
-</script>
-
-<script data-persp-oracion-btn="1">
-(function() {
-  function abrirEntradaOracionPerspicacia(anchorEl) {
-    var studyPanel = document.getElementById('vb-study-panel');
-    var bub = document.getElementById('verse-bubble');
-    var tit = document.getElementById('vb-title');
-    if (!studyPanel || !bub) return false;
-
-    var link = document.createElement('span');
-    link.setAttribute('data-study-it', '3381:0');
-    link.style.display = 'none';
-    studyPanel.appendChild(link);
-
-    bub.classList.add('open');
-    link.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
-    link.remove();
-
-    var ok = tit && /oraci[oó]n/i.test(tit.textContent || '');
-    if (ok) {
-      bub.classList.add('open');
-      if (anchorEl && anchorEl.getBoundingClientRect) {
-        var r = anchorEl.getBoundingClientRect();
-        bub.style.top = Math.max(56, Math.round(r.bottom + 8)) + 'px';
-        bub.style.left = Math.max(16, Math.min(window.innerWidth - 540, Math.round(r.left - 220))) + 'px';
-      }
-    }
-    return ok;
-  }
-
-  document.addEventListener('click', function(e) {
-    var btn = e.target && e.target.closest ? e.target.closest('#sz-persp-oracion-btn') : null;
-    if (!btn) return;
-    e.preventDefault();
-    e.stopPropagation();
-
-    // Si Perspicacia ya está en caché, abre "Oración" al instante
-    if (abrirEntradaOracionPerspicacia(btn)) return;
-
-    // Si aún no se había cargado el índice de Perspicacia, cargarlo y abrir "Oración"
-    var itTab = document.getElementById('sb-tab-it');
-    var prevActiveTab = document.querySelector('.sb-tab.active');
-    if (itTab) itTab.dispatchEvent(new MouseEvent('click', { bubbles: true }));
-
-    var tries = 0;
-    var timer = setInterval(function() {
-      tries++;
-      if (abrirEntradaOracionPerspicacia(btn) || tries >= 25) {
-        clearInterval(timer);
-        if (prevActiveTab && prevActiveTab !== itTab) {
-          prevActiveTab.dispatchEvent(new MouseEvent('click', { bubbles: true }));
-        }
-      }
-    }, 120);
-  }, true);
 })();
 </script>
 </body>
