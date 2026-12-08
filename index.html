@@ -3399,6 +3399,18 @@ window.__b64ToBytesFast = async function(b64) {
   padding: 1px 7px;
   white-space: nowrap;
 }
+.crono-ref-cell a.jw-verse {
+  color: #1d4ed8;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: rgba(29, 78, 216, 0.4);
+  text-underline-offset: 2px;
+}
+.crono-ref-cell a.jw-verse:hover {
+  color: #0f3a9e;
+  background: #dbeafe;
+  border-radius: 3px;
+}
 .crono-ref-cell {
   width: 26%;
   font-size: 13px;
@@ -35305,7 +35317,7 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
         '<tr>' +
           '<td class="crono-date-cell">' + dateHtml + '</td>' +
           '<td>' + eventHtml + '</td>' +
-          '<td class="crono-ref-cell">' + linkifyCronoRefs(r.ref || '') + '</td>' +
+          '<td class="crono-ref-cell">' + (r.refHtml || linkifyCronoRefs(r.ref || '')) + '</td>' +
         '</tr>'
       );
     }
