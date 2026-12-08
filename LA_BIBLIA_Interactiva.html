@@ -3449,6 +3449,56 @@ window.__b64ToBytesFast = async function(b64) {
   display: none !important;
 }
 </style>
+<style data-vb-cont-acc="1">
+.vb-cont-acc-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.vb-cont-chap-acc {
+  border: 1px solid #cbd5e1;
+  border-radius: 9px;
+  background: #ffffff;
+  overflow: hidden;
+}
+.vb-cont-chap-sum {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 13px;
+  background: #f8fafc;
+  color: #0d2f66;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  cursor: pointer;
+  user-select: none;
+}
+.vb-cont-chap-sum::-webkit-details-marker {
+  display: none;
+}
+.vb-cont-chap-sum:hover {
+  background: #eff6ff;
+}
+.vb-cont-chap-arrow {
+  display: inline-block;
+  font-size: 11px;
+  color: #1d4ed8;
+  transition: transform 0.16s ease;
+}
+.vb-cont-chap-acc[open] > .vb-cont-chap-sum {
+  background: #eff6ff;
+  border-bottom: 1px solid #cbd5e1;
+}
+.vb-cont-chap-acc[open] > .vb-cont-chap-sum .vb-cont-chap-arrow {
+  transform: rotate(90deg);
+}
+.vb-cont-chap-body {
+  padding: 10px;
+}
+</style>
 </head>
 <body>
 
@@ -29367,23 +29417,19 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
       return;
     }
 
-    var cols = [];
     var _cStart = bc.c;
     var _cEnd = (bc.c2 && bc.c2 >= _cStart) ? bc.c2 : _cStart;
     var _isMultiC = (_cEnd > _cStart);
+    var chapGroups = [];
+
     for (var _cc = _cStart; _cc <= _cEnd; _cc++) {
       var _oneCols = findChapterTabularColumns(bc.b, _cc);
       if (_oneCols && _oneCols.length) {
-        for (var _ci = 0; _ci < _oneCols.length; _ci++) {
-          cols.push({
-            label: (_isMultiC ? ('Cap. ' + _cc + ' · ') : '') + _oneCols[_ci].label,
-            html: _oneCols[_ci].html
-          });
-        }
+        chapGroups.push({ c: _cc, cols: _oneCols });
       }
     }
-    if (!cols.length) cols = null;
-    if (!cols || !cols.length) {
+
+    if (!chapGroups.length) {
       if (existing) existing.remove();
       return;
     }
@@ -29391,20 +29437,51 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
     var panel = existing || document.createElement('div');
     panel.id = 'vb-contenido-panel';
 
-    var cardsHtml = '';
-    for (var i = 0; i < cols.length; i++) {
-      cardsHtml += '<div class="vb-cont-card">' +
-        '<div class="vb-cont-label">' + cols[i].label + '</div>' +
-        '<div class="vb-cont-val">' + cols[i].html + '</div>' +
-      '</div>';
+    var hdrTitle = _isMultiC
+      ? ('📋 Contenido de los Capítulos ' + _cStart + '–' + _cEnd)
+      : ('📋 Contenido del Capítulo ' + bc.c);
+
+    var bodyHtml = '';
+    if (!_isMultiC) {
+      var singleCols = chapGroups[0].cols;
+      var cardsHtml = '';
+      for (var i = 0; i < singleCols.length; i++) {
+        cardsHtml += '<div class="vb-cont-card">' +
+          '<div class="vb-cont-label">' + singleCols[i].label + '</div>' +
+          '<div class="vb-cont-val">' + singleCols[i].html + '</div>' +
+        '</div>';
+      }
+      bodyHtml = '<div class="vb-cont-grid">' + cardsHtml + '</div>';
+    } else {
+      var accHtml = '';
+      for (var g = 0; g < chapGroups.length; g++) {
+        var grp = chapGroups[g];
+        var firstLbl = (grp.cols[0] && grp.cols[0].label) ? grp.cols[0].label : 'RESEÑA TEMÁTICA';
+        var innerCards = '';
+        for (var j = 0; j < grp.cols.length; j++) {
+          innerCards += '<div class="vb-cont-card">' +
+            '<div class="vb-cont-label">' + grp.cols[j].label + '</div>' +
+            '<div class="vb-cont-val">' + grp.cols[j].html + '</div>' +
+          '</div>';
+        }
+        accHtml +=
+          '<details class="vb-cont-chap-acc">' +
+            '<summary class="vb-cont-chap-sum">' +
+              '<span class="vb-cont-chap-arrow">▶</span>' +
+              '<span>Cap. ' + grp.c + ' · ' + firstLbl + '</span>' +
+            '</summary>' +
+            '<div class="vb-cont-chap-body"><div class="vb-cont-grid">' + innerCards + '</div></div>' +
+          '</details>';
+      }
+      bodyHtml = '<div class="vb-cont-acc-list">' + accHtml + '</div>';
     }
 
     panel.innerHTML =
       '<div class="vb-cont-hdr">' +
-        '<span class="vb-cont-hdr-title">📋 Contenido del Capítulo ' + bc.c + '</span>' +
+        '<span class="vb-cont-hdr-title">' + hdrTitle + '</span>' +
         '<button type="button" class="vb-cont-close" id="vb-cont-close-btn" title="Ocultar ficha de contenido">Cerrar ✕</button>' +
       '</div>' +
-      '<div class="vb-cont-grid">' + cardsHtml + '</div>';
+      bodyHtml;
 
     if (!existing) {
       vbBody.insertBefore(panel, vbBody.firstChild);
