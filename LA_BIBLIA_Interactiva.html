@@ -27958,25 +27958,25 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
 
   function buildPlan365() {
     var seq = [];
-    for (var b = 26; b <= 66; b++) {
+    // Comienza en Daniel (27) hasta Apocalipsis (66), y continúa de Génesis (1) a Ezequiel (26)
+    for (var b = 27; b <= 66; b++) {
       var bkA = CANON_BOOKS[b - 1];
       for (var c = 1; c <= bkA[2]; c++) seq.push({ b: bkA[0], name: bkA[1], c: c });
     }
-    for (var b2 = 1; b2 <= 25; b2++) {
+    for (var b2 = 1; b2 <= 26; b2++) {
       var bkB = CANON_BOOKS[b2 - 1];
       for (var c2 = 1; c2 <= bkB[2]; c2++) seq.push({ b: bkB[0], name: bkB[1], c: c2 });
     }
 
     var cal = [];
-    var dCur = new Date(2025, 11, 4);
+    // Año estándar no bisiesto (01 de Enero al 31 de Diciembre)
+    var dCur = new Date(2026, 0, 1);
     for (var i = 0; i < 365; i++) {
       var m = dCur.getMonth() + 1;
       var d = dCur.getDate();
       var mmdd = (m < 10 ? '0' + m : '' + m) + '-' + (d < 10 ? '0' + d : '' + d);
       var dateLabel = (d < 10 ? '0' + d : '' + d) + ' de ' + MONTH_NAMES[m - 1];
-      var sectionKey = (i < 28) ? 'DICIEMBRE (INICIO DEL PROGRAMA)'
-                     : (i >= 362) ? 'DICIEMBRE (CIERRE DEL PROGRAMA)'
-                     : MONTH_NAMES[m - 1].toUpperCase();
+      var sectionKey = MONTH_NAMES[m - 1].toUpperCase();
       cal.push({ dayNum: i + 1, month: m, day: d, mmdd: mmdd, dateLabel: dateLabel, section: sectionKey });
       dCur.setDate(dCur.getDate() + 1);
     }
@@ -28022,6 +28022,28 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
   var PLAN_365 = buildPlan365();
   var PLAN_BY_MMDD = {};
   var PLAN_BY_DAY = {};
+
+  // Memoria interna exclusiva para Texto del Día: 09-Dic-2026 al 31-Dic-2026 (Ezequiel 1-48 en 23 días)
+  // No se muestra en el Programa Perpetuo 365; a partir del 01-Ene-2027 entra Daniel (Día 1 del Programa).
+  var EZEKIEL_2026_BRIDGE = (function() {
+    var map = {};
+    var curChap = 1;
+    // 23 días (del 9 al 31 de diciembre de 2026): 21 días de 2 caps + 2 días de 3 caps = 48 capítulos
+    for (var day = 9; day <= 31; day++) {
+      var idx = day - 9; // 0..22
+      var count = (idx === 11 || idx === 22) ? 3 : 2;
+      var c1 = curChap;
+      var c2 = Math.min(48, curChap + count - 1);
+      curChap = c2 + 1;
+      var ymd = '2026-12-' + (day < 10 ? '0' + day : '' + day);
+      map[ymd] = {
+        ymd: ymd,
+        label: 'Ezequiel ' + (c1 === c2 ? c1 : (c1 + '-' + c2)),
+        segments: [{ b: 26, name: 'Ezequiel', c1: c1, c2: c2 }]
+      };
+    }
+    return map;
+  })();
   for (var p = 0; p < PLAN_365.length; p++) {
     PLAN_BY_MMDD[PLAN_365[p].mmdd] = PLAN_365[p];
     PLAN_BY_DAY[PLAN_365[p].dayNum] = PLAN_365[p];
@@ -28218,16 +28240,30 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
       var appUrl = jwBtn.getAttribute('data-dt-jw-app') || '';
       var mDate = appUrl.match(/date=(\d{4})-(\d{2})-(\d{2})/);
       if (!mDate) continue;
+      var ymd = mDate[1] + '-' + mDate[2] + '-' + mDate[3];
       var mmdd = mDate[2] + '-' + mDate[3];
       if (mmdd === '02-29') mmdd = '02-28';
+
+      var bodyContainer = card.lastElementChild;
+      if (!bodyContainer) continue;
+
+      var bridgeItem = EZEKIEL_2026_BRIDGE[ymd];
+      if (bridgeItem) {
+        var barEz = document.createElement('div');
+        barEz.className = 'dt-plan365-bar';
+        var ezBtns = bridgeItem.segments.map(function(sg) {
+          var lbl = sg.name + ' ' + (sg.c1 === sg.c2 ? sg.c1 : (sg.c1 + '-' + sg.c2));
+          return '<button type="button" class="dt-plan365-open-btn" data-ez2026-ymd="' + ymd + '">📖 ' + lbl + '</button>';
+        }).join(' ');
+        barEz.innerHTML = '<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">' + ezBtns + '</div>';
+        bodyContainer.appendChild(barEz);
+        continue;
+      }
 
       var planItem = PLAN_BY_MMDD[mmdd];
       if (!planItem) continue;
 
       var isDone = !!prog[planItem.dayNum];
-      var bodyContainer = card.lastElementChild;
-      if (!bodyContainer) continue;
-
       var bar = document.createElement('div');
       bar.className = 'dt-plan365-bar';
 
@@ -28295,6 +28331,34 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
       saveProgress(progDt);
       dtCheckBtn.classList.toggle('is-done', nowDone);
       dtCheckBtn.textContent = nowDone ? '✓ Lectura completada' : '☐ Marcar leído';
+      return;
+    }
+
+    var ezBridgeBtn = t.closest ? t.closest('[data-ez2026-ymd]') : null;
+    if (ezBridgeBtn) {
+      ev.preventDefault();
+      ev.stopPropagation();
+      var ezYmd = ezBridgeBtn.getAttribute('data-ez2026-ymd');
+      var ezEntry = EZEKIEL_2026_BRIDGE[ezYmd];
+      if (ezEntry && ezEntry.segments && ezEntry.segments[0]) {
+        var sgE = ezEntry.segments[0];
+        var p2e = function(n) { return n < 10 ? '0' + n : '' + n; };
+        var p3e = function(n) { return n < 10 ? '00' + n : (n < 100 ? '0' + n : '' + n); };
+        var codeE = (sgE.c1 === sgE.c2)
+          ? (p2e(sgE.b) + p3e(sgE.c1) + '000')
+          : (p2e(sgE.b) + p3e(sgE.c1) + '001-' + p2e(sgE.b) + p3e(sgE.c2) + '999');
+        var fakeAnchorE = document.createElement('a');
+        fakeAnchorE.setAttribute('data-bible', codeE);
+        fakeAnchorE.setAttribute('href', 'https://www.jw.org/finder?wtlocale=S&prefer=lang&bible=' + codeE + '&pub=nwtsty');
+        if (typeof window.__openBibleRefFromExternal === 'function') {
+          window.__openBibleRefFromExternal(fakeAnchorE, true);
+        } else {
+          fakeAnchorE.className = 'jw-verse';
+          document.body.appendChild(fakeAnchorE);
+          fakeAnchorE.click();
+          fakeAnchorE.remove();
+        }
+      }
       return;
     }
 
