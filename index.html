@@ -34460,33 +34460,57 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
 
 <script data-persp-oracion-btn="1">
 (function() {
+  function abrirEntradaOracionPerspicacia(anchorEl) {
+    var studyPanel = document.getElementById('vb-study-panel');
+    var bub = document.getElementById('verse-bubble');
+    var tit = document.getElementById('vb-title');
+    if (!studyPanel || !bub) return false;
+
+    var link = document.createElement('span');
+    link.setAttribute('data-study-it', '3381:0');
+    link.style.display = 'none';
+    studyPanel.appendChild(link);
+
+    bub.classList.add('open');
+    link.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+    link.remove();
+
+    var ok = tit && /oraci[oó]n/i.test(tit.textContent || '');
+    if (ok) {
+      bub.classList.add('open');
+      if (anchorEl && anchorEl.getBoundingClientRect) {
+        var r = anchorEl.getBoundingClientRect();
+        bub.style.top = Math.max(56, Math.round(r.bottom + 8)) + 'px';
+        bub.style.left = Math.max(16, Math.min(window.innerWidth - 540, Math.round(r.left - 220))) + 'px';
+      }
+    }
+    return ok;
+  }
+
   document.addEventListener('click', function(e) {
     var btn = e.target && e.target.closest ? e.target.closest('#sz-persp-oracion-btn') : null;
     if (!btn) return;
     e.preventDefault();
     e.stopPropagation();
 
-    // Crear un disparador nativo temporal [data-study-it="3381:0"] (Oración, Tomo 2)
-    var trigger = document.createElement('span');
-    trigger.setAttribute('data-study-it', '3381:0');
-    trigger.style.display = 'none';
-    document.body.appendChild(trigger);
+    // Si Perspicacia ya está en caché, abre "Oración" al instante
+    if (abrirEntradaOracionPerspicacia(btn)) return;
 
-    var openNative = function() {
-      var bub = document.getElementById('verse-bubble');
-      if (bub) bub.classList.add('open');
-      trigger.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
-      setTimeout(function() {
-        var b = document.getElementById('verse-bubble');
-        if (b && !b.classList.contains('open')) b.classList.add('open');
-        if (trigger.parentNode) trigger.parentNode.removeChild(trigger);
-      }, 60);
-    };
-
-    // Si Perspicacia aún no está en caché, precargarla mediante la pestaña nativa de Perspicacia
+    // Si aún no se había cargado el índice de Perspicacia, cargarlo y abrir "Oración"
     var itTab = document.getElementById('sb-tab-it');
+    var prevActiveTab = document.querySelector('.sb-tab.active');
     if (itTab) itTab.dispatchEvent(new MouseEvent('click', { bubbles: true }));
-    setTimeout(openNative, 120);
+
+    var tries = 0;
+    var timer = setInterval(function() {
+      tries++;
+      if (abrirEntradaOracionPerspicacia(btn) || tries >= 25) {
+        clearInterval(timer);
+        if (prevActiveTab && prevActiveTab !== itTab) {
+          prevActiveTab.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+        }
+      }
+    }, 120);
   }, true);
 })();
 </script>
