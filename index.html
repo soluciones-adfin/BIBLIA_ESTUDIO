@@ -21003,7 +21003,73 @@ function syncBackButton() {
     vbLangBar.classList.add('visible');
   }
 
-  window.__openPlan365Verse = function(p) { renderVerseBubble(p); };
+  window.__openPlan365Verse = function(p, fromPlan365) {
+    if (fromPlan365) {
+      navStack.push({ kind: 'plan365', label: 'Plan de Lectura Anual', scrollTop: vbBody.scrollTop });
+    }
+    renderVerseBubble(p);
+    bubble.classList.add('open');
+    positionBubble(activeAnchor);
+  };
+  window.__openPlan365Persp = function(st, fromPlan365) {
+    if (fromPlan365) {
+      navStack.push({ kind: 'plan365', label: 'Plan de Lectura Anual', scrollTop: vbBody.scrollTop });
+    } else if (bubble.classList.contains('open')) {
+      pushCurrentToNavStack();
+    }
+    var artId = parseInt(st.perspId, 10) || 0;
+    var hitPara = Math.max(0, (parseInt(st.perspParr, 10) || 1) - 1);
+    var pState = {
+      artId: artId,
+      pageKey: '',
+      parrHint: '',
+      pageCandidates: [],
+      showFull: true,
+      isChar: false,
+      hitPara: hitPara,
+      title: st.perspTitle || st.event || 'Perspicacia'
+    };
+    var finishPersp = function(itDb) {
+      renderPerspicaciaFromDb(itDb, pState, null);
+      bubble.classList.add('open');
+      positionBubble(activeAnchor);
+      if (st.part === 2 && !hitPara) {
+        setTimeout(function() {
+          if (vbBody.scrollHeight > vbBody.clientHeight) {
+            vbBody.scrollTop = Math.floor(vbBody.scrollHeight * 0.45);
+          }
+        }, 120);
+      }
+    };
+    if (gzCaches['it-gz-data']) {
+      finishPersp(gzCaches['it-gz-data']);
+    } else {
+      bubble.classList.remove('mode-strong', 'mode-duff', 'mode-gmaster', 'with-orig');
+      bubble.classList.add('mode-persp');
+      syncBackButton();
+      vbTitle.textContent = pState.title;
+      vbSub.textContent = 'Cargando Perspicacia...';
+      vbBody.innerHTML = '<div class="vb-note-box">Cargando artículo de Perspicacia...</div>';
+      bubble.classList.add('open');
+      loadPerspicaciaDb().then(finishPersp);
+    }
+  };
+  window.__openPlan365Gm = function(st, fromPlan365) {
+    if (fromPlan365) {
+      navStack.push({ kind: 'plan365', label: 'Plan de Lectura Anual', scrollTop: vbBody.scrollTop });
+      var targetRow0 = (st.part === 2 && st.rowsCount > 2) ? Math.floor(st.rowsCount * 0.5) : -1;
+      if (gzCaches['gm-gz-data']) {
+        renderGmFromDb(gzCaches['gm-gz-data'], { eventId: st.eventId, rowIdx: targetRow0, sec: st.sec, srcRef: 'Plan de Lectura Anual' }, null);
+        bubble.classList.add('open');
+        positionBubble(activeAnchor);
+      } else {
+        openGmBubble(null, { eventId: st.eventId, rowIdx: targetRow0, sec: st.sec, srcRef: 'Plan de Lectura Anual' }, true);
+      }
+    } else {
+      var targetRow1 = (st.part === 2 && st.rowsCount > 2) ? Math.floor(st.rowsCount * 0.5) : -1;
+      openGmBubble(null, { eventId: st.eventId, rowIdx: targetRow1, sec: st.sec, srcRef: 'Texto del Día' }, bubble.classList.contains('open'));
+    }
+  };
   function renderVerseBubble(parsed, originalHref, restoreScrollTop) {
     activeMode = 'verse';
     activeParsed = parsed;
@@ -22613,6 +22679,11 @@ function closeBubble() {
     try {
     if (prev.kind === 'reflex' && typeof window.openReflexionesBubble === 'function') {
       window.openReflexionesBubble(prev.bookNum, true, prev.scrollTop || 0);
+      return;
+    }
+    if (prev.kind === 'plan365' && typeof window.openPlan365Bubble === 'function') {
+      window.openPlan365Bubble(false);
+      if (typeof prev.scrollTop === 'number') vbBody.scrollTop = prev.scrollTop;
       return;
     }
     if (prev.kind === 'dailytext') {
@@ -28124,13 +28195,13 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
     return (mmdd === '02-29') ? '02-28' : mmdd;
   }
 
-  function openSegmentInBubble(seg) {
+  function openSegmentInBubble(seg, fromPlan365) {
     var parsed = (seg.c1 === seg.c2)
       ? { type: 'chapter', b1: seg.b, c1: seg.c1 }
       : { type: 'range', b1: seg.b, c1: seg.c1, v1: 1, b2: seg.b, c2: seg.c2, v2: 999 };
 
     if (typeof window.__openPlan365Verse === 'function') {
-      window.__openPlan365Verse(parsed);
+      window.__openPlan365Verse(parsed, !!fromPlan365);
       return;
     }
     var p2 = function(n) { return n < 10 ? '0' + n : '' + n; };
@@ -28151,39 +28222,12 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
     }
   }
 
-  function openStudyItem(st) {
+  function openStudyItem(st, fromPlan365) {
     if (!st) return;
-    if (st.kind === 'crono') {
-      if (typeof window.openPerspicaciaFromCrono === 'function') {
-        window.openPerspicaciaFromCrono(st);
-        return;
-      }
-      if (typeof window.openPerspicaciaBubble === 'function') {
-        window.openPerspicaciaBubble(null, {
-          entryId: st.perspId,
-          title: st.perspTitle,
-          vol: st.perspVol,
-          parr: st.perspParr,
-          hl: st.perspHl,
-          fromCrono: true
-        }, true);
-        if (st.part === 2) {
-          setTimeout(function() {
-            var vb = document.getElementById('vb-body');
-            if (vb && vb.scrollHeight > vb.clientHeight) vb.scrollTop = Math.floor(vb.scrollHeight * 0.48);
-          }, 260);
-        }
-      }
-    } else if (st.kind === 'gm') {
-      var targetRow = (st.part === 2 && st.rowsCount > 2) ? Math.floor(st.rowsCount * 0.5) : -1;
-      if (typeof window.openGmBubble === 'function') {
-        window.openGmBubble(null, {
-          eventId: st.eventId,
-          rowIdx: targetRow,
-          sec: st.sec,
-          srcRef: 'Plan de Lectura Anual'
-        }, true);
-      }
+    if (st.kind === 'crono' && typeof window.__openPlan365Persp === 'function') {
+      window.__openPlan365Persp(st, !!fromPlan365);
+    } else if (st.kind === 'gm' && typeof window.__openPlan365Gm === 'function') {
+      window.__openPlan365Gm(st, !!fromPlan365);
     }
   }
 
@@ -28274,7 +28318,7 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
       if (currentFilterStatus === 'DONE' && !dayDone) continue;
 
       if (item.section !== lastSection) {
-        rowsHtml += '<tr class="p365-tbl-month-row"><td colspan="3">' + item.section + '</td></tr>';
+        rowsHtml += '<tr class="p365-tbl-month-row"><td colspan="2">' + item.section + '</td></tr>';
         lastSection = item.section;
       }
 
@@ -28315,9 +28359,6 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
           (isToday ? '<br><span class="p365-today-badge">HOY</span>' : '') +
         '</td>' +
         '<td><div class="p365-task-stack">' + bibleLineHtml + studyLineHtml + '</div></td>' +
-        '<td class="p365-col-check">' +
-          '<button type="button" class="p365-tbl-checkbox' + (dayDone ? ' is-done' : '') + '" data-p365-toggle="' + item.dayNum + '" title="Marcar o desmarcar todo el día">' + (dayDone ? '✓' : '') + '</button>' +
-        '</td>' +
       '</tr>';
       shownRows++;
     }
@@ -28331,7 +28372,6 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
             '<tr>' +
               '<th class="p365-col-day" style="text-align:center;">Día</th>' +
               '<th>Material del Día (Lectura Bíblica + Estudio)</th>' +
-              '<th class="p365-col-check">Todo</th>' +
             '</tr>' +
           '</thead>' +
           '<tbody>' + rowsHtml + '</tbody>' +
@@ -28591,16 +28631,17 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
       return;
     }
 
-    // Abrir pasaje bíblico del Plan de Lectura Anual
+    // Abrir pasaje bíblico del Plan de Lectura Anual (guardando retorno si viene de la tabla)
     var openSegBtn = t.closest('[data-p365-open-day]');
     if (openSegBtn) {
       ev.preventDefault();
       ev.stopPropagation();
+      var fromPlanB = !!openSegBtn.closest('.p365-wrap');
       var dOpen = parseInt(openSegBtn.getAttribute('data-p365-open-day'), 10);
       var sOpen = parseInt(openSegBtn.getAttribute('data-p365-seg') || '0', 10);
       var pObj = PLAN_BY_DAY[dOpen];
       if (pObj && pObj.segments && pObj.segments[sOpen]) {
-        openSegmentInBubble(pObj.segments[sOpen]);
+        openSegmentInBubble(pObj.segments[sOpen], fromPlanB);
       }
       return;
     }
@@ -28610,10 +28651,11 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
     if (openStudyBtn) {
       ev.preventDefault();
       ev.stopPropagation();
+      var fromPlanS = !!openStudyBtn.closest('.p365-wrap');
       var dSt = parseInt(openStudyBtn.getAttribute('data-p365-open-study'), 10);
       var pObjSt = PLAN_BY_DAY[dSt];
       if (pObjSt && pObjSt.study) {
-        openStudyItem(pObjSt.study);
+        openStudyItem(pObjSt.study, fromPlanS);
       }
       return;
     }
