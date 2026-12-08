@@ -3049,7 +3049,7 @@ window.__b64ToBytesFast = async function(b64) {
 
   /* Garantizar que el lector de la Septuaginta siempre quede integro encima de top-bar */
   #lxx-reader-modal.is-open {
-    z-index: 200050 !important;
+    z-index: 200050;
   }
 
   /* Botón ☰ Índice dentro de la cabecera de BIBLIA en celular */
@@ -31315,20 +31315,36 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
 </style>
 <script id="global-cascade-nav-controller">
 (function() {
-  // === MOTOR UNIVERSAL DE NAVEGACIÓN EN CASCADA V2 (PC + ANDROID) ===
-  var BASE_Z = 200000;
+  // === MOTOR UNIVERSAL DE NAVEGACIÓN EN CASCADA V3 (PC + ANDROID) ===
+  var BASE_Z = 300000;
   var zCounter = BASE_Z;
-  var timeline = []; // [{ type: 'bubble'|'modal'|'central-sz'|'central-swi', id, z, prevScrollY }]
+  var timeline = []; // [{ type: 'bubble'|'modal'|'central-sz'|'central-swi', id, z, label, prevScrollY }]
+  var chainOrigin = null; // 'BIBLIA' | 'INICIO'
+  var originScrollY = 0;
   var _isSteppingBack = false;
   var _ignoreNextPopState = false;
 
   var MODAL_IDS = [
+    'sv-reader-modal',
     'lxx-reader-modal',
     'ms-catalog-modal',
     'kittel-reading-modal', 'kittel-full-modal', 'kittel-entry-modal',
     'chavez-reading-modal', 'chavez-full-modal', 'chavez-entry-modal',
     'sz-fullscreen-reader', 'rsvp-overlay'
   ];
+  var MODAL_LABELS = {
+    'sv-reader-modal': 'Seamos valientes',
+    'lxx-reader-modal': 'Septuaginta (LXX)',
+    'ms-catalog-modal': 'Manuscritos',
+    'kittel-reading-modal': 'Kittel (Lectura)',
+    'kittel-full-modal': 'Diccionario Kittel',
+    'kittel-entry-modal': 'Kittel',
+    'chavez-reading-modal': 'Chávez (Lectura)',
+    'chavez-full-modal': 'Diccionario Chávez',
+    'chavez-entry-modal': 'Moisés Chávez',
+    'sz-fullscreen-reader': 'Modo lectura',
+    'rsvp-overlay': 'Lectura rápida'
+  };
   var MODAL_SELECTOR = MODAL_IDS.map(function(id) { return '#' + id; }).join(', ');
 
   function isElOpen(el) {
@@ -31336,8 +31352,32 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
     if (el.id === 'verse-bubble') {
       return el.classList.contains('open') && !el.classList.contains('swi-suspended');
     }
+    if (el.id === 'sv-reader-modal') {
+      return el.classList.contains('is-open') || el.classList.contains('open') ||
+        (el.style && el.style.display === 'flex') || (el.style && el.style.display === 'block');
+    }
     return el.classList.contains('is-open') || el.classList.contains('open') ||
       (el.style && el.style.display && el.style.display !== 'none' && el.offsetParent !== null);
+  }
+
+  function isBibleRootActive() {
+    var bbl = document.getElementById('verse-bubble');
+    if (!bbl || !bbl.classList.contains('open') || bbl.classList.contains('swi-suspended')) return false;
+    var titleEl = document.getElementById('vb-title');
+    var t = titleEl ? (titleEl.textContent || '').trim() : '';
+    return /libros de la biblia/i.test(t);
+  }
+
+  function captureOriginIfEmpty(explicitOrigin) {
+    if (timeline.length > 0 || chainOrigin) return;
+    if (explicitOrigin) {
+      chainOrigin = explicitOrigin;
+    } else if (isBibleRootActive()) {
+      chainOrigin = 'BIBLIA';
+    } else {
+      chainOrigin = 'INICIO';
+    }
+    originScrollY = window.scrollY || window.pageYOffset || 0;
   }
 
   function nextZ() {
@@ -31349,6 +31389,8 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
     if (window.innerWidth <= 1080 && document.body.classList.contains('sidebar-open-mobile')) {
       if (typeof window.__setSidebarOpen === 'function') {
         try { window.__setSidebarOpen(false); } catch (e) {}
+      } else if (typeof setSidebarOpen === 'function') {
+        try { setSidebarOpen(false); } catch (e) {}
       } else {
         document.body.classList.remove('sidebar-open-mobile');
         document.body.classList.add('sidebar-closed');
@@ -31394,6 +31436,9 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
       }
       return isElOpen(document.getElementById(item.id));
     });
+    if (timeline.length === 0 && !(window.__CASCADE_BUBBLE_BRIDGE__ && window.__CASCADE_BUBBLE_BRIDGE__.getNavDepth() > 0)) {
+      chainOrigin = null;
+    }
   }
 
   function getTotalDepth() {
@@ -31401,13 +31446,46 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
     var navExtra = (window.__CASCADE_BUBBLE_BRIDGE__ && window.__CASCADE_BUBBLE_BRIDGE__.isOpen())
       ? window.__CASCADE_BUBBLE_BRIDGE__.getNavDepth()
       : 0;
-    var effectiveTimeline = timeline.filter(function(item) {
-      if (item.type === 'bubble' && typeof window.__isAtRootBible === 'function' && window.__isAtRootBible()) {
-        return false;
+    // Si el único elemento abierto es la pantalla base de BIBLIA sin historial, la profundidad es 0
+    if (timeline.length === 1 && timeline[0].type === 'bubble' && navExtra === 0 && isBibleRootActive() && chainOrigin !== 'INICIO') {
+      return 0;
+    }
+    return timeline.length + navExtra;
+  }
+
+  function getPreviousLayerLabel() {
+    if (timeline.length >= 2) {
+      var prev = timeline[timeline.length - 2];
+      if (prev.type === 'central-sz') return 'Zona de Estudio';
+      if (prev.type === 'central-swi') return 'Índice Strong';
+      if (prev.type === 'modal') return MODAL_LABELS[prev.id] || 'pantalla anterior';
+      if (prev.type === 'bubble') return 'pantalla anterior';
+    }
+    if (chainOrigin === 'INICIO') return 'Inicio';
+    if (chainOrigin === 'BIBLIA') return 'Libros de la Biblia';
+    return '';
+  }
+
+  function syncBubbleBackButtonWithCascade() {
+    var bbl = document.getElementById('verse-bubble');
+    var vbBack = document.getElementById('vb-back');
+    if (!bbl || !vbBack || !bbl.classList.contains('open')) return;
+
+    var bridge = window.__CASCADE_BUBBLE_BRIDGE__;
+    var navDepth = bridge ? bridge.getNavDepth() : 0;
+
+    // Solo intervenir cuando la burbuja está en su nivel 0 interno pero existen capas inferiores en la cascada
+    if (navDepth === 0 && timeline.length >= 2 && timeline[timeline.length - 1].type === 'bubble') {
+      var lbl = getPreviousLayerLabel();
+      if (lbl) {
+        vbBack.style.display = 'inline-block';
+        vbBack.disabled = false;
+        vbBack.setAttribute('data-cascade-back-proxy', '1');
+        vbBack.innerHTML = '← Volver a ' + lbl;
       }
-      return true;
-    });
-    return effectiveTimeline.length + navExtra;
+    } else if (navDepth > 0 && vbBack.getAttribute('data-cascade-back-proxy') === '1') {
+      vbBack.removeAttribute('data-cascade-back-proxy');
+    }
   }
 
   function updateFloatingBar() {
@@ -31417,15 +31495,17 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
     var badge = document.getElementById('cascade-fab-depth');
     if (badge) badge.textContent = String(depth);
     bar.classList.toggle('is-visible', depth > 0);
+    syncBubbleBackButtonWithCascade();
   }
 
   function pushHistoryTick() {
-    try { history.pushState({ cascadeV2: true, ts: Date.now() }, ''); } catch (e) {}
+    try { history.pushState({ cascadeV3: true, ts: Date.now() }, ''); } catch (e) {}
   }
 
   function pushLayer(id, forceNewBubbleLayer) {
     var el = document.getElementById(id);
     if (!el) return;
+    captureOriginIfEmpty();
     closeMobileSidebarIfOpen();
     var z = nextZ();
     el.style.setProperty('z-index', String(z), 'important');
@@ -31446,6 +31526,7 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
   }
 
   function pushCentralLayer(type) {
+    captureOriginIfEmpty();
     closeMobileSidebarIfOpen();
     if (timeline.length && timeline[timeline.length - 1].type === type) return;
     timeline.push({
@@ -31459,6 +31540,7 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
 
   function closeModalById(id) {
     var closeBtnMap = {
+      'sv-reader-modal': 'sv-modal-close',
       'lxx-reader-modal': 'lxx-close-btn',
       'ms-catalog-modal': 'ms-close-btn',
       'kittel-reading-modal': 'kittel-read-close',
@@ -31477,7 +31559,9 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
     var el = document.getElementById(id);
     if (el) {
       el.classList.remove('is-open', 'open');
-      if (id === 'sz-fullscreen-reader' && typeof window.closeFullScreenReader === 'function') {
+      if (id === 'sv-reader-modal') {
+        el.style.display = 'none';
+      } else if (id === 'sz-fullscreen-reader' && typeof window.closeFullScreenReader === 'function') {
         window.closeFullScreenReader();
       } else if (id === 'rsvp-overlay' && typeof window.closeRsvpReader === 'function') {
         window.closeRsvpReader();
@@ -31485,6 +31569,32 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
       return true;
     }
     return false;
+  }
+
+  function restoreChainOriginIfFinished() {
+    pruneClosedLayers();
+    if (timeline.length > 0) return;
+    var finalOrigin = chainOrigin;
+    chainOrigin = null;
+
+    if (finalOrigin === 'BIBLIA') {
+      // Si la cadena nació en BIBLIA, asegurar que BIBLIA quede visible al final
+      var bbl = document.getElementById('verse-bubble');
+      if ((!bbl || !bbl.classList.contains('open')) && typeof window.__openRootBiblePanel === 'function') {
+        window.__HIDE_BIBLE_FOR_CENTRAL__ = false;
+        window.__openRootBiblePanel();
+      }
+    } else if (finalOrigin === 'INICIO') {
+      // Si la cadena nació en INICIO, regresar exactamente a INICIO sin forzar BIBLIA encima
+      window.__HIDE_BIBLE_FOR_CENTRAL__ = true;
+      var bbl2 = document.getElementById('verse-bubble');
+      if (bbl2 && bbl2.classList.contains('open')) {
+        bbl2.classList.remove('open');
+      }
+      if (typeof originScrollY === 'number') {
+        setTimeout(function() { window.scrollTo(0, originScrollY); }, 40);
+      }
+    }
   }
 
   function stepBackCascade() {
@@ -31505,7 +31615,7 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
             }
           } else {
             var vbBack = document.getElementById('vb-back');
-            if (vbBack && vbBack.style.display !== 'none' && !vbBack.disabled && vbBack.offsetParent !== null) {
+            if (vbBack && vbBack.style.display !== 'none' && !vbBack.disabled && vbBack.getAttribute('data-cascade-back-proxy') !== '1') {
               vbBack.click();
             } else {
               timeline.pop();
@@ -31513,14 +31623,21 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
               if (vbClose) vbClose.click();
             }
           }
-          setTimeout(updateFloatingBar, 40);
+          // Si debajo estaba Zona de Estudio, asegurar su panel lateral en escritorio
+          if (timeline.length && timeline[timeline.length - 1].type === 'central-sz' && window.innerWidth > 1080) {
+            if (typeof window.__setSidebarOpen === 'function') window.__setSidebarOpen(true);
+            else document.body.classList.remove('sidebar-closed');
+          }
+          restoreChainOriginIfFinished();
+          setTimeout(updateFloatingBar, 45);
           return true;
         }
 
         if (top.type === 'modal') {
           timeline.pop();
           closeModalById(top.id);
-          setTimeout(updateFloatingBar, 40);
+          restoreChainOriginIfFinished();
+          setTimeout(updateFloatingBar, 45);
           return true;
         }
 
@@ -31529,7 +31646,8 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
           var swiBack = document.getElementById('swi-back-study-btn');
           if (swiBack) swiBack.click();
           else if (typeof window.closeStrongWordIndexView === 'function') window.closeStrongWordIndexView();
-          setTimeout(updateFloatingBar, 40);
+          restoreChainOriginIfFinished();
+          setTimeout(updateFloatingBar, 45);
           return true;
         }
 
@@ -31541,7 +31659,8 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
           if (typeof top.prevScrollY === 'number') {
             setTimeout(function() { window.scrollTo(0, top.prevScrollY); }, 60);
           }
-          setTimeout(updateFloatingBar, 40);
+          restoreChainOriginIfFinished();
+          setTimeout(updateFloatingBar, 45);
           return true;
         }
       }
@@ -31550,13 +31669,13 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
       var swiView = document.getElementById('strong-word-index-view');
       if (swiView) {
         var swiB = document.getElementById('swi-back-study-btn');
-        if (swiB) { swiB.click(); setTimeout(updateFloatingBar, 40); return true; }
+        if (swiB) { swiB.click(); setTimeout(updateFloatingBar, 45); return true; }
       }
       for (var i = 0; i < MODAL_IDS.length; i++) {
         var m = document.getElementById(MODAL_IDS[i]);
         if (isElOpen(m)) {
           closeModalById(MODAL_IDS[i]);
-          setTimeout(updateFloatingBar, 40);
+          setTimeout(updateFloatingBar, 45);
           return true;
         }
       }
@@ -31567,14 +31686,14 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
           var vc = document.getElementById('vb-close');
           if (vc) vc.click();
         }
-        setTimeout(updateFloatingBar, 40);
+        setTimeout(updateFloatingBar, 45);
         return true;
       }
       var bc = document.getElementById('book-content');
       if (bc && bc.classList.contains('is-study-zone-mode')) {
         var ex = document.getElementById('sz-exit-reader-btn');
         if (ex) ex.click();
-        setTimeout(updateFloatingBar, 40);
+        setTimeout(updateFloatingBar, 45);
         return true;
       }
       var fab = document.getElementById('mobile-sidebar-return-fab');
@@ -31592,36 +31711,59 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
   function prepareBubbleAboveModal() {
     var bbl = document.getElementById('verse-bubble');
     if (bbl && bbl.classList.contains('open') && !bbl.classList.contains('swi-suspended')) {
-      var prevZ = bbl.style.zIndex || '200020';
+      var prevZ = bbl.style.zIndex || String(BASE_Z + 20);
       if (window.__CASCADE_BUBBLE_BRIDGE__) {
         window.__CASCADE_BUBBLE_BRIDGE__.pushToOverlay(prevZ);
       }
     }
   }
 
-  // Interceptar clics en enlaces interactivos DENTRO de cualquier modal
+  // Detectar clic explícito en Portada / Inicio para marcar origen 'INICIO'
+  document.addEventListener('click', function(ev) {
+    var portadaLink = ev.target && ev.target.closest ? ev.target.closest('a[href="#portada"], [data-target="portada"]') : null;
+    if (portadaLink) {
+      chainOrigin = 'INICIO';
+    }
+  }, true);
+
+  // Interceptar el clic en #vb-back cuando actúa como proxy hacia la capa inferior de la cascada
+  document.addEventListener('click', function(ev) {
+    var vbBack = ev.target && ev.target.closest ? ev.target.closest('#vb-back') : null;
+    if (!vbBack) return;
+    if (vbBack.getAttribute('data-cascade-back-proxy') === '1') {
+      ev.preventDefault();
+      ev.stopImmediatePropagation();
+      vbBack.removeAttribute('data-cascade-back-proxy');
+      stepBackCascade();
+    } else {
+      setTimeout(updateFloatingBar, 50);
+    }
+  }, true);
+
+  // Interceptar clics en enlaces interactivos DENTRO de cualquier modal (incluyendo SV, LXX, Kittel, Chávez, Manuscritos)
   document.addEventListener('click', function(ev) {
     var tgt = ev.target && ev.target.closest
-      ? ev.target.closest('.jw-verse, .jw-strong, .jw-persp, .jw-duff, .jw-wallace, a[data-strong], [data-lxx-jump-strong]')
+      ? ev.target.closest('.jw-verse, .jw-ref, .jw-strong, .jw-persp, .jw-duff, .jw-wallace, a[data-strong], [data-lxx-jump-strong], a.crono-event-link')
       : null;
     if (!tgt) return;
 
+    captureOriginIfEmpty();
+
     var insideModal = tgt.closest(MODAL_SELECTOR);
     if (insideModal) {
-      // Guardar la burbuja que estaba debajo del modal ANTES de que el destino sobrescriba #verse-bubble
       prepareBubbleAboveModal();
       setTimeout(function() {
         var bbl = document.getElementById('verse-bubble');
         if (bbl && bbl.classList.contains('open')) {
           pushLayer('verse-bubble', true);
         }
-      }, 35);
+      }, 40);
     } else {
       setTimeout(updateFloatingBar, 80);
     }
   }, true);
 
-  // Evitar que pulsar fuera de #verse-bubble cierre la burbuja si hay un modal abierto encima
+  // Al abrir Análisis dedicado desde Strong/Biblia, limpiar swi-active y cerrar sidebar en móvil
   document.addEventListener('click', function(ev) {
     var btn = ev.target && ev.target.closest ? ev.target.closest('button[data-go-book-analysis]') : null;
     if (btn) {
@@ -31643,7 +31785,6 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
         var nowOpen = isElOpen(t);
         var wasOpen = !!prevOpenMap[t.id];
         prevOpenMap[t.id] = nowOpen;
-        // SOLO elevar capa si transitó realmente de cerrado -> abierto
         if (nowOpen && !wasOpen) {
           pushLayer(t.id, false);
         } else if (!nowOpen && wasOpen) {
@@ -31669,7 +31810,7 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
         }
       }
     }
-    if (needsRefresh) setTimeout(updateFloatingBar, 40);
+    if (needsRefresh) setTimeout(updateFloatingBar, 45);
   });
 
   // Aislar eventos scroll dentro de modales para que no disparen reposicionamiento de capas inferiores
@@ -31683,6 +31824,13 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
   function startObserver() {
     if (!document.body) return;
     ensureFloatingBackBar();
+    // Inicializar mapa de estados abiertos actuales para no disparar falsos push al arrancar
+    var bbl = document.getElementById('verse-bubble');
+    if (bbl) prevOpenMap['verse-bubble'] = isElOpen(bbl);
+    for (var k = 0; k < MODAL_IDS.length; k++) {
+      var m = document.getElementById(MODAL_IDS[k]);
+      if (m) prevOpenMap[MODAL_IDS[k]] = isElOpen(m);
+    }
     mo.observe(document.body, {
       subtree: true,
       attributes: true,
@@ -31717,6 +31865,7 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
     bringToFront: function(id) { pushLayer(id, id === 'verse-bubble'); },
     stepBack: stepBackCascade,
     getStack: function() { return timeline.slice(); },
+    getOrigin: function() { return chainOrigin; },
     prepareBubbleAboveModal: prepareBubbleAboveModal,
     refreshUi: updateFloatingBar
   };
@@ -34998,121 +35147,6 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
     document.addEventListener('DOMContentLoaded', initObserver);
   } else {
     initObserver();
-  }
-})();
-</script>
-
-<script data-sz-verse-back-fix="1">
-(function() {
-  var szOriginActive = false;
-
-  function isInStudyZoneMode() {
-    var bc = document.getElementById('book-content');
-    return !!(bc && bc.classList.contains('is-study-zone-mode'));
-  }
-
-  function returnToStudyZone() {
-    szOriginActive = false;
-    var vbClose = document.getElementById('vb-close');
-    if (typeof window.forceCloseAllBubbles === 'function') {
-      window.forceCloseAllBubbles();
-    } else if (vbClose) {
-      vbClose.click();
-    }
-    var bub = document.getElementById('verse-bubble');
-    if (bub) {
-      bub.classList.remove('open');
-      bub.style.display = 'none';
-      setTimeout(function() { bub.style.display = ''; }, 50);
-    }
-    // Asegurar que el panel lateral quede visible en Zona de Estudio (Índice)
-    if (typeof window.__setSidebarOpen === 'function') {
-      window.__setSidebarOpen(true);
-    } else {
-      document.body.classList.remove('sidebar-closed');
-    }
-    var bookTab = document.getElementById('sb-tab-book');
-    if (bookTab && !bookTab.classList.contains('active')) {
-      bookTab.click();
-    }
-  }
-
-  function syncStudyZoneBackButton() {
-    if (!szOriginActive) return;
-    var bub = document.getElementById('verse-bubble');
-    var vbBack = document.getElementById('vb-back');
-    if (!bub || !vbBack || !bub.classList.contains('open')) return;
-
-    var curLbl = (vbBack.textContent || '').trim();
-    // Si el botón apunta a "Libros de la Biblia" o está oculto en el nivel raíz de la cita abierta desde Zona de Estudio,
-    // convertirlo en retorno directo a Zona de Estudio
-    if (!curLbl || /libros de la biblia/i.test(curLbl) || vbBack.style.display === 'none') {
-      vbBack.style.display = 'inline-block';
-      vbBack.disabled = false;
-      vbBack.setAttribute('data-sz-return-btn', '1');
-      vbBack.innerHTML = '← Volver a Zona de Estudio';
-    } else if (vbBack.getAttribute('data-sz-return-btn') === '1' && !/zona de estudio/i.test(curLbl)) {
-      vbBack.removeAttribute('data-sz-return-btn');
-    }
-  }
-
-  // 1. Detectar cuando el usuario hace clic en una cita bíblica dentro de Zona de Estudio
-  document.addEventListener('click', function(ev) {
-    var szSheet = document.getElementById('zona-estudio-sheet-body');
-    if (!szSheet || !isInStudyZoneMode()) return;
-    var refLink = ev.target && ev.target.closest ? ev.target.closest('a.jw-ref, a.jw-verse, a.jw-persp, [data-ref], [data-bible], [data-it-id]') : null;
-    if (refLink && szSheet.contains(refLink)) {
-      szOriginActive = true;
-      setTimeout(syncStudyZoneBackButton, 40);
-      setTimeout(syncStudyZoneBackButton, 180);
-    }
-  }, true);
-
-  // 2. Interceptar el clic en el botón Volver cuando está en modo retorno a Zona de Estudio
-  document.addEventListener('click', function(ev) {
-    if (!szOriginActive) return;
-    var backBtn = ev.target && ev.target.closest ? ev.target.closest('#vb-back') : null;
-    if (!backBtn) return;
-    var txt = (backBtn.textContent || '').trim();
-    if (backBtn.getAttribute('data-sz-return-btn') === '1' || /zona de estudio|libros de la biblia/i.test(txt)) {
-      ev.preventDefault();
-      ev.stopImmediatePropagation();
-      returnToStudyZone();
-    }
-  }, true);
-
-  // 3. Si el usuario pulsa "← Volver a la Biblia" en Zona de Estudio, limpiar la bandera
-  document.addEventListener('click', function(ev) {
-    var exitSz = ev.target && ev.target.closest ? ev.target.closest('#sz-exit-reader-btn') : null;
-    if (exitSz) szOriginActive = false;
-  }, true);
-
-  // 4. Observar cambios en la burbuja para mantener sincronizado el botón de retorno mientras navega
-  function initSzBackObserver() {
-    var bub = document.getElementById('verse-bubble');
-    var vbBack = document.getElementById('vb-back');
-    if (!bub || !vbBack || !window.MutationObserver) return;
-    var obs = new MutationObserver(function() {
-      if (!bub.classList.contains('open')) {
-        if (szOriginActive && isInStudyZoneMode()) {
-          szOriginActive = false;
-          if (typeof window.__setSidebarOpen === 'function') window.__setSidebarOpen(true);
-          else document.body.classList.remove('sidebar-closed');
-        }
-        return;
-      }
-      if (szOriginActive) {
-        setTimeout(syncStudyZoneBackButton, 15);
-      }
-    });
-    obs.observe(bub, { attributes: true, attributeFilter: ['class'] });
-    obs.observe(vbBack, { childList: true, attributes: true, attributeFilter: ['style'] });
-  }
-
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initSzBackObserver);
-  } else {
-    initSzBackObserver();
   }
 })();
 </script>
