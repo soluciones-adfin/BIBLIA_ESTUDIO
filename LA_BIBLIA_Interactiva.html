@@ -3362,6 +3362,43 @@ window.__b64ToBytesFast = async function(b64) {
   color: #065f46;
   border: 1px solid #6ee7b7;
 }
+.crono-event-link {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px;
+  color: #0f172a;
+  text-decoration: none;
+  border-radius: 6px;
+  padding: 2px 4px;
+  margin: -2px -4px;
+  transition: background 0.14s ease, color 0.14s ease;
+}
+.crono-event-link .crono-ev-txt {
+  text-decoration: underline;
+  text-decoration-color: rgba(15, 118, 110, 0.35);
+  text-underline-offset: 3px;
+}
+.crono-event-link:hover {
+  background: rgba(15, 118, 110, 0.09);
+  color: #0f766e;
+}
+.crono-event-link:hover .crono-ev-txt {
+  text-decoration-color: #0f766e;
+}
+.crono-it-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #0f766e;
+  background: #f0fdfa;
+  border: 1px solid #99f6e4;
+  border-radius: 999px;
+  padding: 1px 7px;
+  white-space: nowrap;
+}
 .crono-ref-cell {
   width: 26%;
   font-size: 13px;
@@ -3482,7 +3519,7 @@ window.__b64ToBytesFast = async function(b64) {
           <div class="sz-book-node" data-sz-book-node="sz-7" style="margin:3px 0;"><button type="button" class="sz-pdf-btn" data-sz-toggle-book="sz-7" style="width:100%;text-align:left;display:flex;align-items:center;justify-content:space-between;gap:6px;padding:7px 9px;border-radius:7px;border:1px solid rgba(148,163,184,0.35);background:rgba(255,255,255,0.06);color:inherit;font-size:12px;font-weight:700;cursor:pointer;"><span style="display:flex;align-items:center;gap:6px;min-width:0;"><span style="flex-shrink:0;">📄</span><span style="overflow:hidden;text-overflow:ellipsis;">RELIGION</span></span><span style="font-size:10.5px;opacity:0.75;flex-shrink:0;">89p ▸</span></button><div class="sz-toc-list" data-sz-toc="sz-7" style="display:none;padding:4px 0 6px 10px;border-left:2px solid #38bdf8;margin:4px 0 4px 8px;"></div></div>
           <div class="sz-book-node" data-sz-book-node="sz-8" style="margin:3px 0;"><button type="button" class="sz-pdf-btn" data-sz-toggle-book="sz-8" style="width:100%;text-align:left;display:flex;align-items:center;justify-content:space-between;gap:6px;padding:7px 9px;border-radius:7px;border:1px solid rgba(148,163,184,0.35);background:rgba(255,255,255,0.06);color:inherit;font-size:12px;font-weight:700;cursor:pointer;"><span style="display:flex;align-items:center;gap:6px;min-width:0;"><span style="flex-shrink:0;">📄</span><span style="overflow:hidden;text-overflow:ellipsis;">SERIE TRINIDAD</span></span><span style="font-size:10.5px;opacity:0.75;flex-shrink:0;">77p ▸</span></button><div class="sz-toc-list" data-sz-toc="sz-8" style="display:none;padding:4px 0 6px 10px;border-left:2px solid #38bdf8;margin:4px 0 4px 8px;"></div></div>
           <div class="sz-book-node" data-sz-book-node="sz-9" style="margin:3px 0;"><button type="button" class="sz-pdf-btn" data-sz-toggle-book="sz-9" style="width:100%;text-align:left;display:flex;align-items:center;justify-content:space-between;gap:6px;padding:7px 9px;border-radius:7px;border:1px solid rgba(148,163,184,0.35);background:rgba(255,255,255,0.06);color:inherit;font-size:12px;font-weight:700;cursor:pointer;"><span style="display:flex;align-items:center;gap:6px;min-width:0;"><span style="flex-shrink:0;">🙏</span><span style="overflow:hidden;text-overflow:ellipsis;">ORACIÓN</span></span><span style="font-size:10.5px;opacity:0.75;flex-shrink:0;">47L · 82P ▸</span></button><div class="sz-toc-list" data-sz-toc="sz-9" style="display:none;padding:4px 0 6px 10px;border-left:2px solid #38bdf8;margin:4px 0 4px 8px;"></div></div>
-        <div class="sz-book-node" id="sz-cronologia-node" style="margin:3px 0;"><button type="button" id="sz-open-cronologia-btn" style="width:100%;text-align:left;display:flex;align-items:center;justify-content:space-between;gap:6px;padding:7px 9px;border-radius:7px;border:1px solid rgba(148,163,184,0.35);background:rgba(255,255,255,0.06);color:inherit;font-size:12px;font-weight:700;cursor:pointer;"><span style="display:flex;align-items:center;gap:6px;min-width:0;"><span style="flex-shrink:0;">🕰️</span><span style="overflow:hidden;text-overflow:ellipsis;">CRONOLOGÍA</span></span><span style="font-size:10.5px;opacity:0.75;flex-shrink:0;">298 fechas ▸</span></button></div>
+        <div class="sz-book-node" id="sz-cronologia-node" style="margin:3px 0;"><button type="button" id="sz-open-cronologia-btn" style="width:100%;text-align:left;display:flex;align-items:center;justify-content:space-between;gap:6px;padding:7px 9px;border-radius:7px;border:1px solid rgba(148,163,184,0.35);background:rgba(255,255,255,0.06);color:inherit;font-size:12px;font-weight:700;cursor:pointer;"><span style="display:flex;align-items:center;gap:6px;min-width:0;"><span style="flex-shrink:0;">🕰️</span><span style="overflow:hidden;text-overflow:ellipsis;">CRONOLOGÍA</span></span><span style="font-size:10.5px;opacity:0.75;flex-shrink:0;">203 fechas ▸</span></button></div>
         </div>
       </div>
       <div class="sb-group" data-group="general">
@@ -34994,7 +35031,7 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
   document.addEventListener('click', function(ev) {
     var szSheet = document.getElementById('zona-estudio-sheet-body');
     if (!szSheet || !isInStudyZoneMode()) return;
-    var refLink = ev.target && ev.target.closest ? ev.target.closest('a.jw-ref, a.jw-verse, [data-ref], [data-bible]') : null;
+    var refLink = ev.target && ev.target.closest ? ev.target.closest('a.jw-ref, a.jw-verse, a.jw-persp, [data-ref], [data-bible], [data-it-id]') : null;
     if (refLink && szSheet.contains(refLink)) {
       szOriginActive = true;
       setTimeout(syncStudyZoneBackButton, 40);
@@ -35170,7 +35207,6 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
       .replace(/[\u0300-\u036f]/g, '');
   }
 
-  // Normaliza abreviaturas compactas y clásicas de jw.org (ej. 1Re, Gé, Mr, Lu, Éxo, Hech, Rev) y enlaza todas las citas
   function linkifyCronoRefs(txt) {
     var s = esc(txt);
     var mapAbbr = [
@@ -35203,7 +35239,7 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
     if (cronoDbPromise) return cronoDbPromise;
     cronoDbPromise = new Promise(function(resolve, reject) {
       var sc = document.createElement('script');
-      sc.src = 'cronologia_db.js';
+      sc.src = 'cronologia_db.js?v=' + Date.now();
       sc.async = true;
       sc.onload = function() {
         if (window.CRONOLOGIA_DB) resolve(window.CRONOLOGIA_DB);
@@ -35238,7 +35274,7 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
       }
       if (curEraFilter !== 'ALL' && r.era !== curEraFilter) continue;
       if (qNorm) {
-        var hay = normTxt((r.date || '') + ' ' + (r.event || '') + ' ' + (r.ref || ''));
+        var hay = normTxt((r.date || '') + ' ' + (r.event || '') + ' ' + (r.ref || '') + ' ' + (r.perspTitle || ''));
         if (hay.indexOf(qNorm) === -1) continue;
       }
       visibleCount++;
@@ -35246,10 +35282,29 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
       var dateHtml = r.date
         ? ('<span class="crono-date-badge ' + eraCls + '">' + esc(r.date) + '</span>')
         : '<span style="opacity:0.45;">—</span>';
+
+      var eventHtml;
+      if (r.perspId) {
+        var pTitle = r.perspTitle || 'Perspicacia';
+        var pVol = r.perspVol || '1';
+        var pParr = r.perspParr || 1;
+        eventHtml =
+          '<a class="jw-persp crono-event-link" ' +
+             'data-it-id="' + esc(r.perspId) + '" ' +
+             'data-it-parr="' + esc(pParr) + '" ' +
+             'href="#it-crono-' + esc(r.perspId) + '" ' +
+             'title="Abrir en Perspicacia: ' + esc(pTitle) + ' (Tomo ' + esc(pVol) + ' · párr. ' + esc(pParr) + ')">' +
+            '<span class="crono-ev-txt">' + esc(r.event || '') + '</span>' +
+            '<span class="crono-it-pill">📖 ' + esc(pTitle) + '</span>' +
+          '</a>';
+      } else {
+        eventHtml = esc(r.event || '');
+      }
+
       htmlRows.push(
         '<tr>' +
           '<td class="crono-date-cell">' + dateHtml + '</td>' +
-          '<td>' + linkifyCronoRefs(r.event || '') + '</td>' +
+          '<td>' + eventHtml + '</td>' +
           '<td class="crono-ref-cell">' + linkifyCronoRefs(r.ref || '') + '</td>' +
         '</tr>'
       );
@@ -35281,7 +35336,7 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
       '<div class="chapter-ribbon" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">' +
         '<div>' +
           '<h1 class="chapter-title" style="margin:0;">CRONOLOGÍA</h1>' +
-          '<span class="chapter-testament">ZONA DE ESTUDIO · SUCESOS FECHADOS EN LA CORRIENTE DEL TIEMPO (TODA ESCRITURA, ESTUDIO 3)</span>' +
+          '<span class="chapter-testament">ZONA DE ESTUDIO · SUCESOS FECHADOS (4026 a. E. C. – c. 100 E. C.) · PULSA CUALQUIER SUCESO PARA ABRIR PERSPICACIA</span>' +
         '</div>' +
         '<div style="display:flex;align-items:center;flex-wrap:wrap;gap:6px;">' +
           '<a class="jw-persp" data-it-id="' + esc(CRONO_PERSP_ID) + '" data-it-parr="1" href="#it-p-' + esc(CRONO_PERSP_VOL) + '-cronologia" ' +
@@ -35294,7 +35349,7 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
         '</div>' +
       '</div>' +
       '<div class="crono-toolbar">' +
-        '<input type="search" id="crono-search-input" class="crono-search" placeholder="Buscar fecha (ej. 1513, 607, 33), suceso, personaje o cita bíblica...">' +
+        '<input type="search" id="crono-search-input" class="crono-search" placeholder="Buscar fecha (ej. 1513, 607, 33), suceso, entrada de Perspicacia o cita...">' +
         '<div class="crono-filters">' +
           '<button type="button" class="crono-pill active" data-crono-era="ALL">Todos</button>' +
           '<button type="button" class="crono-pill" data-crono-era="AEC">a. E. C.</button>' +
@@ -35304,8 +35359,8 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
       '</div>' +
       '<div class="crono-table-wrap">' +
         '<table class="crono-table">' +
-          '<thead><tr><th>Fecha</th><th>Suceso</th><th>Referencia</th></tr></thead>' +
-          '<tbody id="crono-tbody"><tr><td colspan="3" style="text-align:center;padding:24px;color:#64748b;">Cargando tabla de cronología desde cronologia_db.js...</td></tr></tbody>' +
+          '<thead><tr><th>Fecha</th><th>Suceso (clic para abrir en Perspicacia)</th><th>Referencia</th></tr></thead>' +
+          '<tbody id="crono-tbody"><tr><td colspan="3" style="text-align:center;padding:24px;color:#64748b;">Cargando tabla de cronología...</td></tr></tbody>' +
         '</table>' +
       '</div>';
 
