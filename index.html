@@ -3391,6 +3391,10 @@ window.__b64ToBytesFast = async function(b64) {
   margin: -2px -4px;
   transition: background 0.14s ease, color 0.14s ease;
 }
+.crono-ev-txt {
+  font-size: 15.8px;
+  line-height: 1.5;
+}
 .crono-event-link .crono-ev-txt {
   text-decoration: underline;
   text-decoration-color: rgba(15, 118, 110, 0.35);
@@ -35363,10 +35367,9 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
              'href="#it-crono-' + esc(r.perspId) + '" ' +
              'title="Abrir en Perspicacia: ' + esc(pillLbl) + ' (Tomo ' + esc(pVol) + ' · párr. ' + esc(pParr) + ')">' +
             '<span class="crono-ev-txt">' + esc(r.event || '') + '</span>' +
-            '<span class="crono-it-pill">📖 ' + esc(pillLbl) + '</span>' +
           '</a>';
       } else {
-        eventHtml = esc(r.event || '');
+        eventHtml = '<span class="crono-ev-txt">' + esc(r.event || '') + '</span>';
       }
 
       htmlRows.push(
