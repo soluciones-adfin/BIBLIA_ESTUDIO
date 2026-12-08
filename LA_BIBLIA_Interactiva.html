@@ -25268,7 +25268,7 @@ H4sIAGkyF2sC/8y9XY8cV5Il+FccAhYgG8EsRn4n9SCkkqlS1vCrSUqtWg0fPCM8I53l4R7lHp7F4GCB
             '<h1 class="chapter-title" style="margin:0;">' + escapeSz(book.title) + '</h1>' +
             '<span class="chapter-testament">ZONA DE ESTUDIO · ' + pageRangeLabel + '</span>' +
           '</div>' +
-          '<button type="button" id="sz-exit-reader-btn" style="background:#1e3a8a;color:#fff;border:none;border-radius:7px;padding:7px 13px;font-size:12.5px;font-weight:700;cursor:pointer;">← Volver a la Biblia</button>' +
+          '' + (book.id === 'sz-9' ? '<button type="button" id="sz-persp-oracion-btn" style="background:#0f766e;color:#fff;border:1px solid rgba(255,255,255,0.35);border-radius:7px;padding:7px 13px;font-size:12.5px;font-weight:700;cursor:pointer;margin-right:8px;">📚 PERSPICACIA</button>' : '') + '<button type="button" id="sz-exit-reader-btn" style="background:#1e3a8a;color:#fff;border:none;border-radius:7px;padding:7px 13px;font-size:12.5px;font-weight:700;cursor:pointer;">← Volver a la Biblia</button>' +
         '</div>' +
         '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;background:#f1f5f9;border:1px solid #cbd5e1;border-radius:8px;padding:8px 12px;margin:12px 0;">' +
           '<button type="button" data-sz-open-toc="' + book.id + ':' + prevTocIdx + '" style="background:#fff;border:1px solid #94a3b8;border-radius:6px;padding:5px 11px;font-size:12.5px;font-weight:700;color:#1e293b;cursor:pointer;">‹ Tema anterior</button>' +
@@ -34455,6 +34455,39 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
   } else {
     bindMobileObservers();
   }
+})();
+</script>
+
+<script data-persp-oracion-btn="1">
+(function() {
+  document.addEventListener('click', function(e) {
+    var btn = e.target && e.target.closest ? e.target.closest('#sz-persp-oracion-btn') : null;
+    if (!btn) return;
+    e.preventDefault();
+    e.stopPropagation();
+
+    // Crear un disparador nativo temporal [data-study-it="3381:0"] (Oración, Tomo 2)
+    var trigger = document.createElement('span');
+    trigger.setAttribute('data-study-it', '3381:0');
+    trigger.style.display = 'none';
+    document.body.appendChild(trigger);
+
+    var openNative = function() {
+      var bub = document.getElementById('verse-bubble');
+      if (bub) bub.classList.add('open');
+      trigger.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+      setTimeout(function() {
+        var b = document.getElementById('verse-bubble');
+        if (b && !b.classList.contains('open')) b.classList.add('open');
+        if (trigger.parentNode) trigger.parentNode.removeChild(trigger);
+      }, 60);
+    };
+
+    // Si Perspicacia aún no está en caché, precargarla mediante la pestaña nativa de Perspicacia
+    var itTab = document.getElementById('sb-tab-it');
+    if (itTab) itTab.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    setTimeout(openNative, 120);
+  }, true);
 })();
 </script>
 </body>
