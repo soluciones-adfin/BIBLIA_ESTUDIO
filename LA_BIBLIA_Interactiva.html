@@ -34800,6 +34800,121 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
   }
 })();
 </script>
+
+<script data-sz-verse-back-fix="1">
+(function() {
+  var szOriginActive = false;
+
+  function isInStudyZoneMode() {
+    var bc = document.getElementById('book-content');
+    return !!(bc && bc.classList.contains('is-study-zone-mode'));
+  }
+
+  function returnToStudyZone() {
+    szOriginActive = false;
+    var vbClose = document.getElementById('vb-close');
+    if (typeof window.forceCloseAllBubbles === 'function') {
+      window.forceCloseAllBubbles();
+    } else if (vbClose) {
+      vbClose.click();
+    }
+    var bub = document.getElementById('verse-bubble');
+    if (bub) {
+      bub.classList.remove('open');
+      bub.style.display = 'none';
+      setTimeout(function() { bub.style.display = ''; }, 50);
+    }
+    // Asegurar que el panel lateral quede visible en Zona de Estudio (Índice)
+    if (typeof window.__setSidebarOpen === 'function') {
+      window.__setSidebarOpen(true);
+    } else {
+      document.body.classList.remove('sidebar-closed');
+    }
+    var bookTab = document.getElementById('sb-tab-book');
+    if (bookTab && !bookTab.classList.contains('active')) {
+      bookTab.click();
+    }
+  }
+
+  function syncStudyZoneBackButton() {
+    if (!szOriginActive) return;
+    var bub = document.getElementById('verse-bubble');
+    var vbBack = document.getElementById('vb-back');
+    if (!bub || !vbBack || !bub.classList.contains('open')) return;
+
+    var curLbl = (vbBack.textContent || '').trim();
+    // Si el botón apunta a "Libros de la Biblia" o está oculto en el nivel raíz de la cita abierta desde Zona de Estudio,
+    // convertirlo en retorno directo a Zona de Estudio
+    if (!curLbl || /libros de la biblia/i.test(curLbl) || vbBack.style.display === 'none') {
+      vbBack.style.display = 'inline-block';
+      vbBack.disabled = false;
+      vbBack.setAttribute('data-sz-return-btn', '1');
+      vbBack.innerHTML = '← Volver a Zona de Estudio';
+    } else if (vbBack.getAttribute('data-sz-return-btn') === '1' && !/zona de estudio/i.test(curLbl)) {
+      vbBack.removeAttribute('data-sz-return-btn');
+    }
+  }
+
+  // 1. Detectar cuando el usuario hace clic en una cita bíblica dentro de Zona de Estudio
+  document.addEventListener('click', function(ev) {
+    var szSheet = document.getElementById('zona-estudio-sheet-body');
+    if (!szSheet || !isInStudyZoneMode()) return;
+    var refLink = ev.target && ev.target.closest ? ev.target.closest('a.jw-ref, a.jw-verse, [data-ref], [data-bible]') : null;
+    if (refLink && szSheet.contains(refLink)) {
+      szOriginActive = true;
+      setTimeout(syncStudyZoneBackButton, 40);
+      setTimeout(syncStudyZoneBackButton, 180);
+    }
+  }, true);
+
+  // 2. Interceptar el clic en el botón Volver cuando está en modo retorno a Zona de Estudio
+  document.addEventListener('click', function(ev) {
+    if (!szOriginActive) return;
+    var backBtn = ev.target && ev.target.closest ? ev.target.closest('#vb-back') : null;
+    if (!backBtn) return;
+    var txt = (backBtn.textContent || '').trim();
+    if (backBtn.getAttribute('data-sz-return-btn') === '1' || /zona de estudio|libros de la biblia/i.test(txt)) {
+      ev.preventDefault();
+      ev.stopImmediatePropagation();
+      returnToStudyZone();
+    }
+  }, true);
+
+  // 3. Si el usuario pulsa "← Volver a la Biblia" en Zona de Estudio, limpiar la bandera
+  document.addEventListener('click', function(ev) {
+    var exitSz = ev.target && ev.target.closest ? ev.target.closest('#sz-exit-reader-btn') : null;
+    if (exitSz) szOriginActive = false;
+  }, true);
+
+  // 4. Observar cambios en la burbuja para mantener sincronizado el botón de retorno mientras navega
+  function initSzBackObserver() {
+    var bub = document.getElementById('verse-bubble');
+    var vbBack = document.getElementById('vb-back');
+    if (!bub || !vbBack || !window.MutationObserver) return;
+    var obs = new MutationObserver(function() {
+      if (!bub.classList.contains('open')) {
+        if (szOriginActive && isInStudyZoneMode()) {
+          szOriginActive = false;
+          if (typeof window.__setSidebarOpen === 'function') window.__setSidebarOpen(true);
+          else document.body.classList.remove('sidebar-closed');
+        }
+        return;
+      }
+      if (szOriginActive) {
+        setTimeout(syncStudyZoneBackButton, 15);
+      }
+    });
+    obs.observe(bub, { attributes: true, attributeFilter: ['class'] });
+    obs.observe(vbBack, { childList: true, attributes: true, attributeFilter: ['style'] });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initSzBackObserver);
+  } else {
+    initSzBackObserver();
+  }
+})();
+</script>
 </body>
 
 </html>
