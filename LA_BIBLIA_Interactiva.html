@@ -3595,6 +3595,21 @@ window.__b64ToBytesFast = async function(b64) {
   border-radius: 3px;
 }
 </style>
+<style data-sz-active-theme="1">
+#sz-books-drawer .sz-theme-active {
+  background: linear-gradient(135deg, rgba(2, 132, 199, 0.24), rgba(14, 165, 233, 0.16)) !important;
+  border: 1.5px solid #0284c7 !important;
+  color: #0c4a6e !important;
+  box-shadow: 0 2px 8px rgba(2, 132, 199, 0.18) !important;
+  font-weight: 800 !important;
+}
+body.dark-mode #sz-books-drawer .sz-theme-active,
+#nav-sidebar.dark #sz-books-drawer .sz-theme-active {
+  background: linear-gradient(135deg, rgba(56, 189, 248, 0.30), rgba(2, 132, 199, 0.22)) !important;
+  border: 1.5px solid #38bdf8 !important;
+  color: #f0f9ff !important;
+}
+</style>
 </head>
 <body>
 
@@ -3693,7 +3708,7 @@ window.__b64ToBytesFast = async function(b64) {
           <span id="sz-main-chevron" style="font-size:11px;opacity:0.8;">▸</span>
         </a>
         <div id="sz-books-drawer" style="display:none;padding:6px 6px 4px 8px;">
-          <div class="sz-book-node" id="sz-manuscritos-node" style="margin:3px 0 6px 0;"><button type="button" id="sz-open-manuscritos-btn" onclick="event.preventDefault();event.stopPropagation();var sb=document.querySelector('.sidebar.open,#sidebar.open');if(sb)sb.classList.remove('open');if(typeof window.openManuscritosModal==='function'){window.openManuscritosModal();}" style="width:100%;text-align:left;display:flex;align-items:center;justify-content:space-between;gap:6px;padding:7px 9px;border-radius:7px;border:1px solid rgba(251,146,60,0.55);background:linear-gradient(135deg,rgba(124,45,18,0.28),rgba(30,41,59,0.22));color:inherit;font-size:12px;font-weight:800;cursor:pointer;"><span style="display:flex;align-items:center;gap:6px;min-width:0;"><span style="flex-shrink:0;">📜</span><span style="overflow:hidden;text-overflow:ellipsis;">MANUSCRITOS</span></span><span style="font-size:10.5px;opacity:0.85;flex-shrink:0;">Catálogo ▸</span></button></div>
+          
           <div class="sz-book-node" data-sz-book-node="sz-1" style="margin:3px 0;"><button type="button" class="sz-pdf-btn" data-sz-toggle-book="sz-1" style="width:100%;text-align:left;display:flex;align-items:center;justify-content:space-between;gap:6px;padding:7px 9px;border-radius:7px;border:1px solid rgba(148,163,184,0.35);background:rgba(255,255,255,0.06);color:inherit;font-size:12px;font-weight:700;cursor:pointer;"><span style="display:flex;align-items:center;gap:6px;min-width:0;"><span style="flex-shrink:0;">📄</span><span style="overflow:hidden;text-overflow:ellipsis;">BIBLIA Y CANON</span></span><span style="font-size:10.5px;opacity:0.75;flex-shrink:0;">124p ▸</span></button><div class="sz-toc-list" data-sz-toc="sz-1" style="display:none;padding:4px 0 6px 10px;border-left:2px solid #38bdf8;margin:4px 0 4px 8px;"></div></div>
           <div class="sz-book-node" data-sz-book-node="sz-2" style="margin:3px 0;"><button type="button" class="sz-pdf-btn" data-sz-toggle-book="sz-2" style="width:100%;text-align:left;display:flex;align-items:center;justify-content:space-between;gap:6px;padding:7px 9px;border-radius:7px;border:1px solid rgba(148,163,184,0.35);background:rgba(255,255,255,0.06);color:inherit;font-size:12px;font-weight:700;cursor:pointer;"><span style="display:flex;align-items:center;gap:6px;min-width:0;"><span style="flex-shrink:0;">📄</span><span style="overflow:hidden;text-overflow:ellipsis;">CIENCIA</span></span><span style="font-size:10.5px;opacity:0.75;flex-shrink:0;">79p ▸</span></button><div class="sz-toc-list" data-sz-toc="sz-2" style="display:none;padding:4px 0 6px 10px;border-left:2px solid #38bdf8;margin:4px 0 4px 8px;"></div></div>
           <div class="sz-book-node" data-sz-book-node="sz-3" style="margin:3px 0;"><button type="button" class="sz-pdf-btn" data-sz-toggle-book="sz-3" style="width:100%;text-align:left;display:flex;align-items:center;justify-content:space-between;gap:6px;padding:7px 9px;border-radius:7px;border:1px solid rgba(148,163,184,0.35);background:rgba(255,255,255,0.06);color:inherit;font-size:12px;font-weight:700;cursor:pointer;"><span style="display:flex;align-items:center;gap:6px;min-width:0;"><span style="flex-shrink:0;">📄</span><span style="overflow:hidden;text-overflow:ellipsis;">ESPRITUALIDAD</span></span><span style="font-size:10.5px;opacity:0.75;flex-shrink:0;">62p ▸</span></button><div class="sz-toc-list" data-sz-toc="sz-3" style="display:none;padding:4px 0 6px 10px;border-left:2px solid #38bdf8;margin:4px 0 4px 8px;"></div></div>
@@ -3704,7 +3719,9 @@ window.__b64ToBytesFast = async function(b64) {
           <div class="sz-book-node" data-sz-book-node="sz-8" style="margin:3px 0;"><button type="button" class="sz-pdf-btn" data-sz-toggle-book="sz-8" style="width:100%;text-align:left;display:flex;align-items:center;justify-content:space-between;gap:6px;padding:7px 9px;border-radius:7px;border:1px solid rgba(148,163,184,0.35);background:rgba(255,255,255,0.06);color:inherit;font-size:12px;font-weight:700;cursor:pointer;"><span style="display:flex;align-items:center;gap:6px;min-width:0;"><span style="flex-shrink:0;">📄</span><span style="overflow:hidden;text-overflow:ellipsis;">SERIE TRINIDAD</span></span><span style="font-size:10.5px;opacity:0.75;flex-shrink:0;">77p ▸</span></button><div class="sz-toc-list" data-sz-toc="sz-8" style="display:none;padding:4px 0 6px 10px;border-left:2px solid #38bdf8;margin:4px 0 4px 8px;"></div></div>
           <div class="sz-book-node" data-sz-book-node="sz-9" style="margin:3px 0;"><button type="button" class="sz-pdf-btn" data-sz-toggle-book="sz-9" style="width:100%;text-align:left;display:flex;align-items:center;justify-content:space-between;gap:6px;padding:7px 9px;border-radius:7px;border:1px solid rgba(148,163,184,0.35);background:rgba(255,255,255,0.06);color:inherit;font-size:12px;font-weight:700;cursor:pointer;"><span style="display:flex;align-items:center;gap:6px;min-width:0;"><span style="flex-shrink:0;">🙏</span><span style="overflow:hidden;text-overflow:ellipsis;">ORACIÓN</span></span><span style="font-size:10.5px;opacity:0.75;flex-shrink:0;">47L · 82P ▸</span></button><div class="sz-toc-list" data-sz-toc="sz-9" style="display:none;padding:4px 0 6px 10px;border-left:2px solid #38bdf8;margin:4px 0 4px 8px;"></div></div>
         <div class="sz-book-node" id="sz-cronologia-node" style="margin:3px 0;"><button type="button" id="sz-open-cronologia-btn" style="width:100%;text-align:left;display:flex;align-items:center;justify-content:space-between;gap:6px;padding:7px 9px;border-radius:7px;border:1px solid rgba(148,163,184,0.35);background:rgba(255,255,255,0.06);color:inherit;font-size:12px;font-weight:700;cursor:pointer;"><span style="display:flex;align-items:center;gap:6px;min-width:0;"><span style="flex-shrink:0;">🕰️</span><span style="overflow:hidden;text-overflow:ellipsis;">CRONOLOGÍA</span></span><span style="font-size:10.5px;opacity:0.75;flex-shrink:0;">203 fechas ▸</span></button></div>
-        </div>
+        
+<div class="sz-book-node" id="sz-manuscritos-node" style="margin:3px 0;"><button type="button" id="sz-open-manuscritos-btn" onclick="event.preventDefault();event.stopPropagation();var sb=document.querySelector('.sidebar.open,#sidebar.open');if(sb)sb.classList.remove('open');if(typeof window.openManuscritosModal==='function'){window.openManuscritosModal();}" style="width:100%;text-align:left;display:flex;align-items:center;justify-content:space-between;gap:6px;padding:7px 9px;border-radius:7px;border:1px solid rgba(148,163,184,0.35);background:rgba(255,255,255,0.06);color:inherit;font-size:12px;font-weight:800;cursor:pointer;"><span style="display:flex;align-items:center;gap:6px;min-width:0;"><span style="flex-shrink:0;">📜</span><span style="overflow:hidden;text-overflow:ellipsis;">MANUSCRITOS</span></span><span style="font-size:10.5px;opacity:0.85;flex-shrink:0;">Catálogo ▸</span></button></div>
+</div>
       </div>
       <div class="sb-group" data-group="general">
         <div class="sb-group-hdr">Inicio</div>
@@ -36085,6 +36102,80 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
       }
     }, 70);
   }, true);
+})();
+</script>
+<script data-sz-active-theme="1">
+(function() {
+  function clearSzThemeHighlight() {
+    var prev = document.querySelectorAll('#sz-books-drawer .sz-theme-active');
+    for (var i = 0; i < prev.length; i++) {
+      prev[i].classList.remove('sz-theme-active');
+    }
+  }
+
+  function highlightSzButton(btn) {
+    clearSzThemeHighlight();
+    if (btn) btn.classList.add('sz-theme-active');
+  }
+
+  function syncFromExpandedDrawer() {
+    var drawer = document.getElementById('sz-books-drawer');
+    if (!drawer) return;
+    var tocs = drawer.querySelectorAll('.sz-toc-list');
+    for (var i = 0; i < tocs.length; i++) {
+      if (tocs[i].style.display !== 'none') {
+        var bid = tocs[i].getAttribute('data-sz-toc');
+        var btn = bid ? drawer.querySelector('[data-sz-toggle-book="' + bid + '"]') : null;
+        if (btn) {
+          highlightSzButton(btn);
+          return;
+        }
+      }
+    }
+  }
+
+  document.addEventListener('click', function(ev) {
+    var t = ev.target;
+    if (!t || !t.closest) return;
+
+    // 1. Clic en un tema con índice desplegable (ej. FILOSOFIA, CIENCIA, ORACIÓN...)
+    var toggleBtn = t.closest('#sz-books-drawer [data-sz-toggle-book]');
+    if (toggleBtn) {
+      setTimeout(function() {
+        var bid = toggleBtn.getAttribute('data-sz-toggle-book');
+        var toc = bid ? document.querySelector('[data-sz-toc="' + bid + '"]') : null;
+        if (toc && toc.style.display !== 'none') {
+          highlightSzButton(toggleBtn);
+        } else {
+          toggleBtn.classList.remove('sz-theme-active');
+        }
+      }, 25);
+      return;
+    }
+
+    // 2. Clic en un subtema dentro de un tema ya desplegado
+    var tocItem = t.closest('#sz-books-drawer [data-sz-open-toc]');
+    if (tocItem) {
+      var val = tocItem.getAttribute('data-sz-open-toc') || '';
+      var bookId = val.split(':')[0];
+      var parentBtn = bookId ? document.querySelector('#sz-books-drawer [data-sz-toggle-book="' + bookId + '"]') : null;
+      if (parentBtn) highlightSzButton(parentBtn);
+      return;
+    }
+
+    // 3. Clic en entradas directas como CRONOLOGÍA o MANUSCRITOS
+    var directBtn = t.closest('#sz-open-cronologia-btn, #sz-open-manuscritos-btn');
+    if (directBtn) {
+      highlightSzButton(directBtn);
+      return;
+    }
+  }, true);
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', syncFromExpandedDrawer, { once: true });
+  } else {
+    syncFromExpandedDrawer();
+  }
 })();
 </script>
 </body>
