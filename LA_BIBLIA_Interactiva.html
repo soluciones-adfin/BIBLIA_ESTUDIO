@@ -36960,6 +36960,235 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
   }, true);
 })();
 </script>
+<style id="vb-cont-detalle-style">
+.vb-cont-hdr-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.vb-cont-detalle-btn {
+  appearance: none;
+  border: 1.5px solid #143f85;
+  background: #eff6ff;
+  color: #143f85;
+  font-size: 12px;
+  font-weight: 800;
+  padding: 4px 11px;
+  border-radius: 7px;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+.vb-cont-detalle-btn:hover {
+  background: #dbeafe;
+}
+.vb-cont-detalle-btn.active {
+  background: #143f85;
+  color: #ffffff;
+}
+.vb-cont-detalle-box {
+  margin: 0 0 12px 0;
+  padding: 12px 14px;
+  background: #f8fafc;
+  border: 1.5px solid #bfdbfe;
+  border-left: 4px solid #143f85;
+  border-radius: 9px;
+}
+.vb-cont-detalle-title {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: #143f85;
+  margin-bottom: 8px;
+}
+.vb-cont-detalle-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.vb-cont-detalle-item {
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: #1e293b;
+  position: relative;
+  padding-left: 14px;
+}
+.vb-cont-detalle-item::before {
+  content: "•";
+  position: absolute;
+  left: 0;
+  color: #143f85;
+  font-weight: 900;
+}
+.vb-cont-detalle-item.lvl-1 {
+  margin-left: 18px;
+  font-size: 13px;
+  color: #334155;
+}
+.vb-cont-detalle-item.lvl-1::before {
+  content: "◦";
+  color: #c4962c;
+}
+.vb-cont-detalle-item.lvl-2 {
+  margin-left: 34px;
+  font-size: 12.5px;
+  color: #475569;
+}
+.vb-cont-detalle-vref {
+  font-weight: 700;
+  color: #1d4ed8;
+}
+</style>
+<script src="contenido_estudio_db.js"></script>
+<script id="vb-cont-detalle-script">
+(function() {
+  var BOOK_NORM_MAP = {
+    'genesis':1,'exodo':2,'levitico':3,'numeros':4,'deuteronomio':5,'josue':6,'jueces':7,'rut':8,
+    '1 samuel':9,'2 samuel':10,'1 reyes':11,'2 reyes':12,'1 cronicas':13,'2 cronicas':14,'esdras':15,
+    'nehemias':16,'ester':17,'job':18,'salmos':19,'salmo':19,'proverbios':20,'eclesiastes':21,
+    'el cantar de los cantares':22,'cantar de los cantares':22,'cantares':22,'isaias':23,'jeremias':24,
+    'lamentaciones':25,'ezequiel':26,'daniel':27,'oseas':28,'joel':29,'amos':30,'abdias':31,'jonas':32,
+    'miqueas':33,'nahum':34,'habacuc':35,'sofonias':36,'ageo':37,'zacarias':38,'malaquias':39,
+    'mateo':40,'marcos':41,'lucas':42,'juan':43,'hechos':44,'romanos':45,'1 corintios':46,
+    '2 corintios':47,'galatas':48,'efesios':49,'filipenses':50,'colosenses':51,'1 tesalonicenses':52,
+    '2 tesalonicenses':53,'1 timoteo':54,'2 timoteo':55,'tito':56,'filemon':57,'hebreos':58,
+    'santiago':59,'1 pedro':60,'2 pedro':61,'1 juan':62,'2 juan':63,'3 juan':64,'judas':65,
+    'apocalipsis':66,'revelacion':66
+  };
+
+  function normBook(str) {
+    return String(str || '')
+      .trim()
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/\s+/g, ' ');
+  }
+
+  function detectCurrentBookAndChap(panel) {
+    var hdrTitle = panel ? panel.querySelector('.vb-cont-hdr-title') : null;
+    var vbTitle = document.getElementById('vb-title');
+    var chap = '';
+    if (hdrTitle) {
+      var mC = (hdrTitle.textContent || '').match(/(\d+)/);
+      if (mC) chap = mC[1];
+    }
+    var rawTitle = vbTitle ? (vbTitle.textContent || '').trim() : '';
+    if (!chap && rawTitle) {
+      var mT = rawTitle.match(/(\d+)(?:\s*[:.,–-]\s*\d+)?\s*$/);
+      if (mT) chap = mT[1];
+    }
+    var bookPart = rawTitle.replace(/\s+\d+(?:\s*[:.,–-]\s*\d+)*\s*$/, '').trim();
+    var bNum = BOOK_NORM_MAP[normBook(bookPart)] ? String(BOOK_NORM_MAP[normBook(bookPart)]) : '';
+    if (!chap && bNum) chap = '1';
+    return { b: bNum, c: chap };
+  }
+
+  function escHtml(str) {
+    return String(str || '').replace(/&/g, '&').replace(/</g, '<').replace(/>/g, '>');
+  }
+
+  function formatOutlineText(str) {
+    return escHtml(str).replace(/\(([^()]+)\)\s*$/, '<span class="vb-cont-detalle-vref">($1)</span>');
+  }
+
+  function enhanceContenidoPanel() {
+    var panel = document.getElementById('vb-contenido-panel');
+    if (!panel) return;
+    var hdr = panel.querySelector('.vb-cont-hdr');
+    if (!hdr || hdr.querySelector('#vb-cont-detalle-btn')) return;
+
+    var closeBtn = hdr.querySelector('#vb-cont-close-btn') || hdr.querySelector('.vb-cont-close');
+    var actions = document.createElement('div');
+    actions.className = 'vb-cont-hdr-actions';
+
+    var detBtn = document.createElement('button');
+    detBtn.type = 'button';
+    detBtn.className = 'vb-cont-detalle-btn';
+    detBtn.id = 'vb-cont-detalle-btn';
+    detBtn.setAttribute('aria-expanded', 'false');
+    detBtn.title = 'Ver hitos principales del capítulo (Biblia de estudio)';
+    detBtn.textContent = 'Detalle';
+
+    actions.appendChild(detBtn);
+    if (closeBtn) {
+      hdr.insertBefore(actions, closeBtn);
+      actions.appendChild(closeBtn);
+    } else {
+      hdr.appendChild(actions);
+    }
+
+    if (!panel.querySelector('#vb-cont-detalle-box')) {
+      var box = document.createElement('div');
+      box.className = 'vb-cont-detalle-box';
+      box.id = 'vb-cont-detalle-box';
+      box.style.display = 'none';
+      hdr.insertAdjacentElement('afterend', box);
+    }
+  }
+
+  document.addEventListener('click', function(ev) {
+    var btn = ev.target && ev.target.closest ? ev.target.closest('#vb-cont-detalle-btn') : null;
+    if (!btn) return;
+    ev.preventDefault();
+    ev.stopPropagation();
+
+    var panel = document.getElementById('vb-contenido-panel');
+    var box = document.getElementById('vb-cont-detalle-box');
+    if (!panel || !box) return;
+
+    var willOpen = (box.style.display === 'none' || !box.style.display);
+    if (!willOpen) {
+      box.style.display = 'none';
+      btn.classList.remove('active');
+      btn.setAttribute('aria-expanded', 'false');
+      return;
+    }
+
+    var bc = detectCurrentBookAndChap(panel);
+    var db = window.CONTENIDO_ESTUDIO_DB || {};
+    var items = (bc.b && bc.c && db[bc.b] && db[bc.b][bc.c]) ? db[bc.b][bc.c] : null;
+
+    if (!items || !items.length) {
+      box.innerHTML = '<div class="vb-cont-detalle-title">Biblia de estudio · Contenido del capítulo ' + escHtml(bc.c) + '</div>' +
+        '<div style="font-size:13px;color:#64748b;">No hay detalle registrado para este capítulo.</div>';
+    } else {
+      var liHtml = '';
+      for (var i = 0; i < items.length; i++) {
+        var lvl = Math.min(2, Math.max(0, items[i][0] || 0));
+        liHtml += '<li class="vb-cont-detalle-item lvl-' + lvl + '">' + formatOutlineText(items[i][1]) + '</li>';
+      }
+      box.innerHTML =
+        '<div class="vb-cont-detalle-title">Biblia de estudio · Contenido del capítulo ' + escHtml(bc.c) + '</div>' +
+        '<ul class="vb-cont-detalle-list">' + liHtml + '</ul>';
+    }
+
+    box.style.display = 'block';
+    btn.classList.add('active');
+    btn.setAttribute('aria-expanded', 'true');
+  }, true);
+
+  function startObserver() {
+    enhanceContenidoPanel();
+    var target = document.getElementById('verse-bubble') || document.body;
+    if (!target || typeof MutationObserver === 'undefined') return;
+    var obs = new MutationObserver(function() {
+      enhanceContenidoPanel();
+    });
+    obs.observe(target, { childList: true, subtree: true });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', startObserver);
+  } else {
+    startObserver();
+  }
+})();
+</script>
 </body>
 
 </html>
