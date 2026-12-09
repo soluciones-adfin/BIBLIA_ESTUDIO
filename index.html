@@ -25143,16 +25143,39 @@ function closeBubble() {
     '      <button type="button" class="rsvp-ctrl-btn" id="rsvp-back-btn" title="Retroceder 10 palabras (Flecha izquierda)">◀ -10</button>',
     '      <button type="button" class="rsvp-ctrl-btn is-primary" id="rsvp-play-btn" title="Pausar / Reanudar (Espacio)">Pausar</button>',
     '      <button type="button" class="rsvp-ctrl-btn" id="rsvp-restart-btn" title="Reiniciar desde el principio">↺</button>',
+    '      <button type="button" class="rsvp-ctl-btn" id="rsvp-cfg-toggle-btn" aria-expanded="false" title="Configurar velocidad y tamaño de letra" style="display:inline-flex;align-items:center;gap:5px;border-color:#94a3b8;color:#143f85;">⚙ Configuración</button>',
     '    </div>',
-    '    <div class="rsvp-btn-group" id="rsvp-wpm-group" style="flex-wrap:wrap;gap:4px;">',
-    '      <button type="button" class="rsvp-wpm-btn active" data-wpm="500">500 PPM</button>',
-    '      <button type="button" class="rsvp-wpm-btn" data-wpm="550">550 PPM</button>',
-    '      <button type="button" class="rsvp-wpm-btn" data-wpm="600">600 PPM</button>',
-    '      <button type="button" class="rsvp-wpm-btn" data-wpm="650">650 PPM</button>',
-    '      <button type="button" class="rsvp-wpm-btn" data-wpm="700">700 PPM</button>',
-    '      <button type="button" class="rsvp-wpm-btn" data-wpm="725">725 PPM</button>',
-    '      <button type="button" class="rsvp-wpm-btn" data-wpm="750">750 PPM</button>',
-    '      <button type="button" class="rsvp-wpm-btn" data-wpm="800">800 PPM</button>',
+    '    <div id="rsvp-cfg-panel" style="display:none;width:100%;margin-top:8px;padding:12px 14px;border-radius:10px;background:#f8fafc;border:1.5px solid #cbd5e1;box-sizing:border-box;">',
+    '      <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;">',
+    '        <div style="display:flex;flex-direction:column;gap:6px;flex:1;min-width:240px;">',
+    '          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">',
+    '            <span style="font-size:12px;font-weight:800;color:#143f85;text-transform:uppercase;letter-spacing:0.4px;">Velocidad de lectura</span>',
+    '            <div style="display:inline-flex;align-items:center;gap:5px;">',
+    '              <button type="button" class="rsvp-ctl-btn" id="rsvp-wpm-dec" style="padding:3px 9px;font-size:12px;">-25</button>',
+    '              <span id="rsvp-wpm-readout" style="font-size:12.5px;font-weight:800;color:#0f172a;min-width:66px;text-align:center;">500 PPM</span>',
+    '              <button type="button" class="rsvp-ctl-btn" id="rsvp-wpm-inc" style="padding:3px 9px;font-size:12px;">+25</button>',
+    '            </div>',
+    '          </div>',
+    '          <div class="rsvp-wpm-group" id="rsvp-wpm-group" style="display:flex;flex-wrap:wrap;gap:5px;">',
+    '            <button type="button" class="rsvp-wpm-btn" data-wpm="250">250</button>',
+    '            <button type="button" class="rsvp-wpm-btn" data-wpm="350">350</button>',
+    '            <button type="button" class="rsvp-wpm-btn" data-wpm="450">450</button>',
+    '            <button type="button" class="rsvp-wpm-btn active" data-wpm="500">500</button>',
+    '            <button type="button" class="rsvp-wpm-btn" data-wpm="600">600</button>',
+    '            <button type="button" class="rsvp-wpm-btn" data-wpm="700">700</button>',
+    '            <button type="button" class="rsvp-wpm-btn" data-wpm="800">800</button>',
+    '          </div>',
+    '        </div>',
+    '        <div style="display:flex;flex-direction:column;gap:6px;min-width:190px;">',
+    '          <span style="font-size:12px;font-weight:800;color:#143f85;text-transform:uppercase;letter-spacing:0.4px;">Tamaño de letra</span>',
+    '          <div style="display:flex;align-items:center;gap:6px;">',
+    '            <button type="button" class="rsvp-ctl-btn" id="rsvp-font-dec" title="Achicar letra" style="padding:5px 12px;font-weight:800;">A−</button>',
+    '            <span id="rsvp-font-readout" style="font-size:12.5px;font-weight:800;color:#0f172a;min-width:54px;text-align:center;">46 px</span>',
+    '            <button type="button" class="rsvp-ctl-btn" id="rsvp-font-inc" title="Agrandar letra" style="padding:5px 12px;font-weight:800;">A+</button>',
+    '            <button type="button" class="rsvp-ctl-btn" id="rsvp-font-reset" title="Restaurar tamaño" style="padding:5px 9px;font-size:11.5px;">↺</button>',
+    '          </div>',
+    '        </div>',
+    '      </div>',
     '    </div>',
     '  </div>',
     '  <div class="rsvp-meta"><span id="rsvp-counter">0 / 0 palabras</span><span>Espacio: Pausa · ←: Retroceder · Esc: Salir</span></div>',
@@ -25209,18 +25232,40 @@ function closeBubble() {
     }, Math.round(baseMs * factor));
   }
 
+  var rsvpFontSize = parseInt(localStorage.getItem('biblia_rsvp_font_px') || '46', 10) || 46;
+  var savedWpm = parseInt(localStorage.getItem('biblia_rsvp_wpm') || '500', 10);
+  if (savedWpm >= 150 && savedWpm <= 1200) rsvpWpm = savedWpm;
+
+  function applyRsvpSettingsUi() {
+    if (elWord) elWord.style.setProperty('font-size', rsvpFontSize + 'px', 'important');
+    var fReadout = document.getElementById('rsvp-font-readout');
+    if (fReadout) fReadout.textContent = rsvpFontSize + ' px';
+    var wReadout = document.getElementById('rsvp-wpm-readout');
+    if (wReadout) wReadout.textContent = rsvpWpm + ' PPM';
+    var allW = document.querySelectorAll('#rsvp-wpm-group .rsvp-wpm-btn');
+    for (var i = 0; i < allW.length; i++) {
+      var v = parseInt(allW[i].getAttribute('data-wpm'), 10);
+      allW[i].classList.toggle('active', v === rsvpWpm);
+    }
+    try {
+      localStorage.setItem('biblia_rsvp_font_px', String(rsvpFontSize));
+      localStorage.setItem('biblia_rsvp_wpm', String(rsvpWpm));
+    } catch (e) {}
+  }
+
   window.openRsvpReader = openRsvpReader;
   function openRsvpReader(title, rawText) {
     var words = (rawText || '').split(/\s+/).filter(Boolean);
     if (!words.length) return;
+    stopTimer();
     rsvpWords = words;
     rsvpIdx = 0;
-    rsvpPlaying = true;
+    rsvpPlaying = false;
     elTitle.textContent = title || 'Lectura rápida RSVP';
-    btnPlay.textContent = 'Pausar';
+    btnPlay.textContent = '▶ Play';
+    applyRsvpSettingsUi();
     overlay.classList.add('is-open');
     updateRsvpFrame();
-    scheduleNext();
   }
 
   function closeRsvpReader() {
@@ -25231,9 +25276,60 @@ function closeBubble() {
 
   btnPlay.addEventListener('click', function() {
     if (!rsvpWords.length) return;
-    if (rsvpPlaying) { rsvpPlaying = false; stopTimer(); btnPlay.textContent = 'Reanudar'; }
-    else { if (rsvpIdx >= rsvpWords.length - 1) rsvpIdx = 0; rsvpPlaying = true; btnPlay.textContent = 'Pausar'; updateRsvpFrame(); scheduleNext(); }
+    if (rsvpPlaying) { rsvpPlaying = false; stopTimer(); btnPlay.textContent = '▶ Reanudar'; }
+    else { if (rsvpIdx >= rsvpWords.length - 1) rsvpIdx = 0; rsvpPlaying = true; btnPlay.textContent = '⏸ Pausar'; updateRsvpFrame(); scheduleNext(); }
   });
+
+  var cfgToggleBtn = document.getElementById('rsvp-cfg-toggle-btn');
+  var cfgPanel = document.getElementById('rsvp-cfg-panel');
+  if (cfgToggleBtn && cfgPanel) {
+    cfgToggleBtn.addEventListener('click', function() {
+      var willOpen = (cfgPanel.style.display === 'none');
+      cfgPanel.style.display = willOpen ? 'block' : 'none';
+      cfgToggleBtn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+    });
+  }
+
+  var btnWpmDec = document.getElementById('rsvp-wpm-dec');
+  var btnWpmInc = document.getElementById('rsvp-wpm-inc');
+  if (btnWpmDec) {
+    btnWpmDec.addEventListener('click', function() {
+      rsvpWpm = Math.max(150, rsvpWpm - 25);
+      applyRsvpSettingsUi();
+      updateRsvpFrame();
+      if (rsvpPlaying) scheduleNext();
+    });
+  }
+  if (btnWpmInc) {
+    btnWpmInc.addEventListener('click', function() {
+      rsvpWpm = Math.min(1200, rsvpWpm + 25);
+      applyRsvpSettingsUi();
+      updateRsvpFrame();
+      if (rsvpPlaying) scheduleNext();
+    });
+  }
+
+  var btnFontDec = document.getElementById('rsvp-font-dec');
+  var btnFontInc = document.getElementById('rsvp-font-inc');
+  var btnFontReset = document.getElementById('rsvp-font-reset');
+  if (btnFontDec) {
+    btnFontDec.addEventListener('click', function() {
+      rsvpFontSize = Math.max(22, rsvpFontSize - 4);
+      applyRsvpSettingsUi();
+    });
+  }
+  if (btnFontInc) {
+    btnFontInc.addEventListener('click', function() {
+      rsvpFontSize = Math.min(96, rsvpFontSize + 4);
+      applyRsvpSettingsUi();
+    });
+  }
+  if (btnFontReset) {
+    btnFontReset.addEventListener('click', function() {
+      rsvpFontSize = 46;
+      applyRsvpSettingsUi();
+    });
+  }
 
   document.getElementById('rsvp-back-btn').addEventListener('click', function() {
     if (!rsvpWords.length) return;
@@ -25256,8 +25352,7 @@ function closeBubble() {
     var b = ev.target.closest ? ev.target.closest('[data-wpm]') : null;
     if (!b) return;
     rsvpWpm = parseInt(b.getAttribute('data-wpm'), 10) || 500;
-    var all = document.querySelectorAll('#rsvp-wpm-group .rsvp-wpm-btn');
-    for (var i = 0; i < all.length; i++) all[i].classList.toggle('active', all[i] === b);
+    applyRsvpSettingsUi();
     updateRsvpFrame();
     if (rsvpPlaying) scheduleNext();
   });
