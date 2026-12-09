@@ -22426,7 +22426,9 @@ function syncBackButton() {
       window.__HIDE_BIBLE_FOR_CENTRAL__ = true;
       navStack = [];
       overlayBubbleStack = [];
+      window.__FORCE_ALLOW_BUBBLE_CLOSE__ = true;
       closeBubble();
+      window.__FORCE_ALLOW_BUBBLE_CLOSE__ = false;
       window.__HIDE_BIBLE_FOR_CENTRAL__ = prevFlag;
     },
     stepBackOrClose: function() {
@@ -22435,7 +22437,9 @@ function syncBackButton() {
         return 'nav';
       }
       var hadOverlay = overlayBubbleStack.length > 0;
+      window.__FORCE_ALLOW_BUBBLE_CLOSE__ = true;
       closeBubble();
+      window.__FORCE_ALLOW_BUBBLE_CLOSE__ = false;
       return hadOverlay ? 'overlay-restored' : 'closed';
     }
   };
@@ -25722,12 +25726,13 @@ function closeBubble() {
     var origRemove = bub.classList.remove.bind(bub.classList);
     bub.classList.remove = function() {
       var args = Array.prototype.slice.call(arguments);
-      if (args.indexOf("open") !== -1 && bub.classList.contains("vb-docked") && !allowClose) {
+      if (args.indexOf("open") !== -1 && bub.classList.contains("vb-docked") && !allowClose && !window.__FORCE_ALLOW_BUBBLE_CLOSE__) {
         args = args.filter(function(c) { return c !== "open"; });
         if (!args.length) return;
       }
       if (args.indexOf("open") !== -1) {
         allowClose = false;
+        window.__FORCE_ALLOW_BUBBLE_CLOSE__ = false;
       }
       return origRemove.apply(null, args);
     };
