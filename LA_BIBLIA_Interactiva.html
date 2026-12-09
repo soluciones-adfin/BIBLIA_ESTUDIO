@@ -36768,6 +36768,78 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
   }
 })();
 </script>
+<script id="cronologia-bubble-back-guard">
+(function() {
+  // Guarda aislada EXCLUSIVAMENTE para Cronología (#crono-tbody).
+  // No modifica ni interfiere con ningún libro de Zona de Estudio.
+  function closePerspBubbleOverCrono() {
+    var bbl = document.getElementById('verse-bubble');
+    if (!bbl || !bbl.classList.contains('open')) return false;
+
+    window.__HIDE_BIBLE_FOR_CENTRAL__ = true;
+
+    var br = window.__CASCADE_BUBBLE_BRIDGE__;
+    if (br && typeof br.clearExternalStacks === 'function') {
+      br.clearExternalStacks();
+    }
+
+    var closeBtn = document.getElementById('vb-close');
+    if (closeBtn) {
+      try { closeBtn.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true, cancelable: true })); } catch (e) {}
+      closeBtn.click();
+    }
+
+    // Asegurar que el panel de Índice quede visible y Cronología siga intacta en el centro
+    var bc = document.getElementById('book-content');
+    var readerSec = document.getElementById('zona-estudio-reader');
+    if (bc) bc.classList.add('is-study-zone-mode');
+    if (readerSec) readerSec.style.display = 'block';
+
+    if (typeof window.__setSidebarOpen === 'function') {
+      try { window.__setSidebarOpen(true); } catch (e) {}
+    } else {
+      document.body.classList.remove('sidebar-closed');
+    }
+
+    if (window.__CASCADE__ && typeof window.__CASCADE__.refreshUi === 'function') {
+      setTimeout(window.__CASCADE__.refreshUi, 60);
+    }
+    return true;
+  }
+
+  window.addEventListener('click', function(ev) {
+    // Actuar ÚNICAMENTE cuando Cronología está activa en el panel central
+    var cronoTable = document.getElementById('crono-tbody');
+    var bc = document.getElementById('book-content');
+    if (!cronoTable || !bc || !bc.classList.contains('is-study-zone-mode')) return;
+
+    var bbl = document.getElementById('verse-bubble');
+    if (!bbl || !bbl.classList.contains('open')) return;
+
+    var t = ev.target;
+    if (!t || !t.closest) return;
+
+    var vbBack = t.closest('#vb-back');
+    var fabBack = t.closest('#cascade-fab-back');
+    if (!vbBack && !fabBack) return;
+
+    var br = window.__CASCADE_BUBBLE_BRIDGE__;
+    var navDepth = (br && typeof br.getNavDepth === 'function') ? br.getNavDepth() : 0;
+
+    // Si hay historial interno dentro de la burbuja (ej. Adán -> Gén. 2:7), dejar retroceso normal
+    if (navDepth > 0) return;
+
+    // Si se pulsó "← Volver a Índice" (proxy) o el botón flotante en la base de Perspicacia sobre Cronología:
+    // cerrar SOLO la burbuja, mostrar Índice y dejar Cronología intacta en el centro.
+    if (fabBack || (vbBack && vbBack.getAttribute('data-cascade-back-proxy') === '1')) {
+      ev.preventDefault();
+      ev.stopImmediatePropagation();
+      if (vbBack) vbBack.removeAttribute('data-cascade-back-proxy');
+      closePerspBubbleOverCrono();
+    }
+  }, true);
+})();
+</script>
 </body>
 
 </html>
