@@ -2665,7 +2665,7 @@ window.__b64ToBytesFast = async function(b64) {
 .p365-tbl-checkbox { width: 26px; height: 26px; border-radius: 7px; border: 2px solid #94a3b8; background: #fff; color: #fff; font-weight: 900; font-size: 14px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
 .p365-tbl-checkbox.is-done { background: #16a34a; border-color: #15803d; }
 
-/* Bloques dentro de Texto del Día con botón "Marcar leído" SIEMPRE alineado a la derecha */
+/* Bloques dentro de Texto del Día con botón "Leído" SIEMPRE alineado a la derecha */
 .dt-plan365-box {
   margin-top: 10px;
   padding-top: 10px;
@@ -28547,7 +28547,7 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
                 '<button type="button" class="dt-plan365-open-btn" data-ez2026-ymd="' + ymd + '">' + esc(lblE) + '</button>' +
               '</div>' +
               '<button type="button" class="dt-plan365-check-btn' + (ezDone ? ' is-done' : '') + '" data-dt-p365-check="' + ezKey + '">' +
-                (ezDone ? '✓ Leído' : '☐ Marcar leído') +
+                (ezDone ? '✓ Leído' : '☐ Leído') +
               '</button>' +
             '</div>';
         }
@@ -28564,7 +28564,7 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
             '<div class="dt-plan365-row is-study">' +
               '<div class="dt-plan365-left">' + espBtns + '</div>' +
               '<button type="button" class="dt-plan365-check-btn' + (espDone ? ' is-done' : '') + '" data-dt-p365-check="' + espKey + '">' +
-                (espDone ? '✓ Leído' : '☐ Marcar leído') +
+                (espDone ? '✓ Leído' : '☐ Leído') +
               '</button>' +
             '</div>';
         }
@@ -28592,7 +28592,7 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
         '<div class="dt-plan365-row">' +
           '<div class="dt-plan365-left">' + bibleBtnsHtml + '</div>' +
           '<button type="button" class="dt-plan365-check-btn' + (bDone ? ' is-done' : '') + '" data-dt-p365-check="' + bKey + '">' +
-            (bDone ? '✓ Leído' : '☐ Marcar leído') +
+            (bDone ? '✓ Leído' : '☐ Leído') +
           '</button>' +
         '</div>';
 
@@ -28613,7 +28613,7 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
         '<div class="dt-plan365-row is-study">' +
           '<div class="dt-plan365-left">' + studyLeftHtml + '</div>' +
           '<button type="button" class="dt-plan365-check-btn' + (sDone ? ' is-done' : '') + '" data-dt-p365-check="' + sKey + '">' +
-            (sDone ? '✓ Leído' : '☐ Marcar leído') +
+            (sDone ? '✓ Leído' : '☐ Leído') +
           '</button>' +
         '</div>';
 
@@ -28626,7 +28626,7 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
         '<div class="dt-plan365-row is-sz">' +
           '<div class="dt-plan365-left">' + szBtnsDt + '</div>' +
           '<button type="button" class="dt-plan365-check-btn' + (zDone ? ' is-done' : '') + '" data-dt-p365-check="' + zKey + '">' +
-            (zDone ? '✓ Leído' : '☐ Marcar leído') +
+            (zDone ? '✓ Leído' : '☐ Leído') +
           '</button>' +
         '</div>';
 
@@ -28759,7 +28759,7 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
       return;
     }
 
-    // Marcar leído desde Texto del Día (sincronizado con Plan de Lectura Anual)
+    // Leído desde Texto del Día (sincronizado con Plan de Lectura Anual)
     var dtCheckBtn = t.closest('[data-dt-p365-check]');
     if (dtCheckBtn) {
       ev.preventDefault();
@@ -28771,7 +28771,7 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
       else delete progDt[keyDt];
       saveProgress(progDt);
       dtCheckBtn.classList.toggle('is-done', nowDone);
-      dtCheckBtn.textContent = nowDone ? '✓ Leído' : '☐ Marcar leído';
+      dtCheckBtn.textContent = nowDone ? '✓ Leído' : '☐ Leído';
       return;
     }
 
