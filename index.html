@@ -32399,7 +32399,11 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
     // Si la burbuja está en el tope y hay una capa real debajo en timeline, devolver esa capa exacta
     if (timeline.length >= 2) {
       var prev = timeline[timeline.length - 2];
-      if (prev.type === 'central-sz') return getCurrentStudyZoneTitle();
+      if (prev.type === 'central-sz') {
+        if (chainOrigin === 'INDICE') return 'Índice';
+        if (chainOrigin === 'INICIO') return 'Inicio';
+        return getCurrentStudyZoneTitle();
+      }
       if (prev.type === 'central-swi') return 'Índice Strong';
       if (prev.type === 'modal') return MODAL_LABELS[prev.id] || 'pantalla anterior';
       if (prev.type === 'bubble') return 'pantalla anterior';
@@ -32496,6 +32500,9 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
     });
     pushHistoryTick();
     updateFloatingBar();
+    if (isBubble) {
+      setTimeout(syncBubbleBackButtonWithCascade, 40);
+    }
   }
 
   window.__CASCADE_START_FROM_INDEX_BUBBLE__ = function() {
@@ -36557,9 +36564,6 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
     ev.stopPropagation();
     if (typeof window.__CASCADE_START_FROM_INDEX_CENTRAL__ === 'function') {
       window.__CASCADE_START_FROM_INDEX_CENTRAL__('central-sz');
-    }
-    if (typeof window.__setSidebarOpen === 'function') {
-      window.__setSidebarOpen(false);
     }
     openCronologiaView();
     if (window.__CASCADE__ && typeof window.__CASCADE__.refreshUi === 'function') {
