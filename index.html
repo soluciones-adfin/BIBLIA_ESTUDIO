@@ -22426,9 +22426,7 @@ function syncBackButton() {
       window.__HIDE_BIBLE_FOR_CENTRAL__ = true;
       navStack = [];
       overlayBubbleStack = [];
-      window.__FORCE_ALLOW_BUBBLE_CLOSE__ = true;
       closeBubble();
-      window.__FORCE_ALLOW_BUBBLE_CLOSE__ = false;
       window.__HIDE_BIBLE_FOR_CENTRAL__ = prevFlag;
     },
     stepBackOrClose: function() {
@@ -22437,9 +22435,7 @@ function syncBackButton() {
         return 'nav';
       }
       var hadOverlay = overlayBubbleStack.length > 0;
-      window.__FORCE_ALLOW_BUBBLE_CLOSE__ = true;
       closeBubble();
-      window.__FORCE_ALLOW_BUBBLE_CLOSE__ = false;
       return hadOverlay ? 'overlay-restored' : 'closed';
     }
   };
@@ -25726,13 +25722,12 @@ function closeBubble() {
     var origRemove = bub.classList.remove.bind(bub.classList);
     bub.classList.remove = function() {
       var args = Array.prototype.slice.call(arguments);
-      if (args.indexOf("open") !== -1 && bub.classList.contains("vb-docked") && !allowClose && !window.__FORCE_ALLOW_BUBBLE_CLOSE__) {
+      if (args.indexOf("open") !== -1 && bub.classList.contains("vb-docked") && !allowClose) {
         args = args.filter(function(c) { return c !== "open"; });
         if (!args.length) return;
       }
       if (args.indexOf("open") !== -1) {
         allowClose = false;
-        window.__FORCE_ALLOW_BUBBLE_CLOSE__ = false;
       }
       return origRemove.apply(null, args);
     };
@@ -26198,12 +26193,7 @@ H4sIAGkyF2sC/8y9XY8cV5Il+FccAhYgG8EsRn4n9SCkkqlS1vCrSUqtWg0fPCM8I53l4R7lHp7F4GCB
 
     if (e.target && e.target.closest && e.target.closest('#sz-exit-reader-btn')) {
       e.preventDefault(); e.stopPropagation();
-      if (window.__CASCADE__ && typeof window.__CASCADE__.stepBack === 'function' &&
-          (window.__CASCADE__.getStack().length > 0 || window.__CASCADE__.getOrigin())) {
-        window.__CASCADE__.stepBack();
-      } else {
-        closeStudySheet();
-      }
+      closeStudySheet();
       return;
     }
 
@@ -32456,9 +32446,6 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
         var lbl = getPreviousLayerLabel();
         if (lbl) {
           vbBack.style.setProperty('display', 'inline-flex', 'important');
-          vbBack.style.setProperty('visibility', 'visible', 'important');
-          vbBack.style.setProperty('opacity', '1', 'important');
-          vbBack.style.setProperty('pointer-events', 'auto', 'important');
           vbBack.disabled = false;
           vbBack.setAttribute('data-cascade-back-proxy', '1');
           vbBack.innerHTML = '← Volver a ' + lbl;
@@ -32505,9 +32492,6 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
     });
     pushHistoryTick();
     updateFloatingBar();
-    if (isBubble) {
-      setTimeout(syncBubbleBackButtonWithCascade, 40);
-    }
   }
 
   window.__CASCADE_START_FROM_INDEX_BUBBLE__ = function() {
@@ -32525,8 +32509,7 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
     setTimeout(updateFloatingBar, 45);
   };
 
-  window.__CASCADE_START_FROM_INDEX_CENTRAL__ = function(centralType) {
-    var cType = centralType || 'central-sz';
+  window.__CASCADE_START_CRONO_FROM_INDEX__ = function() {
     window.__HIDE_BIBLE_FOR_CENTRAL__ = true;
     var br = window.__CASCADE_BUBBLE_BRIDGE__;
     if (br && br.isOpen()) {
@@ -32536,11 +32519,11 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
       br.clearExternalStacks();
     }
     timeline = [{
-      type: cType,
-      id: cType,
+      type: 'central-sz',
+      id: 'central-sz',
       prevScrollY: window.scrollY || window.pageYOffset || 0
     }];
-    prevOpenMap[cType] = true;
+    prevOpenMap['central-sz'] = true;
     chainOrigin = 'INDICE';
     originScrollY = window.scrollY || window.pageYOffset || 0;
     pushHistoryTick();
@@ -32647,7 +32630,15 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
             var prevHide = window.__HIDE_BIBLE_FOR_CENTRAL__;
             if (suppressBibleReopen) window.__HIDE_BIBLE_FOR_CENTRAL__ = true;
 
-            var res = bridge.stepBackOrClose();
+            var res;
+            if (bridge.getNavDepth() === 0 && bridge.getOverlayDepth() === 0 && hasNonBibleBelow) {
+              var nativeClose = document.getElementById('vb-close');
+              if (nativeClose) nativeClose.click();
+              else bridge.stepBackOrClose();
+              res = 'closed';
+            } else {
+              res = bridge.stepBackOrClose();
+            }
             if (res !== 'nav') {
               timeline.pop();
             }
@@ -36493,7 +36484,6 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
     var readerSec = document.getElementById('zona-estudio-reader');
     if (!sheetBody || !bookContent) return;
 
-    window.__SZ_RETURN_STATE__ = null;
     bookContent.classList.add('is-study-zone-mode');
     if (readerSec) readerSec.style.display = 'block';
 
@@ -36567,8 +36557,8 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
     if (!btn) return;
     ev.preventDefault();
     ev.stopPropagation();
-    if (typeof window.__CASCADE_START_FROM_INDEX_CENTRAL__ === 'function') {
-      window.__CASCADE_START_FROM_INDEX_CENTRAL__('central-sz');
+    if (typeof window.__CASCADE_START_CRONO_FROM_INDEX__ === 'function') {
+      window.__CASCADE_START_CRONO_FROM_INDEX__();
     }
     openCronologiaView();
     if (window.__CASCADE__ && typeof window.__CASCADE__.refreshUi === 'function') {
