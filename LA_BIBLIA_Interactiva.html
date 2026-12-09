@@ -3617,6 +3617,11 @@ body.dark-mode #sz-books-drawer .sz-theme-active,
   color: #f0f9ff !important;
 }
 </style>
+<style id="sz-hide-central-back-btn">
+#zona-estudio-sheet-body:not(:has(#crono-tbody)) #sz-exit-reader-btn {
+  display: none !important;
+}
+</style>
 </head>
 <body>
 
@@ -28314,8 +28319,8 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
 
     if (returnOrigin === 'plan365' || returnOrigin === 'dailytext') {
       window.__SZ_RETURN_STATE__ = { origin: returnOrigin, scrollTop: savedScroll };
-      // Mantener la burbuja viva en la pila de cascada (suspendida visualmente mientras se lee Zona de Estudio)
-      if (bubble && bubble.classList.contains('open')) {
+      // Mantener la burbuja visible en escritorio sin bloquear su botón de cierre hacia Índice
+      if (bubble && bubble.classList.contains('open') && window.innerWidth <= 1080) {
         bubble.classList.add('swi-suspended');
       }
     } else {
@@ -32443,12 +32448,14 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
       var hasLowerLayer = (timeline.length >= 2 && timeline[timeline.length - 1].type === 'bubble');
       var cameFromIndexOrInicio = (chainOrigin === 'INDICE' || chainOrigin === 'INICIO');
       if (hasLowerLayer || cameFromIndexOrInicio) {
-        var lbl = getPreviousLayerLabel();
+        var lbl = hasLowerLayer
+          ? getPreviousLayerLabel()
+          : (chainOrigin === 'INDICE' ? 'Índice' : (chainOrigin === 'INICIO' ? 'Inicio' : getPreviousLayerLabel()));
         if (lbl) {
           vbBack.style.setProperty('display', 'inline-flex', 'important');
           vbBack.disabled = false;
           vbBack.setAttribute('data-cascade-back-proxy', '1');
-          vbBack.innerHTML = '← Volver a ' + lbl;
+          vbBack.innerHTML = (lbl === 'Índice') ? '← Volver al Índice' : ('← Volver a ' + lbl);
         }
       }
     } else if (vbBack.getAttribute('data-cascade-back-proxy') === '1') {
@@ -32809,6 +32816,24 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
       ev.preventDefault();
       ev.stopImmediatePropagation();
       vbBack.removeAttribute('data-cascade-back-proxy');
+      // Si la burbuja (p. ej. Texto del Día) vino desde Índice, cerrarla limpiamente y mostrar Índice
+      var topIsBubble = (timeline.length > 0 && timeline[timeline.length - 1].type === 'bubble');
+      if (chainOrigin === 'INDICE' && !topIsBubble) {
+        var bbl = document.getElementById('verse-bubble');
+        if (bbl) bbl.classList.remove('swi-suspended');
+        window.__HIDE_BIBLE_FOR_CENTRAL__ = true;
+        var br = window.__CASCADE_BUBBLE_BRIDGE__;
+        if (br && typeof br.clearExternalStacks === 'function') br.clearExternalStacks();
+        var closeBtn = document.getElementById('vb-close');
+        if (closeBtn) {
+          try { closeBtn.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true, cancelable: true })); } catch (e) {}
+          closeBtn.click();
+        }
+        timeline = timeline.filter(function(item) { return item.type !== 'bubble'; });
+        openSidebarIndex();
+        setTimeout(updateFloatingBar, 55);
+        return;
+      }
       stepBackCascade();
     } else {
       setTimeout(updateFloatingBar, 60);
