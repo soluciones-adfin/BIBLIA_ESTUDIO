@@ -37490,13 +37490,13 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
   }
 
   function loadCrucesDb() {
-    if (window.__CRUCES_DB__ && window.__CRUCES_DB__.meta && window.__CRUCES_DB__.meta.version === 4) {
+    if (window.__CRUCES_DB__ && window.__CRUCES_DB__.meta && window.__CRUCES_DB__.meta.version === 5) {
       return Promise.resolve(window.__CRUCES_DB__);
     }
     if (dbPromise) return dbPromise;
     dbPromise = new Promise(function(resolve, reject) {
       var sc = document.createElement('script');
-      sc.src = 'referencias_cruzadas_db.js?v=4';
+      sc.src = 'referencias_cruzadas_db.js?v=5';
       sc.async = true;
       sc.onload = function() {
         if (window.__CRUCES_DB__) resolve(window.__CRUCES_DB__);
