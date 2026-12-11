@@ -37375,6 +37375,55 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
     color: #64748b;
     font-size: 12.5px;
   }
+  /* Tarjeta comparativa de Texto de Origen arriba de la referencia seleccionada */
+  .cruce-origin-wrap {
+    margin: 0 0 12px 0;
+  }
+  .cruce-origin-card {
+    background: #eff6ff;
+    border: 1px solid #93c5fd;
+    border-left: 4px solid #0f4c81;
+    border-radius: 9px;
+    padding: 9px 11px;
+    color: #0f172a;
+    box-shadow: 0 1px 4px rgba(15, 76, 129, 0.08);
+  }
+  .cruce-origin-hdr {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin-bottom: 5px;
+  }
+  .cruce-origin-title {
+    font-size: 12.5px;
+    font-weight: 800;
+    color: #0f4c81;
+  }
+  .cruce-origin-tag {
+    font-size: 10.5px;
+    font-weight: 700;
+    color: #0369a1;
+    background: #dbeafe;
+    padding: 1px 7px;
+    border-radius: 999px;
+  }
+  .cruce-origin-txt {
+    font-size: 13.5px;
+    line-height: 1.48;
+    color: #0f172a;
+  }
+  .cruce-target-divider {
+    margin: 10px 0 4px 0;
+    padding-bottom: 4px;
+    border-bottom: 1px solid #cbd5e1;
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #0f4c81;
+  }
 </style>
 
 <script id="cruce-refs-module">
@@ -37382,6 +37431,14 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
   var dbPromise = null;
   var panelState = Object.create(null);
   var INITIAL_LIMIT = 15;
+
+  // Memoria por profundidad de navegación para:
+  // 1) Mantener abierto el panel de Cruce al volver
+  // 2) Mostrar el texto de origen encima de la referencia seleccionada
+  var returnRestoreByDepth = Object.create(null);
+  var originBannerByDepth = Object.create(null);
+  var lastSeenDepth = 0;
+  var isApplyingHook = false;
 
   var TYPE_LABELS = {
     1: '★ Paralelo directo',
@@ -37406,6 +37463,30 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
 
   function normJs(s) {
     return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  }
+
+  function getNavDepth() {
+    var br = window.__CASCADE_BUBBLE_BRIDGE__;
+    if (br && typeof br.getNavDepth === 'function') {
+      return br.getNavDepth();
+    }
+    return 0;
+  }
+
+  function pruneDeeperThan(maxDepth) {
+    var k;
+    for (k in originBannerByDepth) {
+      if (parseInt(k, 10) > maxDepth) delete originBannerByDepth[k];
+    }
+    for (k in returnRestoreByDepth) {
+      if (parseInt(k, 10) > maxDepth) delete returnRestoreByDepth[k];
+    }
+  }
+
+  function clearAllCruceNavMemory() {
+    originBannerByDepth = Object.create(null);
+    returnRestoreByDepth = Object.create(null);
+    lastSeenDepth = 0;
   }
 
   function loadCrucesDb() {
@@ -37436,15 +37517,23 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
     return { b: b, c: Math.floor(rem / 1000), v: rem % 1000 };
   }
 
-  // Extrae la proposición núcleo específica DE ESTE VERSÍCULO (nunca genérica del capítulo)
+  function getVerseByVk(vk) {
+    var p = String(vk || '').split(':');
+    var b = parseInt(p[0], 10) || 1;
+    var c = parseInt(p[1], 10) || 1;
+    var v = parseInt(p[2], 10) || 1;
+    if (typeof window.__CRUCE_GET_VERSE__ === 'function') {
+      return window.__CRUCE_GET_VERSE__(b, c, v);
+    }
+    return { b: b, c: c, v: v, ref: vk, text: '' };
+  }
+
   function buildVerseIdeaSummary(srcText) {
     var clean = String(srcText || '').replace(/\s+/g, ' ').trim();
     if (!clean) return '';
-    // Si tiene cita directa entre comillas (“...”), priorizar el núcleo de la declaración si es sustancial
     var qm = clean.match(/[“"]([^”"]{22,140})[”"]/);
     var base = clean;
     if (qm && clean.length > 135) {
-      // Conservar sujeto introductorio breve si existe (ej. "Jehová le dijo a Noé: «...»")
       var intro = clean.slice(0, qm.index).replace(LEAD_STRIP_RE, '').trim();
       if (intro.length > 0 && intro.length <= 42) {
         base = intro + ' ' + qm[0];
@@ -37462,7 +37551,6 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
     return (lastSp > 80 ? cut.slice(0, lastSp) : cut).replace(/[,;:\s]+$/, '') + '…';
   }
 
-  // Extrae la línea exacta del versículo relacionado que conecta con el versículo central
   function extractRelevantLine(targetText, srcText) {
     var clean = String(targetText || '').replace(/\s+/g, ' ').trim();
     if (!clean || clean.length <= 95) return clean;
@@ -37515,16 +37603,13 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
     }
     var st = panelState[vk] || (panelState[vk] = { filter: 'all', expanded: false });
     var rawRefs = db.V[vk];
-    var partsVk = vk.split(':');
-    var srcB = parseInt(partsVk[0], 10) || 1, srcC = parseInt(partsVk[1], 10) || 1, srcV = parseInt(partsVk[2], 10) || 1;
-    var srcInfo = (typeof window.__CRUCE_GET_VERSE__ === 'function') ? window.__CRUCE_GET_VERSE__(srcB, srcC, srcV) : { ref: vk, text: '' };
+    var srcInfo = getVerseByVk(vk);
 
     if (!rawRefs || !rawRefs.length) {
       slotEl.innerHTML = '<div class="cruce-panel"><div class="cruce-hdr"><span class="cruce-hdr-title">🔗 Referencias cruzadas · ' + esc(srcInfo.ref) + '</span></div><div class="cruce-empty">No se encontraron referencias cruzadas para este versículo.</div></div>';
       return;
     }
 
-    // Garantizar orden canónico de la Biblia de Estudio (Génesis 1 -> Apocalipsis 66)
     var refs = rawRefs.slice().sort(function(a, b) { return a[0] - b[0]; });
 
     var directCount = 0, relCount = 0, otCount = 0, ntCount = 0;
@@ -37592,9 +37677,165 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
       '</div>';
   }
 
+  function syncBubbleViewWithCruceState() {
+    if (isApplyingHook) return;
+    var vbBody = document.getElementById('vb-body');
+    var bbl = document.getElementById('verse-bubble');
+    if (!vbBody || !bbl || !bbl.classList.contains('open')) return;
+
+    var curDepth = getNavDepth();
+    if (curDepth < lastSeenDepth) {
+      pruneDeeperThan(curDepth);
+    }
+    lastSeenDepth = curDepth;
+
+    var isVerseView = !bbl.classList.contains('mode-persp') &&
+                      !bbl.classList.contains('mode-strong') &&
+                      !bbl.classList.contains('mode-duff') &&
+                      !bbl.classList.contains('mode-gmaster') &&
+                      !!vbBody.querySelector('button[data-v-cruce]');
+
+    if (!isVerseView) return;
+
+    isApplyingHook = true;
+    try {
+      // 1) Inyectar tarjeta de Texto de Origen arriba de la referencia seleccionada
+      var bannerRec = originBannerByDepth[curDepth];
+      if (bannerRec && bannerRec.originVk && !vbBody.querySelector('.cruce-origin-wrap')) {
+        var origInfo = getVerseByVk(bannerRec.originVk);
+        if (origInfo && origInfo.text) {
+          var wrap = document.createElement('div');
+          wrap.className = 'cruce-origin-wrap';
+          wrap.innerHTML =
+            '<div class="cruce-origin-card">' +
+              '<div class="cruce-origin-hdr">' +
+                '<span class="cruce-origin-title">📌 Texto de origen · ' + esc(origInfo.ref) + '</span>' +
+                '<span class="cruce-origin-tag">Consulta Cruce</span>' +
+              '</div>' +
+              '<div class="cruce-origin-txt">' + esc(origInfo.text) + '</div>' +
+            '</div>' +
+            '<div class="cruce-target-divider">' + (bannerRec.isChap ? '🔗 Capítulo de referencia seleccionado' : '🔗 Referencia seleccionada') + '</div>';
+          vbBody.insertBefore(wrap, vbBody.firstChild);
+        }
+      }
+
+      // 2) Restaurar lista(s) de Cruce que estaban abiertas antes de entrar a una referencia
+      var restoreRec = returnRestoreByDepth[curDepth];
+      if (restoreRec && restoreRec.openVks && restoreRec.openVks.length) {
+        var toOpen = [];
+        for (var i = 0; i < restoreRec.openVks.length; i++) {
+          var rvk = restoreRec.openVks[i];
+          var rBtn = vbBody.querySelector('button[data-v-cruce="' + rvk + '"]');
+          var rSlot = vbBody.querySelector('[data-v-cruce-slot="' + rvk + '"]');
+          if (rBtn && rSlot && !rBtn.classList.contains('open')) {
+            toOpen.push({ vk: rvk, btn: rBtn, slot: rSlot });
+          }
+        }
+        if (toOpen.length) {
+          var savedScroll = restoreRec.scrollTop || 0;
+          for (var j = 0; j < toOpen.length; j++) {
+            toOpen[j].btn.classList.add('open');
+          }
+          loadCrucesDb().then(function() {
+            isApplyingHook = true;
+            try {
+              for (var k = 0; k < toOpen.length; k++) {
+                if (toOpen[k].btn.isConnected && toOpen[k].btn.classList.contains('open')) {
+                  renderCruceSlot(toOpen[k].vk, toOpen[k].slot);
+                }
+              }
+            } finally {
+              isApplyingHook = false;
+            }
+            setTimeout(function() {
+              var bodyNow = document.getElementById('vb-body');
+              if (bodyNow && savedScroll > 0) {
+                bodyNow.scrollTop = savedScroll;
+              }
+            }, 25);
+          });
+        }
+      }
+    } finally {
+      isApplyingHook = false;
+    }
+  }
+
+  // Observar re-renderizados de #vb-body (al saltar a una referencia o al pulsar Volver)
+  function initBubbleObserver() {
+    var vbBody = document.getElementById('vb-body');
+    if (!vbBody || vbBody._cruceObsAttached) return;
+    vbBody._cruceObsAttached = true;
+    var obs = new MutationObserver(function() {
+      syncBubbleViewWithCruceState();
+    });
+    obs.observe(vbBody, { childList: true });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initBubbleObserver);
+  } else {
+    initBubbleObserver();
+  }
+
+  // Captura temprana: registrar origen y estado abierto ANTES de que la app navegue al versículo
   document.addEventListener('click', function(ev) {
     var t = ev.target;
     if (!t || !t.closest) return;
+
+    if (t.closest('#vb-close')) {
+      clearAllCruceNavMemory();
+      return;
+    }
+
+    if (t.closest('#vb-prev-chap, #vb-next-chap')) {
+      var dCh = getNavDepth();
+      delete originBannerByDepth[dCh];
+      delete returnRestoreByDepth[dCh];
+      return;
+    }
+
+    var cruceLink = t.closest('[data-v-cruce-slot] a.cruce-ref-link, [data-v-cruce-slot] a.cruce-chap-link');
+    if (cruceLink) {
+      var slotEl = cruceLink.closest('[data-v-cruce-slot]');
+      var originVk = slotEl ? slotEl.getAttribute('data-v-cruce-slot') : '';
+      var vbBody = document.getElementById('vb-body');
+      if (originVk && vbBody) {
+        var curDepth = getNavDepth();
+        var openBtns = vbBody.querySelectorAll('button[data-v-cruce].open');
+        var openVks = [];
+        for (var i = 0; i < openBtns.length; i++) {
+          var ovk = openBtns[i].getAttribute('data-v-cruce');
+          if (ovk) openVks.push(ovk);
+        }
+        if (openVks.indexOf(originVk) === -1) openVks.push(originVk);
+
+        returnRestoreByDepth[curDepth] = {
+          openVks: openVks,
+          scrollTop: vbBody.scrollTop || 0
+        };
+        originBannerByDepth[curDepth + 1] = {
+          originVk: originVk,
+          isChap: cruceLink.classList.contains('cruce-chap-link'),
+          targetCode: cruceLink.getAttribute('data-bible') || ''
+        };
+        pruneDeeperThan(curDepth + 1);
+      }
+      return;
+    }
+
+    // Si se abre un enlace normal desde dentro de la burbuja (no desde Cruce), no arrastrar banner viejo
+    var otherInBubble = t.closest('#vb-body a.jw-verse, #vb-body a.jw-strong, #vb-body a.jw-persp');
+    if (otherInBubble) {
+      delete originBannerByDepth[getNavDepth() + 1];
+    }
+  }, true);
+
+  // Manejo de botones internos del módulo Cruce
+  document.addEventListener('click', function(ev) {
+    var t = ev.target;
+    if (!t || !t.closest) return;
+
     var btn = t.closest('button[data-v-cruce]');
     if (btn) {
       ev.preventDefault(); ev.stopPropagation();
@@ -37602,13 +37843,26 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
       var container = btn.closest('#vb-body') || document;
       var slot = container.querySelector('[data-v-cruce-slot="' + vk + '"]');
       if (!slot) return;
-      if (btn.classList.contains('open')) { btn.classList.remove('open'); slot.innerHTML = ''; return; }
+
+      if (btn.classList.contains('open')) {
+        btn.classList.remove('open');
+        slot.innerHTML = '';
+        // Si el usuario cierra manualmente el panel, retirarlo de la memoria de restauración
+        var dCur = getNavDepth();
+        if (returnRestoreByDepth[dCur] && returnRestoreByDepth[dCur].openVks) {
+          returnRestoreByDepth[dCur].openVks = returnRestoreByDepth[dCur].openVks.filter(function(x) { return x !== vk; });
+          if (!returnRestoreByDepth[dCur].openVks.length) delete returnRestoreByDepth[dCur];
+        }
+        return;
+      }
+
       btn.classList.add('open');
       slot.innerHTML = '<div class="cruce-panel"><div class="cruce-empty">Cargando referencias cruzadas…</div></div>';
       loadCrucesDb().then(function() { if (btn.classList.contains('open')) renderCruceSlot(vk, slot); },
         function(err) { slot.innerHTML = '<div class="cruce-panel"><div class="cruce-empty">Error: ' + esc(err && err.message) + '</div></div>'; });
       return;
     }
+
     var fbtn = t.closest('button[data-cruce-filter]');
     if (fbtn) {
       ev.preventDefault(); ev.stopPropagation();
@@ -37619,6 +37873,7 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
       if (slotF) renderCruceSlot(fp[0], slotF);
       return;
     }
+
     var mbtn = t.closest('button[data-cruce-more]');
     if (mbtn) {
       ev.preventDefault(); ev.stopPropagation();
