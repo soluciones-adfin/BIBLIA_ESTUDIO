@@ -37255,31 +37255,26 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
     border-radius: 999px;
   }
   .cruce-idea-box {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 6px;
     background: #ffffff;
     border: 1px solid #e2e8f0;
     border-radius: 8px;
     padding: 7px 10px;
     margin-bottom: 8px;
+    font-size: 12.5px;
+    color: #0f172a;
+    line-height: 1.4;
   }
   .cruce-lbl {
-    font-size: 11.5px;
+    font-size: 11px;
     font-weight: 800;
-    color: #334155;
+    color: #0f4c81;
     text-transform: uppercase;
     letter-spacing: 0.02em;
+    margin-right: 5px;
   }
-  .cruce-chip {
-    display: inline-block;
-    padding: 3px 10px;
-    border-radius: 999px;
-    background: #e0f2fe;
-    color: #0369a1;
-    font-size: 12px;
-    font-weight: 800;
+  .cruce-idea-txt {
+    font-weight: 600;
+    color: #1e293b;
   }
   .cruce-filters {
     display: flex;
@@ -37390,16 +37385,19 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
 
   var TYPE_LABELS = {
     1: '★ Paralelo directo',
-    2: '💡 Misma idea'
+    2: '💡 Relacionado'
   };
 
   var STOP_JS = {
     para:1,como:1,pero:1,porque:1,sobre:1,desde:1,hasta:1,entre:1,donde:1,cuando:1,
     todo:1,todos:1,toda:1,todas:1,este:1,esta:1,esto:1,estos:1,estas:1,aquel:1,
-    dijo:1,dice:1,ellos:1,ellas:1,nosotros:1,ustedes:1,entonces:1,tambien:1,
-    quien:1,quienes:1,contra:1,hacia:1,habia:1,fueron:1,siendo:1,tiene:1,tienen:1
+    aquella:1,aquellos:1,dijo:1,dice:1,ellos:1,ellas:1,nosotros:1,ustedes:1,
+    entonces:1,tambien:1,quien:1,quienes:1,contra:1,hacia:1,habia:1,fueron:1,
+    siendo:1,tiene:1,tienen:1,estaba:1,estaban:1,despues:1,antes:1,ahora:1,
+    mismo:1,misma:1,cada:1,algo:1,alguien:1,tanto:1,mientras:1,aunque:1,sino:1
   };
 
+  var LEAD_STRIP_RE = /^(?:entonces\s+|despues\s+de\s+eso,?\s+|despues\s+de\s+esto,?\s+|ahora\s+bien,?\s+|por\s+lo\s+tanto,?\s+|asi\s+que\s+|ademas,?\s+|sin\s+embargo,?\s+|pero\s+|y\s+sucedio\s+que\s+|y\s+acontecio\s+que\s+|y\s+)/i;
   var BOILERPLATE_RE = /^(?:esto es lo que dice|asi dice|entonces|y acontecio|y sucedio|despues de esto|en aquel dia|hombres,|hermanos,|por lo tanto,|y dijo|y respondio|ahora bien,)/;
 
   function esc(s) {
@@ -37411,13 +37409,13 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
   }
 
   function loadCrucesDb() {
-    if (window.__CRUCES_DB__ && window.__CRUCES_DB__.meta && window.__CRUCES_DB__.meta.version === 2) {
+    if (window.__CRUCES_DB__ && window.__CRUCES_DB__.meta && window.__CRUCES_DB__.meta.version === 3) {
       return Promise.resolve(window.__CRUCES_DB__);
     }
     if (dbPromise) return dbPromise;
     dbPromise = new Promise(function(resolve, reject) {
       var sc = document.createElement('script');
-      sc.src = 'referencias_cruzadas_db.js?v=2';
+      sc.src = 'referencias_cruzadas_db.js?v=3';
       sc.async = true;
       sc.onload = function() {
         if (window.__CRUCES_DB__) resolve(window.__CRUCES_DB__);
@@ -37438,7 +37436,34 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
     return { b: b, c: Math.floor(rem / 1000), v: rem % 1000 };
   }
 
-  function extractRelevantLine(targetText, srcText, ideaKeywords) {
+  // Extrae la proposición núcleo específica DE ESTE VERSÍCULO (nunca genérica del capítulo)
+  function buildVerseIdeaSummary(srcText) {
+    var clean = String(srcText || '').replace(/\s+/g, ' ').trim();
+    if (!clean) return '';
+    // Si tiene cita directa entre comillas (“...”), priorizar el núcleo de la declaración si es sustancial
+    var qm = clean.match(/[“"]([^”"]{22,140})[”"]/);
+    var base = clean;
+    if (qm && clean.length > 135) {
+      // Conservar sujeto introductorio breve si existe (ej. "Jehová le dijo a Noé: «...»")
+      var intro = clean.slice(0, qm.index).replace(LEAD_STRIP_RE, '').trim();
+      if (intro.length > 0 && intro.length <= 42) {
+        base = intro + ' ' + qm[0];
+      } else {
+        base = qm[1];
+      }
+    } else {
+      base = clean.replace(LEAD_STRIP_RE, '').trim();
+    }
+    if (!base) base = clean;
+    base = base.charAt(0).toUpperCase() + base.slice(1);
+    if (base.length <= 135) return base;
+    var cut = base.slice(0, 132);
+    var lastSp = cut.lastIndexOf(' ');
+    return (lastSp > 80 ? cut.slice(0, lastSp) : cut).replace(/[,;:\s]+$/, '') + '…';
+  }
+
+  // Extrae la línea exacta del versículo relacionado que conecta con el versículo central
+  function extractRelevantLine(targetText, srcText) {
     var clean = String(targetText || '').replace(/\s+/g, ' ').trim();
     if (!clean || clean.length <= 95) return clean;
 
@@ -37450,11 +37475,6 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
         seen[tk] = true;
         srcTerms.push(tk.length > 6 ? tk.slice(0, 6) : tk);
       }
-    }
-
-    var ideaTerms = [];
-    if (ideaKeywords && ideaKeywords.length) {
-      for (var k = 0; k < ideaKeywords.length; k++) ideaTerms.push(normJs(ideaKeywords[k]));
     }
 
     var parts = clean.split(/([.;:!?—]\s+|,\s+)/);
@@ -37470,15 +37490,16 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
     var bestIdx = 0, bestScore = -999;
     for (var c = 0; c < clauses.length; c++) {
       var cn = normJs(clauses[c].text), sc = 0;
-      for (var a = 0; a < ideaTerms.length; a++) if (cn.indexOf(ideaTerms[a]) !== -1) sc += 3.5;
-      for (var b = 0; b < srcTerms.length; b++) if (cn.indexOf(srcTerms[b]) !== -1) sc += 2.2;
+      for (var b = 0; b < srcTerms.length; b++) {
+        if (cn.indexOf(srcTerms[b]) !== -1) sc += 3.0;
+      }
       if (c === 0 && BOILERPLATE_RE.test(cn)) sc -= 2.5;
       if (clauses[c].text.length < 18) sc -= 0.6;
       if (sc > bestScore) { bestScore = sc; bestIdx = c; }
     }
 
     var snippet = clauses[bestIdx].text, idxNext = bestIdx + 1;
-    while (idxNext < clauses.length && snippet.length < 78) {
+    while (idxNext < clauses.length && snippet.length < 80) {
       snippet += (clauses[idxNext - 1].sep || ' ') + clauses[idxNext].text;
       idxNext++;
     }
@@ -37493,42 +37514,44 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
       return;
     }
     var st = panelState[vk] || (panelState[vk] = { filter: 'all', expanded: false });
-    var entry = db.V[vk];
+    var rawRefs = db.V[vk];
     var partsVk = vk.split(':');
     var srcB = parseInt(partsVk[0], 10) || 1, srcC = parseInt(partsVk[1], 10) || 1, srcV = parseInt(partsVk[2], 10) || 1;
     var srcInfo = (typeof window.__CRUCE_GET_VERSE__ === 'function') ? window.__CRUCE_GET_VERSE__(srcB, srcC, srcV) : { ref: vk, text: '' };
 
-    if (!entry) {
+    if (!rawRefs || !rawRefs.length) {
       slotEl.innerHTML = '<div class="cruce-panel"><div class="cruce-hdr"><span class="cruce-hdr-title">🔗 Referencias cruzadas · ' + esc(srcInfo.ref) + '</span></div><div class="cruce-empty">No se encontraron referencias cruzadas para este versículo.</div></div>';
       return;
     }
 
-    var ideaId = entry[0], refs = entry[1] || [];
-    var ideaTitle = (db.I && db.I[ideaId]) ? db.I[ideaId] : '';
-    var ideaKeywords = (db.K && db.K[ideaId]) ? db.K[ideaId] : [];
+    // Garantizar orden canónico de la Biblia de Estudio (Génesis 1 -> Apocalipsis 66)
+    var refs = rawRefs.slice().sort(function(a, b) { return a[0] - b[0]; });
 
-    var directCount = 0, ideaCount = 0, otCount = 0, ntCount = 0;
+    var directCount = 0, relCount = 0, otCount = 0, ntCount = 0;
     for (var i = 0; i < refs.length; i++) {
       var tb = Math.floor(refs[i][0] / 1000000);
       if (tb <= 39) otCount++; else ntCount++;
-      if (refs[i][1] === 1) directCount++; else ideaCount++;
+      if (refs[i][1] === 1) directCount++; else relCount++;
     }
 
     var filtered = refs.filter(function(r) {
       var tb = Math.floor(r[0] / 1000000);
       if (st.filter === 'direct') return r[1] === 1;
-      if (st.filter === 'idea') return r[1] === 2;
+      if (st.filter === 'rel') return r[1] === 2;
       if (st.filter === 'ot') return tb <= 39;
       if (st.filter === 'nt') return tb >= 40;
       return true;
     });
 
-    var ideaHtml = ideaTitle ? '<div class="cruce-idea-box"><span class="cruce-lbl">Idea central:</span><span class="cruce-chip">' + esc(ideaTitle) + '</span></div>' : '';
+    var verseIdea = buildVerseIdeaSummary(srcInfo.text);
+    var ideaHtml = verseIdea
+      ? '<div class="cruce-idea-box"><span class="cruce-lbl">Idea del versículo:</span><span class="cruce-idea-txt">' + esc(verseIdea) + '</span></div>'
+      : '';
 
     var filtersDef = [
       ['all', 'Todos (' + refs.length + ')'],
       ['direct', '★ Directos (' + directCount + ')'],
-      ['idea', '💡 Misma idea (' + ideaCount + ')'],
+      ['rel', '💡 Relacionados (' + relCount + ')'],
       ['ot', 'AT (' + otCount + ')'],
       ['nt', 'NT (' + ntCount + ')']
     ];
@@ -37543,7 +37566,7 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
       var info = (typeof window.__CRUCE_GET_VERSE__ === 'function')
         ? window.__CRUCE_GET_VERSE__(dec.b, dec.c, dec.v)
         : { ref: dec.b + ':' + dec.c + ':' + dec.v, text: '', code: '', chapCode: '', href: '#', chapHref: '#' };
-      var oneLine = extractRelevantLine(info.text, srcInfo.text, ideaKeywords);
+      var oneLine = extractRelevantLine(info.text, srcInfo.text);
       itemsHtml +=
         '<div class="cruce-item">' +
           '<div class="cruce-item-top">' +
