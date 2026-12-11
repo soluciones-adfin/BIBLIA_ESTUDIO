@@ -37221,14 +37221,14 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
   }
   .cruce-panel {
     margin: 6px 0 12px 0;
-    padding: 12px 13px;
+    padding: 11px 12px;
     border-radius: 10px;
     background: #f8fafc;
     border: 1px solid #cbd5e1;
     border-left: 4px solid #0f4c81;
     box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
     font-size: 13px;
-    line-height: 1.48;
+    line-height: 1.42;
     color: #0f172a;
   }
   .cruce-hdr {
@@ -37238,7 +37238,7 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
     justify-content: space-between;
     gap: 6px;
     margin-bottom: 8px;
-    padding-bottom: 7px;
+    padding-bottom: 6px;
     border-bottom: 1px solid #e2e8f0;
   }
   .cruce-hdr-title {
@@ -37254,19 +37254,16 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
     padding: 2px 8px;
     border-radius: 999px;
   }
-  .cruce-meta-box {
-    background: #ffffff;
-    border: 1px solid #e2e8f0;
-    border-radius: 8px;
-    padding: 8px 10px;
-    margin-bottom: 9px;
-  }
-  .cruce-concepts {
+  .cruce-idea-box {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 5px;
-    margin-bottom: 5px;
+    gap: 6px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 7px 10px;
+    margin-bottom: 8px;
   }
   .cruce-lbl {
     font-size: 11.5px;
@@ -37277,22 +37274,18 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
   }
   .cruce-chip {
     display: inline-block;
-    padding: 2px 8px;
+    padding: 3px 10px;
     border-radius: 999px;
     background: #e0f2fe;
     color: #0369a1;
-    font-size: 11.5px;
-    font-weight: 700;
-  }
-  .cruce-dir-line {
     font-size: 12px;
-    color: #475569;
+    font-weight: 800;
   }
   .cruce-filters {
     display: flex;
     flex-wrap: wrap;
     gap: 5px;
-    margin-bottom: 9px;
+    margin-bottom: 8px;
   }
   .cruce-fbtn {
     padding: 4px 9px;
@@ -37312,13 +37305,13 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
   .cruce-list {
     display: flex;
     flex-direction: column;
-    gap: 7px;
+    gap: 5px;
   }
   .cruce-item {
     background: #ffffff;
     border: 1px solid #e2e8f0;
-    border-radius: 8px;
-    padding: 8px 10px;
+    border-radius: 7px;
+    padding: 6px 9px;
   }
   .cruce-item-top {
     display: flex;
@@ -37326,11 +37319,10 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
     align-items: center;
     justify-content: space-between;
     gap: 6px;
-    margin-bottom: 4px;
+    margin-bottom: 2px;
   }
   .cruce-item-left {
     display: flex;
-    flex-wrap: wrap;
     align-items: center;
     gap: 6px;
   }
@@ -37338,46 +37330,47 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
     font-weight: 800;
     color: #0f4c81 !important;
     text-decoration: none;
-    font-size: 13px;
+    font-size: 12.8px;
   }
   .cruce-ref-link:hover {
     text-decoration: underline;
   }
   .cruce-chap-link {
-    font-size: 11px;
+    font-size: 10.5px;
     font-weight: 700;
     color: #475569 !important;
     background: #f1f5f9;
     border: 1px solid #cbd5e1;
-    border-radius: 5px;
-    padding: 1px 6px;
+    border-radius: 4px;
+    padding: 0 5px;
     text-decoration: none;
   }
   .cruce-badge {
     font-size: 10.5px;
     font-weight: 700;
-    padding: 2px 7px;
+    padding: 1px 7px;
     border-radius: 6px;
   }
-  .cruce-b-4 { background: #fef3c7; color: #92400e; }
   .cruce-b-1 { background: #dbeafe; color: #1e40af; }
   .cruce-b-2 { background: #dcfce7; color: #166534; }
-  .cruce-b-3 { background: #f3e8ff; color: #6b21a8; }
   .cruce-vtext {
-    font-size: 12.6px;
-    color: #1e293b;
-    line-height: 1.46;
+    display: block;
+    font-size: 12.3px;
+    color: #334155;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
   .cruce-more-btn {
     display: block;
     width: 100%;
-    margin-top: 8px;
-    padding: 7px 12px;
+    margin-top: 7px;
+    padding: 6px 12px;
     border-radius: 8px;
     border: 1px dashed #0f4c81;
     background: #eff6ff;
     color: #0f4c81;
-    font-size: 12.5px;
+    font-size: 12px;
     font-weight: 700;
     cursor: pointer;
   }
@@ -37396,26 +37389,35 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
   var INITIAL_LIMIT = 15;
 
   var TYPE_LABELS = {
-    4: '★ Convergencia clave',
-    1: 'Paralelo directo',
-    2: 'Mismo principio',
-    3: 'Concepto similar'
+    1: '★ Paralelo directo',
+    2: '💡 Misma idea'
   };
 
+  var STOP_JS = {
+    para:1,como:1,pero:1,porque:1,sobre:1,desde:1,hasta:1,entre:1,donde:1,cuando:1,
+    todo:1,todos:1,toda:1,todas:1,este:1,esta:1,esto:1,estos:1,estas:1,aquel:1,
+    dijo:1,dice:1,ellos:1,ellas:1,nosotros:1,ustedes:1,entonces:1,tambien:1,
+    quien:1,quienes:1,contra:1,hacia:1,habia:1,fueron:1,siendo:1,tiene:1,tienen:1
+  };
+
+  var BOILERPLATE_RE = /^(?:esto es lo que dice|asi dice|entonces|y acontecio|y sucedio|despues de esto|en aquel dia|hombres,|hermanos,|por lo tanto,|y dijo|y respondio|ahora bien,)/;
+
   function esc(s) {
-    return String(s || '')
-      .replace(/&/g, '&')
-      .replace(/</g, '<')
-      .replace(/>/g, '>')
-      .replace(/"/g, '"');
+    return String(s || '').replace(/&/g, '&').replace(/</g, '<').replace(/>/g, '>').replace(/"/g, '"');
+  }
+
+  function normJs(s) {
+    return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
   }
 
   function loadCrucesDb() {
-    if (window.__CRUCES_DB__) return Promise.resolve(window.__CRUCES_DB__);
+    if (window.__CRUCES_DB__ && window.__CRUCES_DB__.meta && window.__CRUCES_DB__.meta.version === 2) {
+      return Promise.resolve(window.__CRUCES_DB__);
+    }
     if (dbPromise) return dbPromise;
     dbPromise = new Promise(function(resolve, reject) {
       var sc = document.createElement('script');
-      sc.src = 'referencias_cruzadas_db.js';
+      sc.src = 'referencias_cruzadas_db.js?v=2';
       sc.async = true;
       sc.onload = function() {
         if (window.__CRUCES_DB__) resolve(window.__CRUCES_DB__);
@@ -37433,22 +37435,55 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
   function decodeVid(vid) {
     var b = Math.floor(vid / 1000000);
     var rem = vid % 1000000;
-    var c = Math.floor(rem / 1000);
-    var v = rem % 1000;
-    return { b: b, c: c, v: v };
+    return { b: b, c: Math.floor(rem / 1000), v: rem % 1000 };
   }
 
-  function describeDirection(dirMask, isOt, otCount, ntCount) {
-    var parts = [];
-    if (dirMask & 1) parts.push('Proyección hacia el Nuevo Testamento (' + ntCount + ' en NT)');
-    if (dirMask & 2) parts.push('Raíz / cumplimiento en el Antiguo Testamento (' + otCount + ' en AT)');
-    if (dirMask & 4) parts.push('Paralelos bíblicos directos');
-    if (dirMask & 8) parts.push('Eje temático analizado en Perspicacia');
-    if (dirMask & 16) parts.push('Eco transversal en múltiples libros');
-    if (!parts.length) {
-      parts.push(isOt ? 'Conexiones temáticas en las Escrituras' : 'Paralelos y afinidad temática');
+  function extractRelevantLine(targetText, srcText, ideaKeywords) {
+    var clean = String(targetText || '').replace(/\s+/g, ' ').trim();
+    if (!clean || clean.length <= 95) return clean;
+
+    var srcTokens = normJs(srcText).match(/[a-z]{4,}/g) || [];
+    var srcTerms = [], seen = Object.create(null);
+    for (var i = 0; i < srcTokens.length; i++) {
+      var tk = srcTokens[i];
+      if (!STOP_JS[tk] && !seen[tk]) {
+        seen[tk] = true;
+        srcTerms.push(tk.length > 6 ? tk.slice(0, 6) : tk);
+      }
     }
-    return parts.join(' · ');
+
+    var ideaTerms = [];
+    if (ideaKeywords && ideaKeywords.length) {
+      for (var k = 0; k < ideaKeywords.length; k++) ideaTerms.push(normJs(ideaKeywords[k]));
+    }
+
+    var parts = clean.split(/([.;:!?—]\s+|,\s+)/);
+    var clauses = [], curPos = 0;
+    for (var p = 0; p < parts.length; p += 2) {
+      var seg = (parts[p] || '').trim();
+      var sep = parts[p + 1] || '';
+      if (seg) clauses.push({ text: seg, sep: sep, start: curPos });
+      curPos += (parts[p] || '').length + sep.length;
+    }
+    if (!clauses.length) return clean;
+
+    var bestIdx = 0, bestScore = -999;
+    for (var c = 0; c < clauses.length; c++) {
+      var cn = normJs(clauses[c].text), sc = 0;
+      for (var a = 0; a < ideaTerms.length; a++) if (cn.indexOf(ideaTerms[a]) !== -1) sc += 3.5;
+      for (var b = 0; b < srcTerms.length; b++) if (cn.indexOf(srcTerms[b]) !== -1) sc += 2.2;
+      if (c === 0 && BOILERPLATE_RE.test(cn)) sc -= 2.5;
+      if (clauses[c].text.length < 18) sc -= 0.6;
+      if (sc > bestScore) { bestScore = sc; bestIdx = c; }
+    }
+
+    var snippet = clauses[bestIdx].text, idxNext = bestIdx + 1;
+    while (idxNext < clauses.length && snippet.length < 78) {
+      snippet += (clauses[idxNext - 1].sep || ' ') + clauses[idxNext].text;
+      idxNext++;
+    }
+    snippet = snippet.replace(/^[,;:\s]+/, '').trim();
+    return (clauses[bestIdx].start > 0 ? '…' : '') + snippet + (idxNext < clauses.length ? '…' : '');
   }
 
   function renderCruceSlot(vk, slotEl) {
@@ -37460,80 +37495,55 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
     var st = panelState[vk] || (panelState[vk] = { filter: 'all', expanded: false });
     var entry = db.V[vk];
     var partsVk = vk.split(':');
-    var srcB = parseInt(partsVk[0], 10) || 1;
-    var srcC = parseInt(partsVk[1], 10) || 1;
-    var srcV = parseInt(partsVk[2], 10) || 1;
-    var srcInfo = (typeof window.__CRUCE_GET_VERSE__ === 'function')
-      ? window.__CRUCE_GET_VERSE__(srcB, srcC, srcV)
-      : { ref: vk };
+    var srcB = parseInt(partsVk[0], 10) || 1, srcC = parseInt(partsVk[1], 10) || 1, srcV = parseInt(partsVk[2], 10) || 1;
+    var srcInfo = (typeof window.__CRUCE_GET_VERSE__ === 'function') ? window.__CRUCE_GET_VERSE__(srcB, srcC, srcV) : { ref: vk, text: '' };
 
     if (!entry) {
-      slotEl.innerHTML =
-        '<div class="cruce-panel">' +
-          '<div class="cruce-hdr"><span class="cruce-hdr-title">🔗 Referencias cruzadas · ' + esc(srcInfo.ref) + '</span></div>' +
-          '<div class="cruce-empty">No se encontraron referencias cruzadas registradas para este versículo.</div>' +
-        '</div>';
+      slotEl.innerHTML = '<div class="cruce-panel"><div class="cruce-hdr"><span class="cruce-hdr-title">🔗 Referencias cruzadas · ' + esc(srcInfo.ref) + '</span></div><div class="cruce-empty">No se encontraron referencias cruzadas para este versículo.</div></div>';
       return;
     }
 
-    var conceptIds = entry[0] || [];
-    var dirMask = entry[1] || 0;
-    var refs = entry[2] || [];
-    var topics = db.T || [];
+    var ideaId = entry[0], refs = entry[1] || [];
+    var ideaTitle = (db.I && db.I[ideaId]) ? db.I[ideaId] : '';
+    var ideaKeywords = (db.K && db.K[ideaId]) ? db.K[ideaId] : [];
 
-    var directCount = 0, themeCount = 0, simCount = 0, otCount = 0, ntCount = 0;
+    var directCount = 0, ideaCount = 0, otCount = 0, ntCount = 0;
     for (var i = 0; i < refs.length; i++) {
-      var r = refs[i];
-      var tb = Math.floor(r[0] / 1000000);
+      var tb = Math.floor(refs[i][0] / 1000000);
       if (tb <= 39) otCount++; else ntCount++;
-      if (r[1] === 1 || r[1] === 4) directCount++;
-      else if (r[1] === 2) themeCount++;
-      else if (r[1] === 3) simCount++;
+      if (refs[i][1] === 1) directCount++; else ideaCount++;
     }
 
     var filtered = refs.filter(function(r) {
       var tb = Math.floor(r[0] / 1000000);
-      if (st.filter === 'direct') return r[1] === 1 || r[1] === 4;
-      if (st.filter === 'theme') return r[1] === 2 || r[1] === 4;
-      if (st.filter === 'sim') return r[1] === 3;
+      if (st.filter === 'direct') return r[1] === 1;
+      if (st.filter === 'idea') return r[1] === 2;
       if (st.filter === 'ot') return tb <= 39;
       if (st.filter === 'nt') return tb >= 40;
       return true;
     });
 
-    var conceptHtml = '';
-    if (conceptIds.length) {
-      var chips = conceptIds.map(function(cid) {
-        return '<span class="cruce-chip">' + esc(topics[cid] || '') + '</span>';
-      }).join('');
-      conceptHtml = '<div class="cruce-concepts"><span class="cruce-lbl">Concepto clave:</span> ' + chips + '</div>';
-    }
-    var dirHtml = '<div class="cruce-dir-line"><span class="cruce-lbl">Hacia dónde apunta:</span> ' +
-      esc(describeDirection(dirMask, srcB <= 39, otCount, ntCount)) + '</div>';
+    var ideaHtml = ideaTitle ? '<div class="cruce-idea-box"><span class="cruce-lbl">Idea central:</span><span class="cruce-chip">' + esc(ideaTitle) + '</span></div>' : '';
 
     var filtersDef = [
       ['all', 'Todos (' + refs.length + ')'],
       ['direct', '★ Directos (' + directCount + ')'],
-      ['theme', '💡 Mismo tema (' + themeCount + ')'],
-      ['sim', '🔎 Similares (' + simCount + ')'],
+      ['idea', '💡 Misma idea (' + ideaCount + ')'],
       ['ot', 'AT (' + otCount + ')'],
       ['nt', 'NT (' + ntCount + ')']
     ];
     var filtersHtml = '<div class="cruce-filters">' + filtersDef.map(function(fd) {
-      var act = (st.filter === fd[0]) ? ' active' : '';
-      return '<button type="button" class="cruce-fbtn' + act + '" data-cruce-filter="' + vk + '|' + fd[0] + '">' + fd[1] + '</button>';
+      return '<button type="button" class="cruce-fbtn' + (st.filter === fd[0] ? ' active' : '') + '" data-cruce-filter="' + vk + '|' + fd[0] + '">' + fd[1] + '</button>';
     }).join('') + '</div>';
 
     var limit = st.expanded ? filtered.length : Math.min(INITIAL_LIMIT, filtered.length);
     var itemsHtml = '';
     for (var j = 0; j < limit; j++) {
-      var item = filtered[j];
-      var dec = decodeVid(item[0]);
-      var rtype = item[1];
+      var item = filtered[j], dec = decodeVid(item[0]), rtype = item[1];
       var info = (typeof window.__CRUCE_GET_VERSE__ === 'function')
         ? window.__CRUCE_GET_VERSE__(dec.b, dec.c, dec.v)
         : { ref: dec.b + ':' + dec.c + ':' + dec.v, text: '', code: '', chapCode: '', href: '#', chapHref: '#' };
-      var badgeLbl = TYPE_LABELS[rtype] || 'Relacionado';
+      var oneLine = extractRelevantLine(info.text, srcInfo.text, ideaKeywords);
       itemsHtml +=
         '<div class="cruce-item">' +
           '<div class="cruce-item-top">' +
@@ -37541,81 +37551,54 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
               '<a class="jw-verse cruce-ref-link" data-bible="' + esc(info.code) + '" href="' + esc(info.href) + '">' + esc(info.ref) + '</a>' +
               '<a class="jw-verse cruce-chap-link" data-bible="' + esc(info.chapCode) + '" href="' + esc(info.chapHref) + '" title="Abrir capítulo completo">Cap.</a>' +
             '</div>' +
-            '<span class="cruce-badge cruce-b-' + rtype + '">' + esc(badgeLbl) + '</span>' +
+            '<span class="cruce-badge cruce-b-' + rtype + '">' + esc(TYPE_LABELS[rtype] || 'Relacionado') + '</span>' +
           '</div>' +
-          '<div class="cruce-vtext">' + esc(info.text) + '</div>' +
+          '<span class="cruce-vtext" title="' + esc(info.text) + '">' + esc(oneLine) + '</span>' +
         '</div>';
     }
-    if (!filtered.length) {
-      itemsHtml = '<div class="cruce-empty">No hay cruces en esta categoría para este versículo.</div>';
-    }
+    if (!filtered.length) itemsHtml = '<div class="cruce-empty">No hay cruces en esta categoría para este versículo.</div>';
 
-    var moreHtml = '';
-    if (!st.expanded && filtered.length > INITIAL_LIMIT) {
-      moreHtml = '<button type="button" class="cruce-more-btn" data-cruce-more="' + vk + '">Ver todos los versículos relacionados (' + filtered.length + ' en total)</button>';
-    }
+    var moreHtml = (!st.expanded && filtered.length > INITIAL_LIMIT)
+      ? '<button type="button" class="cruce-more-btn" data-cruce-more="' + vk + '">Ver todos los versículos relacionados (' + filtered.length + ' en total)</button>'
+      : '';
 
     slotEl.innerHTML =
       '<div class="cruce-panel">' +
-        '<div class="cruce-hdr">' +
-          '<span class="cruce-hdr-title">🔗 Aparato de Referencias Cruzadas · ' + esc(srcInfo.ref) + '</span>' +
-          '<span class="cruce-hdr-count">' + refs.length + ' versículos</span>' +
-        '</div>' +
-        '<div class="cruce-meta-box">' + conceptHtml + dirHtml + '</div>' +
-        filtersHtml +
-        '<div class="cruce-list">' + itemsHtml + '</div>' +
-        moreHtml +
+        '<div class="cruce-hdr"><span class="cruce-hdr-title">🔗 Referencias Cruzadas · ' + esc(srcInfo.ref) + '</span><span class="cruce-hdr-count">' + refs.length + ' versículos</span></div>' +
+        ideaHtml + filtersHtml + '<div class="cruce-list">' + itemsHtml + '</div>' + moreHtml +
       '</div>';
   }
 
   document.addEventListener('click', function(ev) {
     var t = ev.target;
     if (!t || !t.closest) return;
-
     var btn = t.closest('button[data-v-cruce]');
     if (btn) {
-      ev.preventDefault();
-      ev.stopPropagation();
+      ev.preventDefault(); ev.stopPropagation();
       var vk = btn.getAttribute('data-v-cruce');
       var container = btn.closest('#vb-body') || document;
       var slot = container.querySelector('[data-v-cruce-slot="' + vk + '"]');
       if (!slot) return;
-
-      if (btn.classList.contains('open')) {
-        btn.classList.remove('open');
-        slot.innerHTML = '';
-        return;
-      }
-
+      if (btn.classList.contains('open')) { btn.classList.remove('open'); slot.innerHTML = ''; return; }
       btn.classList.add('open');
-      slot.innerHTML = '<div class="cruce-panel"><div class="cruce-empty">Cargando aparato de referencias cruzadas…</div></div>';
-      loadCrucesDb().then(function() {
-        if (!btn.classList.contains('open')) return;
-        renderCruceSlot(vk, slot);
-      }, function(err) {
-        slot.innerHTML = '<div class="cruce-panel"><div class="cruce-empty">Error: ' + esc(err && err.message) + '</div></div>';
-      });
+      slot.innerHTML = '<div class="cruce-panel"><div class="cruce-empty">Cargando referencias cruzadas…</div></div>';
+      loadCrucesDb().then(function() { if (btn.classList.contains('open')) renderCruceSlot(vk, slot); },
+        function(err) { slot.innerHTML = '<div class="cruce-panel"><div class="cruce-empty">Error: ' + esc(err && err.message) + '</div></div>'; });
       return;
     }
-
     var fbtn = t.closest('button[data-cruce-filter]');
     if (fbtn) {
-      ev.preventDefault();
-      ev.stopPropagation();
+      ev.preventDefault(); ev.stopPropagation();
       var fp = fbtn.getAttribute('data-cruce-filter').split('|');
-      var fvk = fp[0], fval = fp[1];
-      var st = panelState[fvk] || (panelState[fvk] = { filter: 'all', expanded: false });
-      st.filter = fval;
-      st.expanded = false;
+      var st = panelState[fp[0]] || (panelState[fp[0]] = { filter: 'all', expanded: false });
+      st.filter = fp[1]; st.expanded = false;
       var slotF = fbtn.closest('[data-v-cruce-slot]');
-      if (slotF) renderCruceSlot(fvk, slotF);
+      if (slotF) renderCruceSlot(fp[0], slotF);
       return;
     }
-
     var mbtn = t.closest('button[data-cruce-more]');
     if (mbtn) {
-      ev.preventDefault();
-      ev.stopPropagation();
+      ev.preventDefault(); ev.stopPropagation();
       var mvk = mbtn.getAttribute('data-cruce-more');
       var stM = panelState[mvk] || (panelState[mvk] = { filter: 'all', expanded: false });
       stM.expanded = true;
