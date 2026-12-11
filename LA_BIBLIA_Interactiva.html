@@ -938,6 +938,102 @@
     background: #FDFBF2; border-left: 3px solid var(--gold-500);
     padding: 5px 9px; border-radius: 0 4px 4px 0;
   }
+  #vb-body .it-p-card {
+    border: 1px solid #DFECF2;
+    border-radius: 6px;
+    margin: 0 0 7px 0;
+    background: #FFFFFF;
+    transition: border-color 0.14s ease, box-shadow 0.14s ease;
+  }
+  #vb-body .it-p-card:last-child { margin-bottom: 0; }
+  #vb-body .it-p-card.is-open {
+    border-color: #BBD6E3;
+    box-shadow: 0 1px 4px rgba(15, 55, 80, 0.06);
+  }
+  #vb-body .it-p-card.it-page-hit {
+    background: #FDFBF2;
+    border: 1px solid #E5D1A0;
+    border-left: 3.5px solid var(--gold-500);
+    padding: 0;
+    border-radius: 0 6px 6px 0;
+  }
+  #vb-body .it-p-head {
+    display: flex;
+    align-items: flex-start;
+    gap: 7px;
+    width: 100%;
+    text-align: left;
+    background: transparent;
+    border: none;
+    padding: 7px 9px;
+    cursor: pointer;
+    font-family: inherit;
+    color: #1E293B;
+    line-height: 1.38;
+  }
+  #vb-body .it-p-head:hover {
+    background: rgba(15, 118, 110, 0.045);
+  }
+  #vb-body .it-p-card.it-page-hit .it-p-head:hover {
+    background: rgba(184, 138, 30, 0.08);
+  }
+  #vb-body .it-p-chev {
+    flex-shrink: 0;
+    width: 15px;
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--teal-800);
+    margin-top: 2px;
+    transition: transform 0.15s ease;
+    text-align: center;
+  }
+  #vb-body .it-p-card.is-open .it-p-chev {
+    transform: rotate(90deg);
+  }
+  #vb-body .it-p-num {
+    flex-shrink: 0;
+    font-size: 10.5px;
+    font-weight: 800;
+    color: #0F5E6B;
+    background: #E6F4F7;
+    border: 1px solid #C2E0E8;
+    border-radius: 4px;
+    padding: 1px 5px;
+    margin-top: 1px;
+  }
+  #vb-body .it-p-card.it-page-hit .it-p-num {
+    background: #F6E9C6;
+    border-color: #DFC27C;
+    color: #7A540C;
+  }
+  #vb-body .it-p-sum {
+    flex: 1;
+    min-width: 0;
+    font-size: 12.6px;
+    color: #334155;
+  }
+  #vb-body .it-p-sum-sub {
+    color: var(--teal-800);
+    font-weight: 800;
+    margin-right: 4px;
+  }
+  #vb-body .it-p-body {
+    display: none;
+    padding: 2px 11px 9px 31px;
+    border-top: 1px dashed #E2EEF4;
+  }
+  #vb-body .it-p-card.it-page-hit .it-p-body {
+    border-top-color: #E8D7AC;
+  }
+  #vb-body .it-p-card.is-open .it-p-body {
+    display: block;
+  }
+  #vb-body .it-p-body > p.it-para {
+    margin: 6px 0 0 0;
+    background: transparent !important;
+    border-left: none !important;
+    padding: 0 !important;
+  }
   #vb-body .it-sub { color: var(--teal-800); }
   #vb-body h4 {
     font-size: 13.5px; font-weight: 800; color: var(--teal-800);
@@ -21855,19 +21951,84 @@ function syncBackButton() {
       htmlParts.push('<div class="it-page-banner">Extracto exacto de Tomo ' + escapeHtml(vp2[0]) + ', página ' + escapeHtml(vp2[1]) + '</div>');
     }
 
+    function buildPerspParaSummary(rawHtml) {
+      var subLabel = '';
+      var work = String(rawHtml || '');
+      var subM = work.match(/^<p[^>]*>\s*<strong[^>]*class="it-sub"[^>]*>([\s\S]*?)<\/strong>\s*/i);
+      if (subM) {
+        subLabel = subM[1].replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
+        work = work.slice(subM[0].length);
+      }
+      var plain = work.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+      // Limpiar citas bíblicas parentéticas largas para dejar la idea principal limpia
+      var clean = plain
+        .replace(/\((?:[^()]{0,120}\d+:\d+[^()]{0,120})\)/g, '')
+        .replace(/\s+([.,;:])/g, '$1')
+        .replace(/\s{2,}/g, ' ')
+        .trim();
+      if (!clean) clean = plain;
+
+      // Extraer primera oración (evitando cortar en abreviaturas comunes)
+      var masked = clean
+        .replace(/\b(a\.\s*E\.\s*C\.|E\.\s*C\.|cap\.|caps\.|pág\.|págs\.|párr\.|núm\.|etc\.|c\.|vol\.|véase|comp\.)/gi, function(m) {
+          return m.replace(/\./g, '§');
+        });
+      var dotIdx = masked.search(/[.!?](?:\s|$)/);
+      var summary = (dotIdx > 18) ? masked.slice(0, dotIdx + 1).replace(/§/g, '.') : clean;
+      if (!subLabel && summary.length < 42 && dotIdx > 0 && dotIdx + 2 < masked.length) {
+        var rest = masked.slice(dotIdx + 1).trim();
+        var dot2 = rest.search(/[.!?](?:\s|$)/);
+        if (dot2 > 10) summary = (summary + ' ' + rest.slice(0, dot2 + 1).replace(/§/g, '.')).trim();
+      }
+      var maxLen = subLabel ? 115 : 140;
+      if (summary.length > maxLen) {
+        var cut = summary.slice(0, maxLen);
+        var sp = Math.max(cut.lastIndexOf(' '), cut.lastIndexOf(','), cut.lastIndexOf(';'));
+        summary = (sp > 50 ? cut.slice(0, sp) : cut).replace(/[.,;:\s]+$/, '') + '…';
+      }
+      return { sub: subLabel, text: summary };
+    }
+
+    var totalShownParas = 0;
+    for (var cntI = fromI; cntI <= toI; cntI++) {
+      if (paras[cntI] && paras[cntI].indexOf('<p>') === 0) totalShownParas++;
+    }
+    var defaultExpandAll = (totalShownParas <= 1);
+
+    if (totalShownParas > 1) {
+      barHtml += '<button type="button" class="it-mode-btn" data-it-toggle-all="1" data-expanded="0">⊞ Expandir todo</button>';
+      vbItBar.innerHTML = barHtml;
+      vbItBar.classList.add('visible');
+    }
+
     var firstHitId = '';
+    var pSeq = 0;
     for (var pi = fromI; pi <= toI; pi++) {
       var rawP = paras[pi];
       var isHit = (hasPageSlice && pi >= idxStart && pi <= idxEnd) || (state.hitPara === pi);
       var renderedP = linkifyVersesInRichHtml(rawP);
       if (rawP.indexOf('<p>') === 0) {
-        var extraCls = 'it-para' + (isHit && state.showFull ? ' it-page-hit' : '');
+        pSeq++;
+        var isHitHighlight = !!(isHit && state.showFull);
+        var isOpenInit = defaultExpandAll || isHitHighlight;
+        var cardCls = 'it-p-card' + (isOpenInit ? ' is-open' : '') + (isHitHighlight ? ' it-page-hit' : '');
         var idAttr = '';
-        if (isHit && state.showFull && !firstHitId) {
+        if (isHitHighlight && !firstHitId) {
           firstHitId = 'it-hit-anchor';
           idAttr = ' id="' + firstHitId + '"';
         }
-        renderedP = '<p class="' + extraCls + '"' + idAttr + '>' + renderedP.slice(3);
+        var sumObj = buildPerspParaSummary(rawP);
+        var sumHtml = (sumObj.sub ? ('<span class="it-p-sum-sub">' + escapeHtml(sumObj.sub) + '</span>') : '') + escapeHtml(sumObj.text);
+        var innerP = '<p class="it-para' + (isHitHighlight ? ' it-page-hit' : '') + '">' + renderedP.slice(3);
+        renderedP =
+          '<div class="' + cardCls + '"' + idAttr + ' data-it-pidx="' + pi + '">' +
+            '<button type="button" class="it-p-head" aria-expanded="' + (isOpenInit ? 'true' : 'false') + '">' +
+              '<span class="it-p-chev" aria-hidden="true">▸</span>' +
+              '<span class="it-p-num">§' + (pi + 1) + '</span>' +
+              '<span class="it-p-sum">' + sumHtml + '</span>' +
+            '</button>' +
+            '<div class="it-p-body">' + innerP + '</div>' +
+          '</div>';
       }
       htmlParts.push(renderedP);
       var plainP = rawP.replace(/<[^>]+>/g, '').trim();
@@ -36802,6 +36963,12 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
 
     if (!targetP) return false;
 
+    var pCard = targetP.closest ? targetP.closest('.it-p-card') : null;
+    if (pCard) {
+      pCard.classList.add('is-open');
+      var pHead = pCard.querySelector('.it-p-head');
+      if (pHead) pHead.setAttribute('aria-expanded', 'true');
+    }
     targetP.classList.add('crono-it-hit-para');
     highlightTermsInEl(targetP, target.terms);
 
@@ -37887,6 +38054,39 @@ window.__JW_DAILY_TEXT__ = Object.assign({}, window.__JW_DAILY_TEXT__ || {}, {"2
 })();
 </script>
 
+
+<script data-persp-para-accordion="1">
+(function() {
+  document.addEventListener('click', function(ev) {
+    var head = ev.target && ev.target.closest ? ev.target.closest('#vb-body .it-p-head') : null;
+    if (head) {
+      ev.preventDefault();
+      ev.stopPropagation();
+      var card = head.closest('.it-p-card');
+      if (!card) return;
+      var nowOpen = card.classList.toggle('is-open');
+      head.setAttribute('aria-expanded', nowOpen ? 'true' : 'false');
+      return;
+    }
+    var togAll = ev.target && ev.target.closest ? ev.target.closest('#vb-it-bar [data-it-toggle-all]') : null;
+    if (togAll) {
+      ev.preventDefault();
+      ev.stopPropagation();
+      var vbBody = document.getElementById('vb-body');
+      if (!vbBody) return;
+      var expand = togAll.getAttribute('data-expanded') !== '1';
+      var cards = vbBody.querySelectorAll('.it-p-card');
+      for (var i = 0; i < cards.length; i++) {
+        cards[i].classList.toggle('is-open', expand);
+        var h = cards[i].querySelector('.it-p-head');
+        if (h) h.setAttribute('aria-expanded', expand ? 'true' : 'false');
+      }
+      togAll.setAttribute('data-expanded', expand ? '1' : '0');
+      togAll.textContent = expand ? '⊟ Contraer todo' : '⊞ Expandir todo';
+    }
+  }, true);
+})();
+</script>
 </body>
 
 </html>
